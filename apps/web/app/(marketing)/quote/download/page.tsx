@@ -102,10 +102,6 @@ export default function EstimateDownloadPage() {
               <p className="figure text-[#6B6661]">
                 {company.data.bank.accountNumber} · branch {company.data.bank.branchCode}
               </p>
-              <p className="mt-1 text-[11px] text-muted">
-                This is an estimate, not an invoice — please wait for a booking reference before
-                paying.
-              </p>
             </div>
           )}
         </section>
