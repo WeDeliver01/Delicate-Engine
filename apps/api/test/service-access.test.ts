@@ -11,6 +11,7 @@ import type {
 import { createHarness, USERS, type Harness } from "./harness.js";
 import { WalletService } from "../src/modules/wallet/wallet.service.js";
 import { Clock } from "../src/infra/clock.js";
+import { SettingsService } from "../src/infra/settings.service.js";
 
 const MENLYN = { lat: -25.7826, lng: 28.2755 };
 const CENTURION = { lat: -25.8603, lng: 28.1894 };
@@ -288,6 +289,23 @@ describe("service access", () => {
         .send({ ...bookingBody(), idempotencyKey: "CLOSED-0001", slot: SLOT });
       expect(res.status).toBe(409);
       expect(res.body.details.reason).toBe("blackout");
+    });
+
+    it("refuses while bookings are switched off, before pricing anything", async () => {
+      const client = await newClient();
+      await h.app
+        .get(SettingsService)
+        .set("booking.intake", { open: false, message: "Closed until further notice." });
+      const res = await h
+        .http()
+        .post("/v1/service/bookings")
+        .set(asService(client.secret))
+        .send({ ...bookingBody(), idempotencyKey: "SHUT-0001" });
+      expect(res.status).toBe(409);
+      expect(res.body.code).toBe("bookings_closed");
+      expect(await h.db.db.select().from(quotes).where(eq(quotes.accountId, accountId))).toEqual(
+        [],
+      );
     });
 
     it("rejects a wrong secret the same way as an unknown key", async () => {

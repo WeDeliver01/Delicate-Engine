@@ -14,6 +14,7 @@ import { createHarness, USERS, type Harness } from "./harness.js";
 import { WalletService } from "../src/modules/wallet/wallet.service.js";
 import { Clock } from "../src/infra/clock.js";
 import { SchedulingService } from "../src/modules/scheduling/scheduling.service.js";
+import { SettingsService } from "../src/infra/settings.service.js";
 
 const MENLYN = { lat: -25.7826, lng: 28.2755 };
 const CENTURION = { lat: -25.8603, lng: 28.1894 };
@@ -123,6 +124,50 @@ describe("bookings & shipments", () => {
     // quote is still bookable once funded
     const q2 = (await h.http().get(`/v1/account/quotes/${q.id}`).set(asOwner())).body as Quote;
     expect(q2.status).toBe("priced");
+  });
+
+  it("refuses every new booking while bookings are closed, and still replays an old one", async () => {
+    await wallet.adjust(accountId, 100_000, "test funds");
+    const before = await h
+      .http()
+      .post("/v1/account/bookings")
+      .set(asOwner())
+      .send({ quoteId: (await quote()).id, slot: SLOT, idempotencyKey: "made-while-open" });
+    expect(before.status).toBe(201);
+
+    const message = "Closed until further notice.";
+    await h.app.get(SettingsService).set("booking.intake", { open: false, message });
+    expect((await h.http().get("/v1/public/booking-intake")).body).toEqual({
+      open: false,
+      message,
+    });
+    expect((await h.http().get("/v1/public/catalog")).body.bookingIntake.open).toBe(false);
+
+    const q = await quote();
+    const res = await h
+      .http()
+      .post("/v1/account/bookings")
+      .set(asOwner())
+      .send({ quoteId: q.id, slot: SLOT });
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("bookings_closed");
+    expect(res.body.message).toBe(message);
+    // Refused outright: no rejection row, no hold, and the quote is still there for later.
+    const rows = await h.db.db.select().from(bookings).where(eq(bookings.accountId, accountId));
+    expect(rows).toHaveLength(1);
+    expect((await summary()).heldCents).toBe(before.body.totalCents);
+    expect((await h.http().get(`/v1/account/quotes/${q.id}`).set(asOwner())).body.status).toBe(
+      "priced",
+    );
+
+    // A retry of a booking made while open gets that booking back, not a refusal.
+    const replay = await h
+      .http()
+      .post("/v1/account/bookings")
+      .set(asOwner())
+      .send({ quoteId: before.body.quoteId, slot: SLOT, idempotencyKey: "made-while-open" });
+    expect(replay.status).toBe(201);
+    expect(replay.body.id).toBe(before.body.id);
   });
 
   it("remembers where it collected from, so the next booking fills itself in", async () => {

@@ -28,7 +28,7 @@ export class CatalogService {
   ) {}
 
   async publicCatalog(): Promise<CatalogResponse> {
-    const [sl, pt, vatBps, bookingLimits, categories] = await Promise.all([
+    const [sl, pt, vatBps, bookingLimits, bookingIntake, categories] = await Promise.all([
       this.dbs.db.query.serviceLevels.findMany({
         where: eq(serviceLevels.active, true),
         orderBy: asc(serviceLevels.sortOrder),
@@ -39,6 +39,7 @@ export class CatalogService {
       }),
       this.settings.vatBps(),
       this.settings.get("booking.limits"),
+      this.settings.get("booking.intake"),
       this.listPackageCategories(true),
     ]);
     return {
@@ -47,6 +48,7 @@ export class CatalogService {
       vatBps,
       currency: "ZAR",
       bookingLimits,
+      bookingIntake,
       packageCategories: categories,
     };
   }

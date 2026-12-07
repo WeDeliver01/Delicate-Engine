@@ -60,6 +60,8 @@ export class ServiceBookingService {
       const quote = await this.quotes.get(already.quoteId, accountId);
       return { booking: already, quote, replayed: true };
     }
+    // Before pricing: a routing call we would pay for and then refuse anyway.
+    await this.bookings.assertTakingBookings();
 
     const input = await this.withResolvedSlot(raw);
     const request = toQuoteRequest(accountId, input);

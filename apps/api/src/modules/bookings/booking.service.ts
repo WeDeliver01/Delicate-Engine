@@ -79,6 +79,8 @@ export class BookingService {
     });
     if (existing) return this.get(existing.id, accountId);
 
+    await this.assertTakingBookings();
+
     const quote = await this.quotes.get(input.quoteId, accountId);
     if (quote.status !== "priced")
       throw AppError.conflict("quote_used", "this quote has already been booked");
@@ -643,6 +645,19 @@ export class BookingService {
    * `create` does this check too, but a caller that must quote before it can book needs the
    * answer *before* paying for a routing call it would only throw away.
    */
+  /**
+   * Refuse new work while the operator has bookings switched off.
+   *
+   * Checked after the idempotency replay on purpose: a booking made before the switch was
+   * thrown is still that booking, and its caller retrying must get it back rather than a
+   * refusal that reads as though it never happened. Not recorded as a rejection either --
+   * that table is demand we turned away on capacity, and this is a decision, not a shortfall.
+   */
+  async assertTakingBookings(): Promise<void> {
+    const intake = await this.settings.get("booking.intake");
+    if (!intake.open) throw AppError.conflict("bookings_closed", intake.message);
+  }
+
   async findByIdempotencyKey(accountId: string, key: string): Promise<Booking | null> {
     const row = await this.dbs.db.query.bookings.findFirst({
       where: and(eq(bookings.accountId, accountId), eq(bookings.idempotencyKey, key)),

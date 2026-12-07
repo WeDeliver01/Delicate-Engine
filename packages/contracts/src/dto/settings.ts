@@ -3,7 +3,7 @@ import { Bps } from "../money.js";
 import { CostModel } from "../pricing.js";
 import { CompanyTaxProfile } from "./billing.js";
 import { AdminCopySettings } from "./notifications.js";
-import { BookingLimits, SettlementRules } from "./catalog.js";
+import { BookingIntake, BookingLimits, SettlementRules } from "./catalog.js";
 import { Address } from "./geo.js";
 import { SlotPolicy } from "./slots.js";
 
@@ -65,6 +65,7 @@ export const SettingsBundle = z.object({
   settlement: SettlementRules,
   slots: SlotPolicy,
   bookingLimits: BookingLimits,
+  bookingIntake: BookingIntake,
   costModel: CostModel,
   readiness: SettingsReadiness,
 });

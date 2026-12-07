@@ -53,6 +53,16 @@ export class PublicCatalogController {
     return this.settings.get("company.tax_profile");
   }
 
+  /**
+   * Whether we are taking bookings, for the banner every page carries. Its own endpoint
+   * because the site frame asks on every page and should not pull the whole catalog to do it.
+   */
+  @Public()
+  @Get("booking-intake")
+  bookingIntake() {
+    return this.settings.get("booking.intake");
+  }
+
   @Public()
   @Get("catalog")
   catalogList() {

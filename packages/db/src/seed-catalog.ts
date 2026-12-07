@@ -36,6 +36,11 @@ export const CATALOG_SEED = {
       maxParcelLinesPerDrop: 8,
       maxWeightKgPerDrop: 200,
     },
+    // Open by default: closing is the operator's call, made in Admin -> Settings.
+    "booking.intake": {
+      open: true,
+      message: "We are not accepting new bookings at the moment.",
+    },
     /*
      * What a delivery actually costs: fuel, wear and the driver's time. Every quote is held
      * to this floor, whatever its rate card says -- see pricing.ts for the equations.

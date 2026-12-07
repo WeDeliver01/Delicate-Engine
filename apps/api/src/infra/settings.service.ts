@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import {
   Address,
+  BookingIntake,
   BookingLimits,
   Bps,
   CompanyTaxProfile,
@@ -27,6 +28,7 @@ const SCHEMAS = {
   "company.timezone": z.string().min(1),
   "booking.same_day_cutoff_minutes": z.number().int().min(0).max(1439),
   "booking.limits": BookingLimits,
+  "booking.intake": BookingIntake,
   "pricing.cost_model": CostModel,
   "scheduling.policy": SlotPolicy,
   "settlement.rules": SettlementRules,

@@ -4,6 +4,7 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import {
   AdminCopySettings,
+  BookingIntake,
   BookingLimits,
   CompanyTaxProfile,
   CostModel,
@@ -52,6 +53,7 @@ export class AdminSettingsController {
       waybillTerms,
       adminCopy,
       bookingLimits,
+      bookingIntake,
       costModel,
     ] = await Promise.all([
       this.settings.get("company.tax_profile"),
@@ -65,6 +67,7 @@ export class AdminSettingsController {
       this.settings.get("company.waybill_terms"),
       this.settings.get("notifications.admin_copy"),
       this.settings.get("booking.limits"),
+      this.settings.get("booking.intake"),
       this.settings.get("pricing.cost_model"),
     ]);
     return {
@@ -76,6 +79,7 @@ export class AdminSettingsController {
       settlement,
       slots,
       bookingLimits,
+      bookingIntake,
       costModel,
       readiness: await this.readiness(company, registered),
     };
@@ -136,6 +140,17 @@ export class AdminSettingsController {
   @PlatformRoles("super_admin")
   async bookingLimits(@Body(BookingLimits) body: BookingLimits) {
     await this.settings.set("booking.limits", body);
+    return body;
+  }
+
+  /**
+   * Open or close the doors. Super-admin only: closing refuses every new booking on every
+   * channel, including integrations booking on a customer's behalf.
+   */
+  @Put("booking-intake")
+  @PlatformRoles("super_admin")
+  async bookingIntake(@Body(BookingIntake) body: BookingIntake) {
+    await this.settings.set("booking.intake", body);
     return body;
   }
 

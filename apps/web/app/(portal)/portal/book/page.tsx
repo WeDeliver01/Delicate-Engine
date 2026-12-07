@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -521,6 +522,24 @@ function Book() {
   }
 
   if (!account) return null;
+  // Closed: say so in place of a form the engine would refuse at the last step.
+  if (catalog.data && !catalog.data.bookingIntake.open) {
+    return (
+      <div className="space-y-5">
+        <header>
+          <p className="eyebrow">{account.name}</p>
+          <h1 className="page-title mt-1">New booking</h1>
+        </header>
+        <section className="panel p-5">
+          <h2 className="section-title">Bookings are closed</h2>
+          <p className="lede mt-1">{catalog.data.bookingIntake.message}</p>
+          <Link href="/portal/shipments" className="btn btn-primary mt-4">
+            See your deliveries
+          </Link>
+        </section>
+      </div>
+    );
+  }
   const available = wallet.data?.availableCents ?? 0;
   const short = quote ? Math.max(0, quote.breakdown.totalCents - available) : 0;
 

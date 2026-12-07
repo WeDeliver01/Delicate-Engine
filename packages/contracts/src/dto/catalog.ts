@@ -223,6 +223,19 @@ export const BookingLimits = z.object({
 });
 export type BookingLimits = z.infer<typeof BookingLimits>;
 
+/**
+ * Whether we are taking new bookings at all.
+ *
+ * A switch the operator throws, not a capacity rule: when it is off every new booking is
+ * refused -- portal, console and service API alike -- and `message` is what the whole site
+ * says about it. Bookings already made are untouched and carry on through dispatch.
+ */
+export const BookingIntake = z.object({
+  open: z.boolean(),
+  message: z.string().trim().min(1).max(500),
+});
+export type BookingIntake = z.infer<typeof BookingIntake>;
+
 export const CatalogResponse = z.object({
   serviceLevels: z.array(ServiceLevel),
   packageTypes: z.array(PackageType),
@@ -230,6 +243,8 @@ export const CatalogResponse = z.object({
   currency: z.literal("ZAR"),
   /** Published with the catalog because the booking form has to enforce them as you type. */
   bookingLimits: BookingLimits,
+  /** So the booking form can say we are closed before anyone fills it in. */
+  bookingIntake: BookingIntake,
   /** So the booking form can group a long packaging list into something readable. */
   packageCategories: z.array(PackageCategory),
 });
@@ -243,6 +258,7 @@ export const SettingKey = z.enum([
   "company.timezone",
   "booking.same_day_cutoff_minutes",
   "booking.limits",
+  "booking.intake",
   "pricing.cost_model",
   "scheduling.policy",
   "settlement.rules",

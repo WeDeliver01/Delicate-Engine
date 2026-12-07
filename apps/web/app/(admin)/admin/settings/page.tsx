@@ -8,6 +8,7 @@ import {
   type CostModel,
   type OperationsSettings,
   type SettingsBundle,
+  type BookingIntake,
   type BookingLimits,
   type SettlementRules,
   type VatSettings,
@@ -76,6 +77,12 @@ export default function AdminSettings() {
     onSuccess: saved_("What one delivery can carry"),
     onError,
   });
+  const bookingIntake = useMutation({
+    mutationFn: (body: BookingIntake) =>
+      api("/v1/admin/settings/booking-intake", { method: "PUT", json: body }),
+    onSuccess: saved_("Taking bookings"),
+    onError,
+  });
   const settlement = useMutation({
     mutationFn: (body: SettlementRules) =>
       api("/v1/admin/settings/settlement-rules", { method: "PUT", json: body }),
@@ -110,6 +117,12 @@ export default function AdminSettings() {
       )}
 
       <Readiness readiness={s.data.readiness} />
+
+      <BookingIntakeCard
+        initial={s.data.bookingIntake}
+        disabled={!canWrite || bookingIntake.isPending}
+        onSave={(v) => bookingIntake.mutate(v)}
+      />
 
       <CompanyCard
         initial={s.data.company}
@@ -392,6 +405,50 @@ function OperationsCard({
           hint={clock(v.sameDayCutoffMinutes)}
         />
       </div>
+    </Card>
+  );
+}
+
+/**
+ * The doors. First on the page because, while they are shut, nothing else here matters to a
+ * customer: every new booking is refused on every channel and the whole site says why.
+ */
+function BookingIntakeCard({
+  initial,
+  disabled,
+  onSave,
+}: {
+  initial: BookingIntake;
+  disabled: boolean;
+  onSave: (v: BookingIntake) => void;
+}) {
+  const [v, setV] = useState(initial);
+  useEffect(() => setV(initial), [initial]);
+  return (
+    <Card
+      title="Taking bookings"
+      hint="Closing refuses every new booking — the portal, the console and integrations — and shows your message across the top of every page within about a minute. Bookings already made carry on as normal."
+      disabled={disabled || v.message.trim().length === 0}
+      onSave={() => onSave({ ...v, message: v.message.trim() })}
+    >
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={v.open}
+          onChange={(e) => setV({ ...v, open: e.target.checked })}
+        />
+        We are taking new bookings
+      </label>
+      <label className="mt-4 block">
+        <span className="label-mini block">Message shown while closed</span>
+        <textarea
+          className="input mt-1 w-full"
+          rows={2}
+          maxLength={500}
+          value={v.message}
+          onChange={(e) => setV({ ...v, message: e.target.value })}
+        />
+      </label>
     </Card>
   );
 }

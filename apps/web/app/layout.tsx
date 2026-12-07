@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { Telemetry } from "@/components/telemetry";
+import { BookingIntakeBanner } from "@/components/shell/booking-intake-banner";
 
 export const metadata: Metadata = {
   title: "Delicate Courier | Same-Day Delivery for Perishables",
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-white text-[#0A0A0A] antialiased">
         <Providers>
           <Telemetry />
+          <BookingIntakeBanner />
           {children}
         </Providers>
       </body>
