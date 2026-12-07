@@ -17,8 +17,16 @@ import { renderEmailHtml } from "../modules/notifications/email-layout.js";
  * is to run this again and paste the output, rather than hand-editing four copies of a
  * design until they disagree with the product.
  *
- * Supabase substitutes `{{ .ConfirmationURL }}` and `{{ .NewEmail }}` on its own servers. We
- * emit them intact: escaping does not touch braces or dots, so they survive the layout.
+ * Deliberately not `{{ .ConfirmationURL }}`: on a PKCE project (ours) that link goes through
+ * Supabase's own hosted /verify endpoint, which hands back a `code` that only the browser
+ * holding the matching PKCE verifier cookie can exchange -- the browser that asked, not
+ * whichever one the customer actually taps the link in. `{{ .TokenHash }}` skips that: it is
+ * checked directly against Supabase from `/auth/confirm` with `verifyOtp`, no verifier and no
+ * cookie needed, so the link works wherever it is opened. `{{ .RedirectTo }}` carries the
+ * `next` we asked for (`resetPasswordForEmail`/`emailRedirectTo` set it per call) straight
+ * through, so the destination after `/auth/confirm` is still ours to choose. We emit all of
+ * these, and `{{ .NewEmail }}`, intact: escaping does not touch braces or dots, so they
+ * survive the layout.
  */
 
 /**
@@ -35,8 +43,14 @@ const COMPANY = {
 
 const WEB_URL = process.env["WEB_PUBLIC_URL"] ?? "https://dev.delicatecourier.co.za";
 
-/** What Supabase swaps in for the real link. */
-const CONFIRMATION_URL = "{{ .ConfirmationURL }}";
+/**
+ * Builds the link for one OTP type: our own `/auth/confirm`, never Supabase's hosted
+ * `/verify` -- see the file header for why. `.RedirectTo` already has a leading `?next=…`
+ * (every call site in the app sets one), so `&` is always safe here.
+ */
+function confirmLink(type: "signup" | "recovery" | "magiclink" | "email_change"): string {
+  return `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=${type}`;
+}
 
 interface AuthEmail {
   /** Written as this filename, and belongs in the dashboard template of this name. */
@@ -47,6 +61,8 @@ interface AuthEmail {
   /** The button. Named here because the URL is a placeholder and cannot describe itself. */
   action: string;
   body: string;
+  /** Which OTP type Supabase stamps this email with, i.e. what `/auth/confirm` must pass to `verifyOtp`. */
+  type: "signup" | "recovery" | "magiclink" | "email_change";
 }
 
 const EMAILS: AuthEmail[] = [
@@ -58,10 +74,11 @@ const EMAILS: AuthEmail[] = [
     action: "Confirm my email",
     body: `Thanks for signing up with ${COMPANY.name}.
 
-Confirm this address and your account is ready to use. The link works once, and only in the
-browser you signed up in.
+Confirm this address and your account is ready to use. The link works once and expires
+shortly.
 
 If you did not create an account, ignore this email and nothing will happen.`,
+    type: "signup",
   },
   {
     file: "reset-password",
@@ -75,6 +92,7 @@ Follow the link below to choose a new one. It works once and expires shortly.
 
 If that was not you, ignore this email. Your password has not changed, and nobody can change
 it without this link.`,
+    type: "recovery",
   },
   {
     file: "magic-link",
@@ -86,6 +104,7 @@ it without this link.`,
 password, works once, and expires shortly.
 
 If you did not ask for it, ignore this email. Nobody can use it but you.`,
+    type: "magiclink",
   },
   {
     file: "change-email",
@@ -100,6 +119,7 @@ Confirm it below and we will start writing to the new address -- waybills and in
 included, so it is worth being sure.
 
 If you did not ask for this, ignore this email and tell us. Your address stays as it is.`,
+    type: "email_change",
   },
 ];
 
@@ -112,7 +132,7 @@ for (const email of EMAILS) {
     body: email.body,
     company: { ...COMPANY, waSubject: email.heading },
     webUrl: WEB_URL,
-    cta: { label: email.action, url: CONFIRMATION_URL },
+    cta: { label: email.action, url: confirmLink(email.type) },
   });
 
   writeFileSync(resolve(outDir, `${email.file}.html`), html);

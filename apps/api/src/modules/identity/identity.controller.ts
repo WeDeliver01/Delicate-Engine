@@ -204,7 +204,10 @@ export class AdminAccountsController {
     return this.identity.credentialAction(
       p.userId,
       body,
-      `${this.env.WEB_PUBLIC_URL.replace(/\/$/, "")}/auth/callback?next=/auth/reset`,
+      // /auth/callback is PKCE-only and cannot complete outside the browser that started the
+      // flow; a reset link is read wherever it is tapped, so it goes through /auth/confirm
+      // like every other recovery link (see that page for why).
+      `${this.env.WEB_PUBLIC_URL.replace(/\/$/, "")}/auth/confirm?next=/auth/reset`,
     );
   }
 
