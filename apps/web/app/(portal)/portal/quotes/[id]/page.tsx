@@ -152,7 +152,7 @@ export default function QuoteDocumentPage({ params }: { params: Promise<{ id: st
         </section>
 
         <section className="mt-5 sm:w-1/2 sm:ml-auto">
-          <Breakdown b={q.breakdown} />
+          <Breakdown figures b={q.breakdown} />
           <div className="mt-2 flex items-center justify-between border-t-2 border-ink pt-2">
             <span className="font-semibold">Total</span>
             <span className="figure text-lg font-extrabold">{rands(q.breakdown.totalCents)}</span>

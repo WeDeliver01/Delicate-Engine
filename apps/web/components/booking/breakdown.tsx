@@ -11,10 +11,14 @@ import { rands } from "@/lib/money";
 export function Breakdown({
   b,
   compact = false,
+  figures = false,
 }: {
   b: CustomerQuoteBreakdown;
   compact?: boolean;
+  /** Amounts in the app's figure face. Off on the public site, which keeps its mono. */
+  figures?: boolean;
 }) {
+  const amount = figures ? "figure" : "font-mono";
   return (
     <div className="text-sm">
       {!compact && (
@@ -22,7 +26,7 @@ export function Breakdown({
           {b.lines.map((l) => (
             <li key={l.code} className="flex justify-between py-1.5">
               <span className="text-[#3A3A3C]">{l.label}</span>
-              <span className="font-mono">{rands(l.amountCents)}</span>
+              <span className={amount}>{rands(l.amountCents)}</span>
             </li>
           ))}
         </ul>
@@ -30,17 +34,17 @@ export function Breakdown({
       <div className={`${compact ? "" : "mt-2 border-t border-line pt-2"} space-y-1`}>
         <div className="flex justify-between text-subtle">
           <span>Subtotal</span>
-          <span className="font-mono">{rands(b.subtotalCents)}</span>
+          <span className={amount}>{rands(b.subtotalCents)}</span>
         </div>
         {b.vatBps > 0 && (
           <div className="flex justify-between text-subtle">
             <span>VAT {b.vatBps / 100}%</span>
-            <span className="font-mono">{rands(b.vatCents)}</span>
+            <span className={amount}>{rands(b.vatCents)}</span>
           </div>
         )}
         <div className="flex justify-between text-base font-bold text-ink">
           <span>Total</span>
-          <span className="font-mono">{rands(b.totalCents)}</span>
+          <span className={amount}>{rands(b.totalCents)}</span>
         </div>
         <p className="text-xs text-muted">Includes collection and delivery.</p>
       </div>

@@ -1,17 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CHANGE_REQUEST_KIND_LABELS,
+  SHIPMENT_STATUS_LABELS,
+  type WaybillDocument,
   type ChangeRequest,
   type ChangeRequestKind,
   type Shipment,
   type ShipmentStatus,
 } from "@delicate/contracts";
 import { api } from "@/lib/api";
+import { dateTime } from "@/lib/money";
+import { lastListHref } from "@/components/shipments/use-shipment-list";
 import { StatusBadge } from "@/components/booking/status-badge";
 import { ChangeRequestForm } from "@/components/shipments/change-request-form";
 
@@ -61,6 +65,14 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
       }>(`/v1/account/shipments/${id}/timeline`),
   });
 
+  // Read for its plain names: the service and the window as the customer chose them.
+  const doc = useQuery({
+    queryKey: ["shipment", id, "waybill"],
+    queryFn: () => api<WaybillDocument>(`/v1/account/shipments/${id}/waybill`),
+  });
+  const [back, setBack] = useState("/portal/shipments");
+  useEffect(() => setBack(lastListHref("/portal/shipments")), []);
+
   const changes = useQuery({
     queryKey: ["shipment", id, "changes"],
     queryFn: () => api<{ items: ChangeRequest[] }>(`/v1/account/shipments/${id}/changes`),
@@ -93,8 +105,8 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
     <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/portal/shipments" className="link-quiet text-xs">
-            ← All shipments
+          <Link href={back} className="link-quiet text-xs">
+            ← All deliveries
           </Link>
           <h1 className="page-title mt-1 font-mono">{s.waybill}</h1>
           <p className="lede mt-1">
@@ -113,6 +125,8 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
           </a>
         </div>
       </header>
+
+      <Progress status={s.status} events={timeline.data?.items ?? []} />
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
@@ -172,13 +186,28 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
               </div>
             )}
 
-            {t?.status === "delivered" && t.proofOfDelivery && (
+            {t?.status === "delivered" && (
               <div className="panel-body">
-                <div className="alert-success">
-                  Received by <strong>{t.proofOfDelivery.receivedBy}</strong> on{" "}
-                  {new Date(t.proofOfDelivery.capturedAt).toLocaleString("en-ZA")}
-                  {t.proofOfDelivery.note && <> · {t.proofOfDelivery.note}</>}
-                </div>
+                {t.proofOfDelivery ? (
+                  <div className="alert-success">
+                    Received by <strong>{t.proofOfDelivery.receivedBy}</strong> on{" "}
+                    {dateTime(t.proofOfDelivery.capturedAt)}
+                    {t.proofOfDelivery.note && <> · {t.proofOfDelivery.note}</>}
+                  </div>
+                ) : (
+                  <p className="text-sm text-subtle">
+                    {t.deliveredAt ? `Delivered ${dateTime(t.deliveredAt)}.` : "Delivered."} No
+                    signature was captured for this one; the history below says who recorded it.
+                  </p>
+                )}
+                <a
+                  href={`/portal/shipments/${id}/waybill`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="link-quiet mt-3 inline-block text-xs"
+                >
+                  Proof of delivery on the waybill
+                </a>
               </div>
             )}
           </section>
@@ -197,9 +226,7 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
                     <StatusBadge status={e.status} />
                     <div className="min-w-0 flex-1">
                       {e.note && <p className="text-sm">{e.note}</p>}
-                      <p className="text-xs text-muted">
-                        {new Date(e.occurredAt).toLocaleString("en-ZA")}
-                      </p>
+                      <p className="text-xs text-muted">{dateTime(e.occurredAt)}</p>
                     </div>
                   </li>
                 ))}
@@ -216,7 +243,8 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
             </div>
             {!open ? (
               <p className="panel-body text-sm text-muted">
-                This shipment is {s.status} and can no longer be changed.
+                This delivery is {SHIPMENT_STATUS_LABELS[s.status].toLowerCase()} and can no longer
+                be changed.
               </p>
             ) : changing ? (
               <div className="panel-body">
@@ -273,9 +301,7 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
                     {c.decisionNote && (
                       <p className="mt-1 text-xs text-muted">Our note: {c.decisionNote}</p>
                     )}
-                    <p className="mt-1 text-xs text-muted">
-                      {new Date(c.createdAt).toLocaleString("en-ZA")}
-                    </p>
+                    <p className="mt-1 text-xs text-muted">{dateTime(c.createdAt)}</p>
                     {c.status === "pending" && (
                       <button
                         type="button"
@@ -296,14 +322,24 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
               <h2 className="section-title">Details</h2>
             </div>
             <dl className="panel-body space-y-2 text-sm">
-              <Row label="Scheduled">{s.slotDate ?? "—"}</Row>
-              <Row label="Window">{s.slotWindowKey ?? "—"}</Row>
-              <Row label="Service">{s.serviceLevelCode}</Row>
+              <Row label="Scheduled">
+                {s.slotDate
+                  ? new Date(`${s.slotDate}T12:00:00`).toLocaleDateString("en-ZA", {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "long",
+                    })
+                  : "Not scheduled"}
+              </Row>
+              <Row label="Window">
+                {doc.data?.service.slotWindow ?? s.slotWindowKey ?? "Any time"}
+              </Row>
+              <Row label="Service">{doc.data?.service.name ?? s.serviceLevelCode}</Row>
               <Row label="Recipient">{s.recipient.name}</Row>
               <Row label="Phone">{s.recipient.phone}</Row>
               {s.recipient.altPhone && <Row label="Alternative number">{s.recipient.altPhone}</Row>}
-              <Row label="Instructions">{s.instructions ?? "—"}</Row>
-              <Row label="Parcels">{s.parcels.length}</Row>
+              <Row label="Instructions">{s.instructions ?? "None"}</Row>
+              <Row label="Parcels">{doc.data?.parcelCount ?? s.parcels.length}</Row>
             </dl>
           </section>
         </div>
@@ -341,4 +377,68 @@ function ChangeStatus({ status }: { status: ChangeRequest["status"] }) {
   };
   const [cls, label] = map[status];
   return <span className={`chip ${cls}`}>{label}</span>;
+}
+
+/** The road a delivery takes, as five stops. Being on it twice (a retry) is still one road. */
+const ROAD: { label: string; reached: ShipmentStatus[] }[] = [
+  { label: "Booked", reached: ["booked"] },
+  { label: "Driver assigned", reached: ["assigned"] },
+  { label: "Collected", reached: ["collected"] },
+  { label: "On the way", reached: ["in_transit", "out_for_delivery"] },
+  { label: "Delivered", reached: ["delivered"] },
+];
+const ROAD_INDEX: Partial<Record<ShipmentStatus, number>> = {
+  booked: 0,
+  assigned: 1,
+  collected: 2,
+  in_transit: 3,
+  out_for_delivery: 3,
+  delivered: 4,
+};
+const OFF_ROAD: Partial<Record<ShipmentStatus, string>> = {
+  on_hold: "On hold. We will be in touch before anything else happens.",
+  failed: "We could not deliver it this time. We will arrange the next attempt with you.",
+  returned_to_sender: "This one is being returned to you.",
+  cancelled: "Cancelled. Anything reserved for it has been released back to your wallet.",
+};
+
+function Progress({
+  status,
+  events,
+}: {
+  status: ShipmentStatus;
+  events: { status: ShipmentStatus; occurredAt: string }[];
+}) {
+  const at = ROAD_INDEX[status];
+  const firstTime = (st: ShipmentStatus[]) =>
+    events
+      .filter((e) => st.includes(e.status))
+      .map((e) => e.occurredAt)
+      .sort()[0];
+  if (at === undefined) {
+    return <p className="alert-info">{OFF_ROAD[status] ?? SHIPMENT_STATUS_LABELS[status]}</p>;
+  }
+  return (
+    <ol className="panel grid grid-cols-5 gap-2 p-5" aria-label="Delivery progress">
+      {ROAD.map((r, i) => {
+        const done = i <= at;
+        const when = done ? firstTime(r.reached) : undefined;
+        return (
+          <li key={r.label} className="min-w-0" aria-current={i === at ? "step" : undefined}>
+            <div className={`h-1 rounded-full ${done ? "bg-brand-pink" : "bg-[#EDEDF0]"}`} />
+            <p
+              className={`mt-2 truncate text-xs sm:text-sm ${done ? "font-medium" : "text-muted"}`}
+            >
+              {r.label}
+            </p>
+            <p className="truncate text-[11px] text-muted">
+              {when
+                ? new Date(when).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })
+                : " "}
+            </p>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
