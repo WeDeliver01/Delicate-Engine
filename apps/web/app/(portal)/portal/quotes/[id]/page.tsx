@@ -55,7 +55,7 @@ export default function QuoteDocumentPage({ params }: { params: Promise<{ id: st
         </div>
       </div>
 
-      <article className="mx-auto max-w-[210mm] rounded-xl border border-line bg-white p-8 text-[13px] print:max-w-none print:rounded-none print:border-0 print:p-0">
+      <article className="mx-auto max-w-[210mm] rounded-xl border border-line bg-white p-8 doc print:max-w-none print:rounded-none print:border-0 print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b-2 border-ink pb-4">
           <div>
             <div className="font-display text-xl font-extrabold tracking-tight">
@@ -63,12 +63,12 @@ export default function QuoteDocumentPage({ params }: { params: Promise<{ id: st
             </div>
             {company.data && (
               <>
-                <div className="mt-1 text-subtle">{company.data.address.formatted}</div>
-                <div className="text-subtle">
+                <div className="mt-1 doc-quiet">{company.data.address.formatted}</div>
+                <div className="doc-quiet">
                   {company.data.email} · {company.data.phone}
                 </div>
                 {company.data.vatNumber && (
-                  <div className="text-muted">VAT no. {company.data.vatNumber}</div>
+                  <div className="doc-quiet">VAT no. {company.data.vatNumber}</div>
                 )}
               </>
             )}
@@ -76,11 +76,11 @@ export default function QuoteDocumentPage({ params }: { params: Promise<{ id: st
           <div className="text-right">
             <div className="font-display text-lg font-bold tracking-wide">QUOTATION</div>
             <div className="figure mt-1 text-xl font-extrabold">{q.reference ?? "-"}</div>
-            {q.label && <div className="mt-0.5 text-muted">{q.label}</div>}
-            <div className="mt-1 text-muted">
+            {q.label && <div className="mt-0.5 doc-quiet">{q.label}</div>}
+            <div className="mt-1 doc-quiet">
               Issued {new Date(q.createdAt).toLocaleDateString("en-ZA")}
             </div>
-            <div className={expired ? "text-[#C13B73]" : "text-muted"}>
+            <div className={expired ? "text-[#C13B73]" : "doc-quiet"}>
               {expired ? "Expired " : "Valid until "}
               {new Date(q.expiresAt).toLocaleString("en-ZA")}
             </div>
@@ -88,33 +88,36 @@ export default function QuoteDocumentPage({ params }: { params: Promise<{ id: st
         </header>
 
         <section className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-line p-3 print:rounded-none">
-            <p className="label-mini">Collect from</p>
+          <div className="rounded-xl border border-black/[0.12] p-3.5 print:rounded-none">
+            <p className="doc-label">Collect from</p>
             <p className="mt-1">{q.request.collection.address.formatted}</p>
             {q.request.collection.contact && (
-              <p className="mt-0.5 text-subtle">
+              <p className="mt-0.5 doc-quiet">
                 {q.request.collection.contact.name} · {q.request.collection.contact.phone}
               </p>
             )}
           </div>
-          <div className="rounded-xl border border-line p-3 print:rounded-none">
-            <p className="label-mini">Service</p>
-            <p className="mt-1 font-medium">{q.serviceLevelCode}</p>
-            <p className="text-subtle">
+          <div className="rounded-xl border border-black/[0.12] p-3.5 print:rounded-none">
+            <p className="doc-label">Service</p>
+            <p className="mt-1 font-medium">
+              {q.serviceLevelCode.charAt(0).toUpperCase() +
+                q.serviceLevelCode.slice(1).replace(/_/g, " ")}
+            </p>
+            <p className="doc-quiet">
               {q.request.drops.length} {q.request.drops.length === 1 ? "delivery" : "deliveries"}
             </p>
           </div>
           {company.data?.bank.accountNumber && (
-            <div className="rounded-xl border border-line p-3 sm:col-span-2 print:rounded-none">
-              <p className="label-mini">Banking details</p>
-              <p className="mt-1 text-subtle">
+            <div className="rounded-xl border border-black/[0.12] p-3.5 sm:col-span-2 print:rounded-none">
+              <p className="doc-label">Banking details</p>
+              <p className="mt-1 doc-quiet">
                 {company.data.bank.bankName} · {company.data.bank.accountName}
               </p>
-              <p className="figure text-subtle">
+              <p className="figure doc-quiet">
                 {company.data.bank.accountNumber} · branch {company.data.bank.branchCode}
               </p>
               {q.paymentReference && (
-                <p className="mt-1 text-[11px] text-muted">
+                <p className="mt-1 text-[12px] doc-quiet">
                   Use <span className="figure">{q.paymentReference}</span> as your payment
                   reference.
                 </p>
@@ -124,23 +127,23 @@ export default function QuoteDocumentPage({ params }: { params: Promise<{ id: st
         </section>
 
         <section className="mt-5">
-          <h2 className="label-mini">Deliveries</h2>
+          <h2 className="doc-label">Deliveries</h2>
           <table className="mt-2 w-full border-collapse text-left">
             <thead>
-              <tr className="border-y border-line text-[11px] uppercase tracking-wide text-muted">
-                <th className="py-1.5 pr-2 font-medium">#</th>
-                <th className="py-1.5 pr-2 font-medium">Deliver to</th>
-                <th className="py-1.5 pr-2 font-medium">Recipient</th>
-                <th className="py-1.5 text-right font-medium">Parcels</th>
+              <tr className="doc-label border-y border-black/[0.12]">
+                <th className="py-1.5 pr-2 font-semibold">#</th>
+                <th className="py-1.5 pr-2 font-semibold">Deliver to</th>
+                <th className="py-1.5 pr-2 font-semibold">Recipient</th>
+                <th className="py-1.5 text-right font-semibold">Parcels</th>
               </tr>
             </thead>
             <tbody>
               {q.request.drops.map((d, i) => (
-                <tr key={i} className="border-b border-black/[0.06]">
-                  <td className="py-1.5 pr-2 text-muted">{i + 1}</td>
+                <tr key={i} className="border-b border-black/[0.08]">
+                  <td className="py-1.5 pr-2 doc-quiet">{i + 1}</td>
                   <td className="py-1.5 pr-2">{d.address.formatted}</td>
                   <td className="py-1.5 pr-2">
-                    {d.recipient?.name ?? <span className="text-muted">To be confirmed</span>}
+                    {d.recipient?.name ?? <span className="doc-quiet">To be confirmed</span>}
                   </td>
                   <td className="figure py-1.5 text-right">
                     {d.parcels.reduce((n, p) => n + p.quantity, 0)}
@@ -152,14 +155,15 @@ export default function QuoteDocumentPage({ params }: { params: Promise<{ id: st
         </section>
 
         <section className="mt-5 sm:w-1/2 sm:ml-auto">
-          <Breakdown figures b={q.breakdown} />
-          <div className="mt-2 flex items-center justify-between border-t-2 border-ink pt-2">
-            <span className="font-semibold">Total</span>
-            <span className="figure text-lg font-extrabold">{rands(q.breakdown.totalCents)}</span>
+          <Breakdown doc b={q.breakdown} />
+          <div className="mt-3 flex items-center justify-between border-t-2 border-ink pt-2.5">
+            <span className="text-base font-bold">Total</span>
+            <span className="figure text-xl font-extrabold">{rands(q.breakdown.totalCents)}</span>
           </div>
+          <p className="doc-quiet mt-1 text-right text-[12px]">Includes collection and delivery.</p>
         </section>
 
-        <footer className="mt-6 border-t border-line pt-3 text-[10px] leading-relaxed text-muted">
+        <footer className="mt-6 border-t border-line pt-3 text-[11.5px] leading-relaxed doc-quiet">
           This quotation is based on the addresses and parcels listed above and the rate card in
           force at the time of issue. It is valid until the date shown; after that the delivery must
           be priced again. Prices are in South African Rand.
