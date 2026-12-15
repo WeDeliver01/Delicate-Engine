@@ -41,7 +41,7 @@ export function AccountAddresses({ accountId }: { accountId: string }) {
           Nothing saved yet — this account books by typing the address.
         </p>
       ) : (
-        <ul className="divide-y divide-[#EDEDF0]">
+        <ul className="divide-y divide-black/[0.06]">
           {saved.map((a) => (
             <li key={a.id} className="px-5 py-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -66,7 +66,7 @@ export function AccountAddresses({ accountId }: { accountId: string }) {
           No bookings yet, so nowhere has been collected from.
         </p>
       ) : (
-        <ul className="divide-y divide-[#EDEDF0]">
+        <ul className="divide-y divide-black/[0.06]">
           {collectionPoints.map((c) => (
             <li key={c.address.formatted} className="px-5 py-3">
               <p className="text-sm">{c.address.formatted}</p>

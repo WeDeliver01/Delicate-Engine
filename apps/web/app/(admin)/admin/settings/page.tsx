@@ -195,7 +195,7 @@ function Integrations({ rows }: { rows: Integration[] }) {
           {rows.filter((r) => r.configured).length} of {rows.length} live
         </span>
       </div>
-      <ul className="divide-y divide-[#EDEDF0]">
+      <ul className="divide-y divide-black/[0.06]">
         {rows.map((r) => (
           <li key={r.key} className="px-5 py-4 sm:px-6">
             <div className="flex flex-wrap items-center gap-2">
@@ -207,7 +207,7 @@ function Integrations({ rows }: { rows: Integration[] }) {
                 {r.changeIn === "console" ? "set here" : "set in environment"}
               </span>
             </div>
-            <p className="mt-1 text-sm text-[#6E6E73]">{r.purpose}</p>
+            <p className="mt-1 text-sm text-subtle">{r.purpose}</p>
             <p className="mt-1 text-xs text-muted">Currently: {r.using}</p>
             {r.action && <p className="mt-1 text-xs text-[#8A5A12]">{r.action}</p>}
           </li>
@@ -595,7 +595,7 @@ function CostModelCard({
           onChange={(x) => setV({ ...v, dropMinutes: x })}
         />
       </div>
-      <p className="mt-4 rounded-xl bg-[#F5F5F7] p-3 text-xs text-[#6E6E73]">
+      <p className="mt-4 rounded-xl bg-canvas p-3 text-xs text-subtle">
         Variable cost right now: <span className="font-mono">{rands(perKm)} per kilometre</span>,
         before driver time — fuel and wear, derived from the numbers above, not entered separately.{" "}
         {on
@@ -645,7 +645,7 @@ function SettlementCard({
       */}
       <fieldset className="mt-4">
         <legend className="label-mini">When a delivery fails</legend>
-        <p className="mb-2 text-xs text-[#6E6E73]">
+        <p className="mb-2 text-xs text-subtle">
           We drove there either way. A recipient who was out, gave a wrong address or sent it back
           has had the work done; something we damaged is ours to refund.
         </p>
@@ -679,7 +679,7 @@ function SettlementCard({
           ))}
         </div>
       </fieldset>
-      <p className="mt-4 rounded-xl bg-[#F5F5F7] p-3 text-xs text-[#6E6E73]">
+      <p className="mt-4 rounded-xl bg-canvas p-3 text-xs text-subtle">
         A 20 km drop earns the driver{" "}
         <span className="font-mono">
           {rands(v.driverEarningPerDropCents + v.driverEarningPerKmCents * 20)}

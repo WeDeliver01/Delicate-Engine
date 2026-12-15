@@ -101,13 +101,13 @@ export function AddressInput(props: {
       />
       {loading && <span className="absolute right-3 top-9 text-xs text-muted">…</span>}
       {open && suggestions.length > 0 && (
-        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-line bg-white shadow-lg">
+        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-line bg-white shadow-ambient-hover">
           {suggestions.map((s, i) => (
             <li key={`${s.placeId ?? i}`}>
               <button
                 type="button"
                 onMouseDown={() => pick(s)}
-                className="block w-full px-3 py-2 text-left hover:bg-[#F5F5F7]"
+                className="block w-full px-3 py-2 text-left hover:bg-canvas"
               >
                 {s.formatted}
               </button>

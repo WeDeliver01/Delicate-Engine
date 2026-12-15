@@ -309,7 +309,7 @@ function Users({
       <p className="mt-1 text-xs text-muted">
         An owner can invite and remove people and see the money; staff can book and track.
       </p>
-      <ul className="mt-3 divide-y divide-[#EDEDF0] text-sm">
+      <ul className="mt-3 divide-y divide-black/[0.06] text-sm">
         {detail.members.map((m) => (
           <li key={m.userId} className="flex flex-wrap items-center gap-3 py-2">
             <span className="min-w-0 flex-1">

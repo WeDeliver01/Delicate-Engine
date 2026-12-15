@@ -67,7 +67,7 @@ export default function LiveOpsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Command Center"
+        eyebrow="Today"
         title="Live operations"
         lede="Where everyone is, when they will actually arrive, and what to do about it. Refreshes itself."
         actions={
@@ -98,7 +98,7 @@ export default function LiveOpsPage() {
 
       {(l?.advisories ?? []).length > 0 && (
         <Panel title="What to look at" description="Worst first.">
-          <ul className="divide-y divide-[#EDEDF0]">
+          <ul className="divide-y divide-black/[0.06]">
             {(l?.advisories ?? []).map((a, i) => (
               <li key={`${a.title}-${i}`} className="px-5 py-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -224,7 +224,7 @@ function DriverCard({
       </button>
 
       {open && d.stops.length > 0 && (
-        <ol className="divide-y divide-[#EDEDF0] border-t border-line text-xs">
+        <ol className="divide-y divide-black/[0.06] border-t border-line text-xs">
           {d.stops.map((s) => (
             <StopRow key={s.stopId} s={s} nowMinute={nowMinute} />
           ))}

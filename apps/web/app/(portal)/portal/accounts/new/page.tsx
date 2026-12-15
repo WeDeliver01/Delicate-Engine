@@ -78,7 +78,7 @@ export default function NewAccountPage() {
       </label>
 
       {type === "business" && (
-        <div className="space-y-3 rounded-xl bg-[#F5F5F7] p-4 text-sm">
+        <div className="space-y-3 rounded-xl bg-canvas p-4 text-sm">
           {ownedOrgs.length > 0 && (
             <div className="flex gap-4">
               <label className="flex items-center gap-2">

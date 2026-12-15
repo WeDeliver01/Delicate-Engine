@@ -50,7 +50,7 @@ export default function DayPlanPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Command Center"
+        eyebrow="Today"
         title="Plan the day"
         lede="A proposal from who is on shift, what their vehicles take, and the windows each drop is working to. Nothing moves until you apply it."
         actions={
@@ -120,7 +120,7 @@ export default function DayPlanPage() {
               title="Could not be placed"
               description="These need a person before the day runs."
             >
-              <ul className="divide-y divide-[#EDEDF0]">
+              <ul className="divide-y divide-black/[0.06]">
                 {p.unplaced.map((u) => (
                   <li key={u.shipmentId} className="flex justify-between gap-3 px-5 py-2 text-sm">
                     <span className="font-mono">{u.waybill}</span>
@@ -141,23 +141,23 @@ export default function DayPlanPage() {
                 first.
               </Empty>
             ) : (
-              <table className="w-full text-left text-sm">
-                <thead className="label-mini">
+              <table className="table-base">
+                <thead>
                   <tr>
-                    <th className="px-5 py-2">Driver</th>
-                    <th className="px-5 py-2">Vehicle</th>
-                    <th className="px-5 py-2">Shipments</th>
-                    <th className="px-5 py-2">Stops</th>
-                    <th className="px-5 py-2">Km</th>
-                    <th className="px-5 py-2">Finishes</th>
-                    <th className="px-5 py-2">Risk</th>
-                    <th className="px-5 py-2" />
+                    <th>Driver</th>
+                    <th>Vehicle</th>
+                    <th>Shipments</th>
+                    <th>Stops</th>
+                    <th>Km</th>
+                    <th>Finishes</th>
+                    <th>Risk</th>
+                    <th />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDEDF0]">
+                <tbody className="divide-y divide-black/[0.06]">
                   {p.drivers.map((d) => (
                     <tr key={d.driverId}>
-                      <td className="px-5 py-2">
+                      <td>
                         {d.name}
                         {d.tripReference && (
                           <div className="text-xs text-muted">
@@ -167,18 +167,18 @@ export default function DayPlanPage() {
                           </div>
                         )}
                       </td>
-                      <td className="px-5 py-2">{d.vehicleRegistration ?? "—"}</td>
-                      <td className="px-5 py-2">
+                      <td>{d.vehicleRegistration ?? "—"}</td>
+                      <td>
                         {d.shipmentIds.length === 0 ? (
                           <span className="text-muted">nothing</span>
                         ) : (
                           <span className="font-mono text-xs">{d.waybills.join(", ")}</span>
                         )}
                       </td>
-                      <td className="px-5 py-2">{d.stopCount}</td>
-                      <td className="px-5 py-2">{d.plannedKm.toFixed(1)}</td>
-                      <td className="px-5 py-2">{minutesToClock(d.finishMinute)}</td>
-                      <td className="px-5 py-2">
+                      <td>{d.stopCount}</td>
+                      <td>{d.plannedKm.toFixed(1)}</td>
+                      <td>{minutesToClock(d.finishMinute)}</td>
+                      <td>
                         {d.lateStopCount === 0 && d.overtimeMinutes === 0 ? (
                           <span className="text-[#1B7F4B]">clear</span>
                         ) : (
@@ -189,7 +189,7 @@ export default function DayPlanPage() {
                           </span>
                         )}
                       </td>
-                      <td className="px-5 py-2 text-right">
+                      <td className="text-right">
                         {d.shipmentIds.length > 0 && (
                           <button
                             type="button"

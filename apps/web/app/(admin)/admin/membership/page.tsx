@@ -156,7 +156,7 @@ export default function AdminMembershipPage() {
                           : m.status}
                     </span>
                   </td>
-                  <td className="text-[#6E6E73]">{m.collection}</td>
+                  <td className="text-subtle">{m.collection}</td>
                   <td className="font-mono">{rands(m.priceCents)}</td>
                   <td className={overdue ? "text-[#C13B73]" : undefined}>
                     {dateTime(m.currentPeriodEnd)}

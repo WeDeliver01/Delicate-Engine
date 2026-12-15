@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PackageCategory, PackageType, ServiceLevel } from "@delicate/contracts";
 import { api, ApiRequestError } from "@/lib/api";
 import { Categories, NewPackageType } from "@/components/admin/packaging";
+import { PageHeader } from "@/components/ui";
 
 /**
  * What can be booked and how each option is surcharged. Money fields are edited in rands and
@@ -38,42 +39,49 @@ export default function AdminCatalog() {
 
   return (
     <div className="space-y-6">
-      {error && <p className="alert-error">{error}</p>}
-      <section className="panel p-5">
-        <h2 className="section-title">Service levels</h2>
-        <div className="mt-3 grid gap-4 md:grid-cols-2">
-          {levels.data?.map((s) => (
-            <ServiceLevelForm key={s.id} level={s} onSaved={invalidate} onError={onError} />
-          ))}
-        </div>
-      </section>
-      <Categories rows={categories.data ?? []} onSaved={invalidate} onError={onError} />
-      <section className="panel p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="section-title">Packaging</h2>
-          <NewPackageType
-            categories={categories.data ?? []}
-            count={types.data?.length ?? 0}
-            onSaved={invalidate}
-            onError={onError}
-          />
-        </div>
-        <p className="mt-1 text-xs text-muted">
-          What a customer picks from when they say what is being sent. Switching one off hides it
-          from new bookings and leaves every past one alone.
-        </p>
-        <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {types.data?.map((p) => (
-            <PackageTypeForm
-              key={p.id}
-              pt={p}
+      <PageHeader
+        eyebrow="Setup"
+        title="Pricing"
+        lede="Service levels, parcel categories and the packaging customers can choose when they book."
+      />
+      <div className="space-y-6">
+        {error && <p className="alert-error">{error}</p>}
+        <section className="panel p-5">
+          <h2 className="section-title">Service levels</h2>
+          <div className="mt-3 grid gap-4 md:grid-cols-2">
+            {levels.data?.map((s) => (
+              <ServiceLevelForm key={s.id} level={s} onSaved={invalidate} onError={onError} />
+            ))}
+          </div>
+        </section>
+        <Categories rows={categories.data ?? []} onSaved={invalidate} onError={onError} />
+        <section className="panel p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="section-title">Packaging</h2>
+            <NewPackageType
               categories={categories.data ?? []}
+              count={types.data?.length ?? 0}
               onSaved={invalidate}
               onError={onError}
             />
-          ))}
-        </div>
-      </section>
+          </div>
+          <p className="mt-1 text-xs text-muted">
+            What a customer picks from when they say what is being sent. Switching one off hides it
+            from new bookings and leaves every past one alone.
+          </p>
+          <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {types.data?.map((p) => (
+              <PackageTypeForm
+                key={p.id}
+                pt={p}
+                categories={categories.data ?? []}
+                onSaved={invalidate}
+                onError={onError}
+              />
+            ))}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
@@ -139,7 +147,7 @@ function ServiceLevelForm({
       />
       <div className="mt-2 grid grid-cols-2 gap-2">
         <label>
-          <span className="text-xs text-[#6E6E73]">Multiplier (%)</span>
+          <span className="text-xs text-subtle">Multiplier (%)</span>
           <input
             type="number"
             value={f.multiplier}
@@ -148,7 +156,7 @@ function ServiceLevelForm({
           />
         </label>
         <label>
-          <span className="text-xs text-[#6E6E73]">Surcharge (R)</span>
+          <span className="text-xs text-subtle">Surcharge (R)</span>
           <input
             type="number"
             step="0.01"
@@ -229,7 +237,7 @@ function PackageTypeForm({
         className="mt-2 w-full input px-2 py-1 font-semibold"
       />
       <label className="mt-2 block">
-        <span className="text-xs text-[#6E6E73]">Category</span>
+        <span className="text-xs text-subtle">Category</span>
         <select
           value={f.category}
           onChange={(e) => setF({ ...f, category: e.target.value })}
@@ -252,7 +260,7 @@ function PackageTypeForm({
       <div className="mt-2 grid grid-cols-3 gap-2">
         {(["lengthCm", "widthCm", "heightCm"] as const).map((k) => (
           <label key={k}>
-            <span className="text-xs text-[#6E6E73]">
+            <span className="text-xs text-subtle">
               {{ lengthCm: "Length", widthCm: "Width", heightCm: "Height" }[k]} cm
             </span>
             <input
@@ -266,7 +274,7 @@ function PackageTypeForm({
       </div>
       <div className="mt-2 grid grid-cols-2 gap-2">
         <label>
-          <span className="text-xs text-[#6E6E73]">Max kg</span>
+          <span className="text-xs text-subtle">Max kg</span>
           <input
             type="number"
             step="0.5"
@@ -276,7 +284,7 @@ function PackageTypeForm({
           />
         </label>
         <label>
-          <span className="text-xs text-[#6E6E73]">Handling (R)</span>
+          <span className="text-xs text-subtle">Handling (R)</span>
           <input
             type="number"
             step="0.01"

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PageHeader } from "@/components/ui";
 import { useQuery } from "@tanstack/react-query";
 import type { Booking } from "@delicate/contracts";
 import { useMe } from "@/components/use-me";
@@ -19,40 +20,43 @@ export default function BookingsPage() {
   if (!account) return null;
   const items = list.data?.items.filter((b) => !b.status.startsWith("rejected")) ?? [];
   return (
-    <section className="panel">
-      <div className="panel-head">
-        <h2 className="section-title">Bookings</h2>
-        <Link
-          href="/portal/book"
-          className="rounded-full bg-ink px-5 py-2 text-sm font-medium text-white hover:bg-brand-pink"
-        >
-          New booking
-        </Link>
-      </div>
-      <ul className="divide-y divide-[#EDEDF0] text-sm">
-        {items.map((b) => (
-          <li key={b.id}>
-            <Link
-              href={`/portal/bookings/${b.id}`}
-              className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-[#F5F5F7]"
-            >
-              <div>
-                <p className="font-mono font-semibold">{b.reference}</p>
-                <p className="text-xs text-muted">
-                  {b.shipments.length} drop{b.shipments.length === 1 ? "" : "s"} ·{" "}
-                  {b.serviceLevelCode.replace("_", " ")}
-                  {b.slotDate && ` · ${b.slotDate}`} · {dateTime(b.createdAt)}
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="font-mono">{rands(b.totalCents)}</span>
-                <StatusBadge status={b.status} />
-              </div>
-            </Link>
-          </li>
-        ))}
-        {items.length === 0 && <li className="table-empty">No bookings yet.</li>}
-      </ul>
-    </section>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Deliveries"
+        title="Bookings"
+        lede="Every order you have placed, with its drops, service level and total."
+        actions={
+          <Link href="/portal/book" className="btn btn-primary">
+            New booking
+          </Link>
+        }
+      />
+      <section className="panel overflow-hidden">
+        <ul className="divide-y divide-black/[0.06] text-sm">
+          {items.map((b) => (
+            <li key={b.id}>
+              <Link
+                href={`/portal/bookings/${b.id}`}
+                className="flex items-center justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-[#FAFAFC] sm:px-6"
+              >
+                <div>
+                  <p className="font-mono font-semibold">{b.reference}</p>
+                  <p className="text-xs text-muted">
+                    {b.shipments.length} drop{b.shipments.length === 1 ? "" : "s"} ·{" "}
+                    {b.serviceLevelCode.replace("_", " ")}
+                    {b.slotDate && ` · ${b.slotDate}`} · {dateTime(b.createdAt)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="figure font-medium">{rands(b.totalCents)}</span>
+                  <StatusBadge status={b.status} />
+                </div>
+              </Link>
+            </li>
+          ))}
+          {items.length === 0 && <li className="table-empty">No bookings yet.</li>}
+        </ul>
+      </section>
+    </div>
   );
 }

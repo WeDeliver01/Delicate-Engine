@@ -132,7 +132,7 @@ export default function AdminLoyalty() {
         </p>
         <div className="mt-3 space-y-3">
           {draft.tiers.map((t, i) => (
-            <div key={i} className="grid gap-3 rounded-xl bg-[#F5F5F7] p-3 sm:grid-cols-4">
+            <div key={i} className="grid gap-3 rounded-xl bg-canvas p-3 sm:grid-cols-4">
               <label className="block text-sm">
                 <span className="field-label">Name</span>
                 <input
@@ -214,7 +214,7 @@ export default function AdminLoyalty() {
           </button>
         </div>
 
-        <p className="mt-5 rounded-xl bg-[#F5F5F7] p-3 text-xs text-[#6E6E73]">
+        <p className="mt-5 rounded-xl bg-canvas p-3 text-xs text-subtle">
           A R500 delivery excluding VAT earns{" "}
           <span className="figure">
             {rands(Math.floor((50_000 * (draft.tiers[0]?.cashbackBps ?? 0)) / 10_000))}

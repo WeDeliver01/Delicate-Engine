@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CommandPalette } from "./command-palette";
 import { BrandDots } from "@/components/ui";
 
 export interface NavItem {
@@ -72,6 +73,7 @@ export function AppShell({
 }) {
   const pathname = usePathname() ?? "";
   const [open, setOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
 
   // A tap inside the mobile drawer should close it; without this it stays open over the page
   // it just navigated to.
@@ -248,6 +250,23 @@ export function AppShell({
             </p>
           )}
           <div className="flex-1" />
+          <button
+            type="button"
+            onClick={() => setSearching(true)}
+            aria-label="Jump to a page"
+            className="flex items-center gap-2 rounded-lg p-2 text-subtle transition-colors hover:bg-black/[0.05] hover:text-ink md:w-60 md:border md:border-black/[0.08] md:bg-white md:px-3 md:py-1.5 md:shadow-[0_1px_2px_rgb(10_10_10/0.04)] md:hover:bg-white md:hover:border-black/[0.14]"
+          >
+            <span
+              className="material-symbols-outlined text-[20px] md:text-[18px]"
+              aria-hidden="true"
+            >
+              search
+            </span>
+            <span className="hidden flex-1 text-left text-[13px] text-muted md:block">
+              Jump to…
+            </span>
+            <kbd className="kbd hidden md:inline-flex">⌘K</kbd>
+          </button>
           {alerts && (
             <Link
               href={alerts.href}
@@ -265,6 +284,7 @@ export function AppShell({
           {topAction}
         </header>
 
+        <CommandPalette nav={nav} open={searching} onOpenChange={setSearching} />
         <main className="mx-auto max-w-[1400px] px-4 py-6 sm:py-8 md:px-8 md:py-10">
           {children}
         </main>

@@ -64,7 +64,7 @@ export default function AdminTripsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Command Center"
+        eyebrow="Today"
         title="Trips"
         lede="One driver, one day, in the order you decided. Build it here; watch it on the board."
         actions={
@@ -101,34 +101,34 @@ export default function AdminTripsPage() {
             No trips for this date yet. Start one for a driver below, then add stops to it.
           </Empty>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="label-mini">
+          <table className="table-base">
+            <thead>
               <tr>
-                <th className="px-5 py-2">Trip</th>
-                <th className="px-5 py-2">Driver</th>
-                <th className="px-5 py-2">Vehicle</th>
-                <th className="px-5 py-2">Stops</th>
-                <th className="px-5 py-2">Planned</th>
-                <th className="px-5 py-2">Order</th>
-                <th className="px-5 py-2">Status</th>
+                <th>Trip</th>
+                <th>Driver</th>
+                <th>Vehicle</th>
+                <th>Stops</th>
+                <th>Planned</th>
+                <th>Order</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDEDF0]">
+            <tbody className="divide-y divide-black/[0.06]">
               {rows.map((t) => (
                 <tr key={t.id}>
-                  <td className="px-5 py-2">
+                  <td>
                     <Link href={`/admin/trips/${t.id}`} className="link-quiet font-medium">
                       {t.reference}
                     </Link>
                   </td>
-                  <td className="px-5 py-2">
+                  <td>
                     {t.driverName}
                     <div className="text-xs text-muted">
                       {shiftBy.get(t.driverId)?.status ?? "no shift"}
                     </div>
                   </td>
-                  <td className="px-5 py-2">{t.vehicleRegistration ?? "—"}</td>
-                  <td className="px-5 py-2">
+                  <td>{t.vehicleRegistration ?? "—"}</td>
+                  <td>
                     {t.progress.done}/{t.progress.total}
                     {t.progress.skipped > 0 && (
                       <span className="text-xs text-[#C13B73]">
@@ -137,7 +137,7 @@ export default function AdminTripsPage() {
                       </span>
                     )}
                   </td>
-                  <td className="px-5 py-2">
+                  <td>
                     {t.plannedKm.toFixed(1)} km
                     {t.route && t.route.savedKm > 0 && (
                       <div className="text-xs text-[#1B7F4B]">
@@ -145,12 +145,12 @@ export default function AdminTripsPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-5 py-2">
+                  <td>
                     <Chip tone={t.sequenceSource === "dispatcher" ? "info" : "outline"}>
                       {t.sequenceSource === "dispatcher" ? "yours" : "suggested"}
                     </Chip>
                   </td>
-                  <td className="px-5 py-2">
+                  <td>
                     <Chip tone={STATUS_TONE[t.status]}>{t.status}</Chip>
                   </td>
                 </tr>

@@ -5,7 +5,7 @@ const STYLES: Record<string, string> = {
   confirmed: "bg-[#EFE9FF] text-[#5B43C9]",
   in_progress: "bg-[#FBF1D6] text-[#8A5A06]",
   completed: "bg-[#E6F4EC] text-[#1B7F4B]",
-  cancelled: "bg-[#F2F2F5] text-[#86868B]",
+  cancelled: "bg-[#F2F2F5] text-muted",
   booked: "bg-[#EFE9FF] text-[#5B43C9]",
   assigned: "bg-[#EFE9FF] text-[#5B43C9]",
   collected: "bg-[#FBF1D6] text-[#8A5A06]",
@@ -16,7 +16,7 @@ const STYLES: Record<string, string> = {
   on_hold: "bg-[#EFE9FF] text-[#5B43C9]",
   delivered: "bg-[#E6F4EC] text-[#1B7F4B]",
   failed: "bg-[#FCEEF4] text-[#C13B73]",
-  returned_to_sender: "bg-[#F2F2F5] text-[#86868B]",
+  returned_to_sender: "bg-[#F2F2F5] text-muted",
 };
 
 export function StatusBadge({ status }: { status: BookingStatus | ShipmentStatus }) {

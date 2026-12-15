@@ -26,29 +26,29 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
           <div className="text-lg font-semibold">{invoice.supplier.legalName}</div>
           {invoice.supplier.tradingName &&
             invoice.supplier.tradingName !== invoice.supplier.legalName && (
-              <div className="text-[#86868B]">t/a {invoice.supplier.tradingName}</div>
+              <div className="text-muted">t/a {invoice.supplier.tradingName}</div>
             )}
-          <div className="mt-1 whitespace-pre-line text-[#6E6E73]">
+          <div className="mt-1 whitespace-pre-line text-subtle">
             {invoice.supplier.address.formatted}
           </div>
-          <div className="mt-1 text-[#6E6E73]">
+          <div className="mt-1 text-subtle">
             {invoice.supplier.email} · {invoice.supplier.phone}
           </div>
           {invoice.supplier.registrationNumber && (
-            <div className="text-[#86868B]">Reg no. {invoice.supplier.registrationNumber}</div>
+            <div className="text-muted">Reg no. {invoice.supplier.registrationNumber}</div>
           )}
           {invoice.supplier.vatNumber && (
-            <div className="text-[#86868B]">VAT no. {invoice.supplier.vatNumber}</div>
+            <div className="text-muted">VAT no. {invoice.supplier.vatNumber}</div>
           )}
         </div>
         <div className="text-right">
           <div className="text-xl font-semibold tracking-wide">{title}</div>
           <div className="mt-1 font-mono">{invoice.number}</div>
-          <div className="text-[#86868B]">
+          <div className="text-muted">
             {invoice.issuedAt ? dateOnly(invoice.issuedAt) : "not issued"}
           </div>
-          {invoice.dueAt && <div className="text-[#86868B]">Due {dateOnly(invoice.dueAt)}</div>}
-          {invoice.period && <div className="text-[#86868B]">Period {invoice.period}</div>}
+          {invoice.dueAt && <div className="text-muted">Due {dateOnly(invoice.dueAt)}</div>}
+          {invoice.period && <div className="text-muted">Period {invoice.period}</div>}
           {invoice.status === "void" && (
             <div className="mt-1 font-semibold text-[#C13B73]">VOID — credited</div>
           )}
@@ -57,37 +57,37 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
 
       <section className="mt-6 grid gap-6 sm:grid-cols-2">
         <div>
-          <div className="text-xs uppercase text-[#86868B]">Billed to</div>
+          <div className="text-xs uppercase text-muted">Billed to</div>
           <div className="mt-1 font-medium">
             {invoice.billTo.legalName ?? invoice.billTo.accountName}
           </div>
           {invoice.billTo.legalName && (
-            <div className="text-[#6E6E73]">{invoice.billTo.accountName}</div>
+            <div className="text-subtle">{invoice.billTo.accountName}</div>
           )}
           {invoice.billTo.address && (
-            <div className="text-[#6E6E73]">{invoice.billTo.address.formatted}</div>
+            <div className="text-subtle">{invoice.billTo.address.formatted}</div>
           )}
-          {invoice.billTo.email && <div className="text-[#6E6E73]">{invoice.billTo.email}</div>}
+          {invoice.billTo.email && <div className="text-subtle">{invoice.billTo.email}</div>}
           {invoice.billTo.vatNumber && (
-            <div className="text-[#86868B]">VAT no. {invoice.billTo.vatNumber}</div>
+            <div className="text-muted">VAT no. {invoice.billTo.vatNumber}</div>
           )}
         </div>
         {invoice.supplier.bank.accountNumber && (
           <div>
-            <div className="text-xs uppercase text-[#86868B]">Banking details</div>
-            <div className="mt-1 text-[#6E6E73]">
+            <div className="text-xs uppercase text-muted">Banking details</div>
+            <div className="mt-1 text-subtle">
               {invoice.supplier.bank.bankName} · {invoice.supplier.bank.accountName}
             </div>
-            <div className="font-mono text-[#6E6E73]">
+            <div className="font-mono text-subtle">
               {invoice.supplier.bank.accountNumber} · branch {invoice.supplier.bank.branchCode}
             </div>
-            <div className="mt-1 text-xs text-[#86868B]">Reference: {invoice.number}</div>
+            <div className="mt-1 text-xs text-muted">Reference: {invoice.number}</div>
           </div>
         )}
       </section>
 
       <table className="mt-6 w-full text-left">
-        <thead className="border-b border-[#E5E5EA] text-xs uppercase text-[#86868B]">
+        <thead className="border-b border-[#E5E5EA] text-xs uppercase text-muted">
           <tr>
             <th className="py-2">Description</th>
             <th className="py-2">Waybill</th>
@@ -97,7 +97,7 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
             <th className="py-2 text-right">Incl. VAT</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#EDEDF0]">
+        <tbody className="divide-y divide-black/[0.06]">
           {invoice.lines.map((l, i) => (
             <tr key={i}>
               <td className="py-2">{l.description}</td>
@@ -129,9 +129,9 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
         </dl>
       </div>
 
-      {invoice.note && <p className="mt-4 text-[#6E6E73]">{invoice.note}</p>}
+      {invoice.note && <p className="mt-4 text-subtle">{invoice.note}</p>}
       {invoice.vatCents === 0 && !isCredit && (
-        <p className="mt-4 text-xs text-[#86868B]">
+        <p className="mt-4 text-xs text-muted">
           No VAT charged: the supplier is not registered for VAT.
         </p>
       )}
@@ -142,7 +142,7 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
 function Row({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
   return (
     <div className="flex justify-between gap-6">
-      <dt className="text-[#86868B]">{k}</dt>
+      <dt className="text-muted">{k}</dt>
       <dd className={`font-mono ${strong ? "font-semibold" : ""}`}>{v}</dd>
     </div>
   );

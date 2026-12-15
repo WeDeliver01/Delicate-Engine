@@ -20,50 +20,50 @@ interface OutboxRow {
 export default function AdminOutbox() {
   const [status, setStatus] = useState("");
   return (
-    <div className="space-y-4">
-      <label className="text-sm">
-        Status{" "}
+    <DataTable<OutboxRow>
+      eyebrow="Engine"
+      title="Outbox"
+      lede="Events waiting to be delivered to their handlers. A dead or failed event can be put back in the queue."
+      headerActions={
         <select
+          aria-label="Status"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="rounded border px-2 py-1"
+          className="input w-auto"
         >
           {STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s || "all"}
+              {s || "All statuses"}
             </option>
           ))}
         </select>
-      </label>
-      <DataTable<OutboxRow>
-        title="Outbox"
-        path={`/v1/admin/outbox${status ? `?status=${status}` : ""}`}
-        columns={[
-          { key: "createdAt", label: "Created" },
-          { key: "eventType", label: "Event" },
-          { key: "dedupeKey", label: "Dedupe key" },
-          { key: "status", label: "Status" },
-          { key: "attempts", label: "Attempts" },
-          {
-            key: "lastError",
-            label: "Last error",
-            render: (r) => <span className="text-xs text-[#C13B73]">{r.lastError ?? "—"}</span>,
-          },
-        ]}
-        actions={(row, refetch) =>
-          row.status === "dead" || row.status === "failed" ? (
-            <button
-              onClick={async () => {
-                await api(`/v1/admin/outbox/${row.id}/requeue`, { method: "POST" });
-                refetch();
-              }}
-              className="rounded border px-2 py-1 text-xs"
-            >
-              Requeue
-            </button>
-          ) : null
-        }
-      />
-    </div>
+      }
+      path={`/v1/admin/outbox${status ? `?status=${status}` : ""}`}
+      columns={[
+        { key: "createdAt", label: "Created" },
+        { key: "eventType", label: "Event" },
+        { key: "dedupeKey", label: "Dedupe key" },
+        { key: "status", label: "Status" },
+        { key: "attempts", label: "Attempts" },
+        {
+          key: "lastError",
+          label: "Last error",
+          render: (r) => <span className="text-xs text-[#C13B73]">{r.lastError ?? "—"}</span>,
+        },
+      ]}
+      actions={(row, refetch) =>
+        row.status === "dead" || row.status === "failed" ? (
+          <button
+            onClick={async () => {
+              await api(`/v1/admin/outbox/${row.id}/requeue`, { method: "POST" });
+              refetch();
+            }}
+            className="btn btn-secondary btn-sm"
+          >
+            Requeue
+          </button>
+        ) : null
+      }
+    />
   );
 }

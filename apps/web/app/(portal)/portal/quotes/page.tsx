@@ -96,7 +96,7 @@ export default function QuotesPage() {
             </thead>
             <tbody>
               {items.map((q) => (
-                <tr key={q.id} className="transition-colors hover:bg-[#F5F5F7]">
+                <tr key={q.id} className="transition-colors hover:bg-canvas">
                   <td className="font-mono">{q.reference ?? q.id.slice(0, 8)}</td>
                   <td>
                     {renaming === q.id ? (

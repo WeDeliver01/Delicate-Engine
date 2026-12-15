@@ -208,7 +208,7 @@ export default function TripSheetPage() {
             on it — a delivery brings its collection with it.
           </Empty>
         ) : (
-          <ol className="divide-y divide-[#EDEDF0]">
+          <ol className="divide-y divide-black/[0.06]">
             {stops.map((s, i) => (
               <li key={s.id} className="flex gap-4 px-5 py-3">
                 <div className="w-8 shrink-0 pt-0.5 text-center">
@@ -316,28 +316,24 @@ export default function TripSheetPage() {
           {(unassigned.data ?? []).length === 0 ? (
             <Empty>Nothing is waiting for a driver.</Empty>
           ) : (
-            <table className="w-full text-left text-sm">
-              <thead className="label-mini">
+            <table className="table-base">
+              <thead>
                 <tr>
-                  <th className="px-5 py-2">Waybill</th>
-                  <th className="px-5 py-2">To</th>
-                  <th className="px-5 py-2">Service</th>
-                  <th className="px-5 py-2">Slot</th>
-                  <th className="px-5 py-2" />
+                  <th>Waybill</th>
+                  <th>To</th>
+                  <th>Service</th>
+                  <th>Slot</th>
+                  <th />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDEDF0]">
+              <tbody className="divide-y divide-black/[0.06]">
                 {(unassigned.data ?? []).map((s) => (
                   <tr key={s.id}>
-                    <td className="px-5 py-2 font-medium">{s.waybill}</td>
-                    <td className="px-5 py-2">
-                      {s.deliveryAddress.suburb ?? s.deliveryAddress.formatted}
-                    </td>
-                    <td className="px-5 py-2">{s.serviceLevelCode}</td>
-                    <td className="px-5 py-2">
-                      {s.slotDate ? `${s.slotDate} ${s.slotWindowKey ?? ""}` : "on demand"}
-                    </td>
-                    <td className="px-5 py-2 text-right">
+                    <td className="font-medium">{s.waybill}</td>
+                    <td>{s.deliveryAddress.suburb ?? s.deliveryAddress.formatted}</td>
+                    <td>{s.serviceLevelCode}</td>
+                    <td>{s.slotDate ? `${s.slotDate} ${s.slotWindowKey ?? ""}` : "on demand"}</td>
+                    <td className="text-right">
                       <button
                         type="button"
                         onClick={() =>

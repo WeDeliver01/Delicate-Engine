@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { PageHeader } from "@/components/ui";
 
 interface Page<T> {
   items: T[];
@@ -15,6 +16,11 @@ interface Page<T> {
  */
 export function DataTable<T extends { id?: string }>(props: {
   title: string;
+  /** The small pink line above the title, usually the nav group. */
+  eyebrow?: string;
+  lede?: React.ReactNode;
+  /** Buttons beside the page title. */
+  headerActions?: React.ReactNode;
   path: string;
   columns: { key: string; label: string; render?: (row: T) => React.ReactNode }[];
   actions?: (row: T, refetch: () => void) => React.ReactNode;
@@ -27,68 +33,93 @@ export function DataTable<T extends { id?: string }>(props: {
     queryFn: () =>
       api<Page<T>>(`${props.path}${cursor ? `${sep}cursor=${encodeURIComponent(cursor)}` : ""}`),
   });
+  const page = cursors.length + 1;
 
   return (
-    <section className="rounded-lg border border-line bg-white">
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <h1 className="font-semibold">{props.title}</h1>
-        <div className="flex gap-2 text-sm">
-          <button
-            disabled={cursors.length === 0}
-            onClick={() => setCursors((c) => c.slice(0, -1))}
-            className="rounded border px-2 py-1 disabled:opacity-40"
-          >
-            ← Prev
-          </button>
-          <button
-            disabled={!query.data?.nextCursor}
-            onClick={() => setCursors((c) => [...c, query.data!.nextCursor!])}
-            className="rounded border px-2 py-1 disabled:opacity-40"
-          >
-            Next →
-          </button>
-        </div>
-      </div>
-      {query.error ? (
-        <p className="p-4 text-sm text-[#C13B73]">{String(query.error)}</p>
-      ) : (
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs uppercase text-muted">
-            <tr>
-              {props.columns.map((c) => (
-                <th key={c.key} className="px-4 py-2">
-                  {c.label}
-                </th>
-              ))}
-              {props.actions && <th />}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#EDEDF0]">
-            {query.data?.items.map((row, i) => (
-              <tr key={row.id ?? i}>
-                {props.columns.map((c) => (
-                  <td key={c.key} className="px-4 py-2 align-top">
-                    {c.render ? c.render(row) : formatCell((row as Record<string, unknown>)[c.key])}
-                  </td>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow={props.eyebrow}
+        title={props.title}
+        lede={props.lede}
+        actions={props.headerActions}
+      />
+      <section className="panel overflow-hidden">
+        {query.error ? (
+          <p className="alert-error m-5">{String(query.error)}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="table-base">
+              <thead>
+                <tr>
+                  {props.columns.map((c) => (
+                    <th key={c.key}>{c.label}</th>
+                  ))}
+                  {props.actions && <th />}
+                </tr>
+              </thead>
+              <tbody>
+                {query.data?.items.map((row, i) => (
+                  <tr key={row.id ?? i}>
+                    {props.columns.map((c) => (
+                      <td key={c.key}>
+                        {c.render
+                          ? c.render(row)
+                          : formatCell((row as Record<string, unknown>)[c.key])}
+                      </td>
+                    ))}
+                    {props.actions && (
+                      <td className="text-right">
+                        {props.actions(row, () => void query.refetch())}
+                      </td>
+                    )}
+                  </tr>
                 ))}
-                {props.actions && (
-                  <td className="px-4 py-2 text-right">
-                    {props.actions(row, () => void query.refetch())}
-                  </td>
+                {query.isLoading &&
+                  [0, 1, 2, 3, 4].map((r) => (
+                    <tr key={`loading-${r}`} aria-hidden="true">
+                      {props.columns.map((c, i) => (
+                        <td key={c.key}>
+                          <span
+                            className="skeleton my-1"
+                            style={{ width: `${[72, 48, 60, 36, 54][(r + i) % 5]}%` }}
+                          />
+                        </td>
+                      ))}
+                      {props.actions && <td />}
+                    </tr>
+                  ))}
+                {query.data?.items.length === 0 && (
+                  <tr>
+                    <td colSpan={props.columns.length + 1} className="table-empty">
+                      Nothing here yet.
+                    </td>
+                  </tr>
                 )}
-              </tr>
-            ))}
-            {query.data?.items.length === 0 && (
-              <tr>
-                <td colSpan={props.columns.length + 1} className="px-4 py-6 text-center text-muted">
-                  Nothing here yet.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      )}
-    </section>
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="flex items-center justify-between gap-3 border-t border-black/[0.06] px-5 py-3 sm:px-6">
+          <span className="text-xs text-muted">Page {page}</span>
+          <div className="flex gap-2">
+            <button
+              disabled={cursors.length === 0}
+              onClick={() => setCursors((c) => c.slice(0, -1))}
+              className="btn btn-secondary btn-sm"
+            >
+              Previous
+            </button>
+            <button
+              disabled={!query.data?.nextCursor}
+              onClick={() => setCursors((c) => [...c, query.data!.nextCursor!])}
+              className="btn btn-secondary btn-sm"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
 

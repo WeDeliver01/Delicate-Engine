@@ -323,7 +323,7 @@ export function ShipmentFilterBar({
             + Save this search
           </button>
           {saveOpen && (
-            <div className="absolute right-0 top-full z-30 mt-2 w-64 rounded-xl border border-line bg-white p-3 shadow-lg">
+            <div className="absolute right-0 top-full z-30 mt-2 w-64 rounded-xl border border-line bg-white p-3 shadow-ambient-hover">
               <label className="block">
                 <span className="field-label">Name</span>
                 <input

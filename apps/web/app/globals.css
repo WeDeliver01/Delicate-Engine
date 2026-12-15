@@ -6,25 +6,32 @@
    Ink black, Delicate pink as the lead accent, purple second, yellow for the dots. The
    neutrals are cool and quiet so the brand colours are the only warm thing on the screen. */
 @theme {
-  --color-ink: #0A0A0A;
-  --color-brand-pink: #E84A8A;
-  --color-brand-pink-soft: #F7A8CE;
-  --color-brand-purple: #7C5CFF;
-  --color-brand-yellow: #F4C430;
-  --color-canvas: #F5F5F7;
-  --color-surface: #F5F5F7;
-  --color-line: #E5E5EA;
-  --color-subtle: #6E6E73;
-  --color-muted: #86868B;
-  --font-sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --color-ink: #0a0a0a;
+  --color-brand-pink: #e84a8a;
+  --color-brand-pink-soft: #f7a8ce;
+  --color-brand-purple: #7c5cff;
+  --color-brand-yellow: #f4c430;
+  --color-canvas: #f5f5f7;
+  --color-surface: #f5f5f7;
+  --color-line: #e5e5ea;
+  --color-subtle: #6e6e73;
+  --color-muted: #86868b;
+  --font-sans:
+    "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-display: "Geist", "Inter", ui-sans-serif, -apple-system, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
   --shadow-ambient: 0 1px 2px rgb(10 10 10 / 0.04), 0 4px 16px rgb(10 10 10 / 0.04);
   --shadow-ambient-hover: 0 1px 2px rgb(10 10 10 / 0.06), 0 8px 28px rgb(10 10 10 / 0.08);
   --animate-fade-in: fade-in 0.25s ease-out;
   @keyframes fade-in {
-    0% { opacity: 0; transform: translateY(4px); }
-    100% { opacity: 1; transform: translateY(0); }
+    0% {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 
@@ -34,12 +41,19 @@ html {
 
 body {
   background: #ffffff;
-  color: #0A0A0A;
+  color: #0a0a0a;
   font-family: var(--font-sans);
-  font-feature-settings: "cv11" 1, "ss03" 1;
+  font-feature-settings:
+    "cv11" 1,
+    "ss03" 1;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
 }
@@ -54,12 +68,20 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .material-symbols-outlined {
-  font-variation-settings: "FILL" 0, "wght" 350, "GRAD" 0, "opsz" 20;
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 350,
+    "GRAD" 0,
+    "opsz" 20;
   line-height: 1;
   vertical-align: middle;
 }
 .icon-fill {
-  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 20;
+  font-variation-settings:
+    "FILL" 1,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 20;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -164,9 +186,22 @@ h1, h2, h3, h4, h5, h6 {
   .table-base:where(:not(.marketing *)) td {
     @apply px-5 py-3 align-top sm:px-6;
   }
-  .table-base:where(:not(.marketing *)) tbody tr {
-    @apply border-b border-black/[0.05] transition-colors last:border-0 hover:bg-[#FAFAFC];
+  .table-base:where(:not(.marketing *)) tbody {
+    @apply divide-y divide-black/[0.05];
   }
+  .table-base:where(:not(.marketing *)) tbody tr {
+    @apply transition-colors hover:bg-[#FAFAFC];
+  }
+  /* Keyboard hints, as in the command palette and the topbar's search trigger. */
+  .kbd:where(:not(.marketing *)) {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-black/[0.1] bg-white px-1.5 font-sans text-[11px] font-medium text-muted shadow-[0_1px_0_rgb(10_10_10/0.06)];
+  }
+
+  /* Loading placeholders that hold the shape of what is coming, instead of a word. */
+  .skeleton:where(:not(.marketing *)) {
+    @apply block h-3 animate-pulse rounded-full bg-black/[0.06];
+  }
+
   .table-empty:where(:not(.marketing *)) {
     @apply px-5 py-12 text-center text-sm text-muted;
   }
@@ -235,38 +270,48 @@ h1, h2, h3, h4, h5, h6 {
      stays for identifiers (.font-mono): a waybill is compared character by character. */
   .figure:where(:not(.marketing *)) {
     @apply font-display tabular-nums;
-    font-feature-settings: "tnum" 1, "lnum" 1;
+    font-feature-settings:
+      "tnum" 1,
+      "lnum" 1;
     letter-spacing: -0.02em;
   }
 }
-
 
 /* ════════════════════════════════════════════════════════════════════════════════
    The public site (app/(marketing), wrapped in .marketing) keeps the look it shipped with:
    its own fonts, warm neutrals and component shapes, exactly as before the app redesign.
    ════════════════════════════════════════════════════════════════════════════════ */
 .marketing {
-  --color-surface: #F8F6F3;
-  --color-line: #ECEAE6;
-  --color-muted: #86817A;
+  --color-surface: #f8f6f3;
+  --color-line: #eceae6;
+  --color-muted: #86817a;
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
   font-family: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: normal;
 }
-.marketing h1, .marketing h2, .marketing h3, .marketing h4, .marketing h5, .marketing h6 {
+.marketing h1,
+.marketing h2,
+.marketing h3,
+.marketing h4,
+.marketing h5,
+.marketing h6 {
   font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.018em;
 }
 /* The site was built against the static icon font, which draws at weight 400, opsz 24. */
 .marketing .material-symbols-outlined {
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
 }
 
 /* ─── Subtle alternating section tint (whisper, not plum) ──────── */
 .marketing section:nth-child(even) {
-  background-color: #FAFAF9;
+  background-color: #fafaf9;
 }
 
 /* ─── Hero section ──────────────────────────────────────────────── */
@@ -277,7 +322,9 @@ h1, h2, h3, h4, h5, h6 {
 /* ─── Premium card lift on hover (neutral shadow, no plum glow) ── */
 .marketing .card {
   background: #ffffff;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .marketing .card:hover {
@@ -287,41 +334,89 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ─── Scroll Animations ─────────────────────────────────────────── */
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes fadeInLeft {
-  from { opacity: 0; transform: translateX(-28px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 @keyframes fadeInRight {
-  from { opacity: 0; transform: translateX(28px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 @keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to   { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-.animate-on-scroll { opacity: 1; }
-.animate-on-scroll.will-animate { opacity: 0; }
+.animate-on-scroll {
+  opacity: 1;
+}
+.animate-on-scroll.will-animate {
+  opacity: 0;
+}
 .animate-on-scroll.is-visible {
   opacity: 1;
   animation-fill-mode: both;
   animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
   animation-duration: 0.5s;
 }
-.anim-fade-up.is-visible    { animation-name: fadeInUp; }
-.anim-fade-left.is-visible  { animation-name: fadeInLeft; }
-.anim-fade-right.is-visible { animation-name: fadeInRight; }
-.anim-scale.is-visible      { animation-name: scaleIn; }
+.anim-fade-up.is-visible {
+  animation-name: fadeInUp;
+}
+.anim-fade-left.is-visible {
+  animation-name: fadeInLeft;
+}
+.anim-fade-right.is-visible {
+  animation-name: fadeInRight;
+}
+.anim-scale.is-visible {
+  animation-name: scaleIn;
+}
 
-.anim-delay-1 { animation-delay: 0.05s; }
-.anim-delay-2 { animation-delay: 0.12s; }
-.anim-delay-3 { animation-delay: 0.19s; }
-.anim-delay-4 { animation-delay: 0.26s; }
-.anim-delay-5 { animation-delay: 0.33s; }
-.anim-delay-6 { animation-delay: 0.40s; }
+.anim-delay-1 {
+  animation-delay: 0.05s;
+}
+.anim-delay-2 {
+  animation-delay: 0.12s;
+}
+.anim-delay-3 {
+  animation-delay: 0.19s;
+}
+.anim-delay-4 {
+  animation-delay: 0.26s;
+}
+.anim-delay-5 {
+  animation-delay: 0.33s;
+}
+.anim-delay-6 {
+  animation-delay: 0.4s;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .animate-on-scroll,
@@ -334,8 +429,12 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ─── Marquee scroll animation ──────────────────────────────────── */
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 .animate-marquee {
   animation: marquee 20s linear infinite;
@@ -509,7 +608,9 @@ h1, h2, h3, h4, h5, h6 {
   */
   .marketing .figure {
     @apply font-display tabular-nums;
-    font-feature-settings: 'tnum' 1, 'lnum' 1;
+    font-feature-settings:
+      "tnum" 1,
+      "lnum" 1;
     letter-spacing: -0.01em;
   }
 }
@@ -518,4 +619,13 @@ h1, h2, h3, h4, h5, h6 {
 table .font-mono,
 table .figure {
   white-space: nowrap;
+}
+
+/* One focus ring for every control inside the app: visible on keyboard focus, never on click. */
+:where(a, button, summary, [role="tab"], [role="option"], [tabindex]):where(
+    :not(.marketing *)
+  ):focus-visible {
+  outline: 2px solid rgb(232 74 138 / 0.55);
+  outline-offset: 2px;
+  border-radius: 8px;
 }

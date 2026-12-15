@@ -72,32 +72,28 @@ export default function AdminBilling() {
           <h2 className="section-title">Ageing</h2>
           <span className="font-mono text-sm">{rands(owed)} outstanding</span>
         </div>
-        <table className="w-full text-left text-sm">
-          <thead className="label-mini">
+        <table className="table-base">
+          <thead>
             <tr>
-              <th className="px-5 py-2">Account</th>
-              <th className="px-5 py-2 text-right">Current</th>
-              <th className="px-5 py-2 text-right">1–30 days</th>
-              <th className="px-5 py-2 text-right">31–60</th>
-              <th className="px-5 py-2 text-right">60+</th>
-              <th className="px-5 py-2 text-right">Total</th>
-              <th className="px-5 py-2">Limit</th>
+              <th>Account</th>
+              <th className="text-right">Current</th>
+              <th className="text-right">1–30 days</th>
+              <th className="text-right">31–60</th>
+              <th className="text-right">60+</th>
+              <th className="text-right">Total</th>
+              <th>Limit</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EDEDF0]">
+          <tbody className="divide-y divide-black/[0.06]">
             {ageing.data?.map((r) => (
               <tr key={r.accountId}>
-                <td className="px-5 py-2">{r.accountName}</td>
-                <td className="px-5 py-2 text-right font-mono">{rands(r.currentCents)}</td>
-                <td className="px-5 py-2 text-right font-mono">{rands(r.days30Cents)}</td>
-                <td className="px-5 py-2 text-right font-mono">{rands(r.days60Cents)}</td>
-                <td className="px-5 py-2 text-right font-mono text-[#C13B73]">
-                  {rands(r.days90PlusCents)}
-                </td>
-                <td className="px-5 py-2 text-right font-mono font-semibold">
-                  {rands(r.totalCents)}
-                </td>
-                <td className="px-5 py-2">
+                <td>{r.accountName}</td>
+                <td className="text-right font-mono">{rands(r.currentCents)}</td>
+                <td className="text-right font-mono">{rands(r.days30Cents)}</td>
+                <td className="text-right font-mono">{rands(r.days60Cents)}</td>
+                <td className="text-right font-mono text-[#C13B73]">{rands(r.days90PlusCents)}</td>
+                <td className="text-right font-mono font-semibold">{rands(r.totalCents)}</td>
+                <td>
                   {r.overLimit ? (
                     <span className="chip chip-bad">over {rands(r.creditLimitCents)}</span>
                   ) : (
@@ -119,23 +115,23 @@ export default function AdminBilling() {
 
       <section className="panel">
         <h2 className="panel-head section-title">Documents</h2>
-        <table className="w-full text-left text-sm">
-          <thead className="label-mini">
+        <table className="table-base">
+          <thead>
             <tr>
-              <th className="px-5 py-2">Number</th>
-              <th className="px-5 py-2">Kind</th>
-              <th className="px-5 py-2">Issued</th>
-              <th className="px-5 py-2">Due</th>
-              <th className="px-5 py-2 text-right">Total</th>
-              <th className="px-5 py-2 text-right">Outstanding</th>
-              <th className="px-5 py-2">Status</th>
+              <th>Number</th>
+              <th>Kind</th>
+              <th>Issued</th>
+              <th>Due</th>
+              <th className="text-right">Total</th>
+              <th className="text-right">Outstanding</th>
+              <th>Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EDEDF0]">
+          <tbody className="divide-y divide-black/[0.06]">
             {invoices.data?.map((inv) => (
               <Fragment key={inv.id}>
                 <tr>
-                  <td className="px-5 py-2">
+                  <td>
                     <button
                       onClick={() => setOpen(open === inv.id ? null : inv.id)}
                       className="font-mono hover:underline"
@@ -143,18 +139,18 @@ export default function AdminBilling() {
                       {inv.number}
                     </button>
                   </td>
-                  <td className="px-5 py-2 text-muted">{inv.kind.replace(/_/g, " ")}</td>
-                  <td className="px-5 py-2">{inv.issuedAt ? dateOnly(inv.issuedAt) : "—"}</td>
-                  <td className="px-5 py-2">{inv.dueAt ? dateOnly(inv.dueAt) : "—"}</td>
-                  <td className="px-5 py-2 text-right font-mono">{rands(inv.totalCents)}</td>
-                  <td className="px-5 py-2 text-right font-mono">
+                  <td className="text-muted">{inv.kind.replace(/_/g, " ")}</td>
+                  <td>{inv.issuedAt ? dateOnly(inv.issuedAt) : "—"}</td>
+                  <td>{inv.dueAt ? dateOnly(inv.dueAt) : "—"}</td>
+                  <td className="text-right font-mono">{rands(inv.totalCents)}</td>
+                  <td className="text-right font-mono">
                     {inv.outstandingCents > 0 ? rands(inv.outstandingCents) : "—"}
                   </td>
-                  <td className="px-5 py-2">{inv.status}</td>
+                  <td>{inv.status}</td>
                 </tr>
                 {open === inv.id && (
                   <tr>
-                    <td colSpan={7} className="bg-[#F5F5F7] px-5 py-4">
+                    <td colSpan={7} className="bg-canvas px-5 py-4">
                       <Detail invoice={inv} onDone={invalidate} onError={onError} />
                     </td>
                   </tr>
