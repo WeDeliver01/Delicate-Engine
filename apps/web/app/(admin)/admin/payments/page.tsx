@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   PayablesSummary,
@@ -29,6 +29,11 @@ export default function AdminPayments() {
   const qc = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<ProposalStatus | "">("");
+  // The search box links here with ?proposal=<id>; that row starts open.
+  const [focus, setFocus] = useState<string | null>(null);
+  useEffect(() => {
+    setFocus(new URLSearchParams(window.location.search).get("proposal"));
+  }, []);
   const onError = (e: unknown) => setError(e instanceof ApiRequestError ? e.message : String(e));
   const invalidate = () => void qc.invalidateQueries({ queryKey: ["admin"] });
 
@@ -155,7 +160,13 @@ export default function AdminPayments() {
         </div>
         <ul className="divide-y divide-black/[0.06]">
           {proposals.data?.map((row) => (
-            <ProposalRow key={row.id} row={row} onDone={invalidate} onError={onError} />
+            <ProposalRow
+              key={row.id}
+              row={row}
+              focused={row.id === focus}
+              onDone={invalidate}
+              onError={onError}
+            />
           ))}
           {proposals.data?.length === 0 && <li className="table-empty">Nothing proposed.</li>}
         </ul>
@@ -205,14 +216,22 @@ export default function AdminPayments() {
 
 function ProposalRow({
   row,
+  focused,
   onDone,
   onError,
 }: {
   row: PaymentProposal;
+  focused: boolean;
   onDone: () => void;
   onError: (e: unknown) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!focused) return;
+    setOpen(true);
+    ref.current?.scrollIntoView({ block: "center" });
+  }, [focused]);
   const [reference, setReference] = useState("");
   const [note, setNote] = useState("");
 
@@ -230,7 +249,7 @@ function ProposalRow({
   });
 
   return (
-    <li className="px-5 py-4">
+    <li ref={ref} className={`px-5 py-4 ${focused ? "bg-black/[0.02]" : ""}`}>
       <div className="flex flex-wrap items-center gap-3">
         <button onClick={() => setOpen(!open)} className="font-mono text-sm hover:underline">
           {row.reference}

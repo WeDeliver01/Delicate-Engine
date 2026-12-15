@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { and, desc, eq, inArray, isNotNull, lte, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNotNull, lte, or, sql } from "drizzle-orm";
 import type {
   BankSweepRequest,
   ExecuteProposalRequest,
@@ -25,6 +25,7 @@ import { AuditService } from "../../infra/audit.service.js";
 import { OutboxService } from "../../infra/outbox.service.js";
 import { Clock } from "../../infra/clock.js";
 import { AppError } from "../../common/errors.js";
+import { escapeLike } from "../../common/like.js";
 import { requestContext } from "../../common/request-context.js";
 import { LedgerService, cr, dr } from "../ledger/ledger.service.js";
 import { TreasuryService, periodOf } from "../treasury/treasury.service.js";
@@ -58,6 +59,29 @@ export class PaymentsService {
     private readonly audit: AuditService,
     private readonly clock: Clock,
   ) {}
+
+  /** Proposals by our reference or the bank's, for the console's search box. */
+  async findByReference(term: string, limit: number) {
+    const like = `%${escapeLike(term)}%`;
+    return this.dbs.db
+      .select({
+        id: paymentProposals.id,
+        reference: paymentProposals.reference,
+        externalReference: paymentProposals.externalReference,
+        kind: paymentProposals.kind,
+        status: paymentProposals.status,
+        amountCents: paymentProposals.amountCents,
+      })
+      .from(paymentProposals)
+      .where(
+        or(
+          ilike(paymentProposals.reference, like),
+          ilike(paymentProposals.externalReference, like),
+        ),
+      )
+      .orderBy(desc(paymentProposals.createdAt), desc(paymentProposals.id))
+      .limit(limit);
+  }
 
   // ── proposing ─────────────────────────────────────────────────────────────────
 

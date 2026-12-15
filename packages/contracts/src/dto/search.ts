@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { Uuid } from "./common.js";
 import { ShipmentStatus, BookingStatus } from "./bookings.js";
+import { DocumentKind, InvoiceStatus } from "./billing.js";
+import { ProposalKind, ProposalStatus } from "./payments.js";
 
 /**
  * The console's search box: one query, answered from every place a record could be.
@@ -51,6 +53,44 @@ export const AdminSearchResult = z.object({
       name: z.string(),
       phone: z.string().nullable(),
       vehicleRegistration: z.string().nullable(),
+    }),
+  ),
+  /*
+    The money records, each found by the number printed on it. Empty for roles that cannot
+    open the finance pages, so the box never shows more than the console would.
+  */
+  invoices: z.array(
+    z.object({
+      id: Uuid,
+      number: z.string(),
+      kind: DocumentKind,
+      status: InvoiceStatus,
+      totalCents: z.number().int(),
+      accountId: Uuid,
+      accountName: z.string(),
+    }),
+  ),
+  /** Customer wallet top-ups, by our reference or the gateway's. */
+  topUps: z.array(
+    z.object({
+      id: Uuid,
+      reference: z.string(),
+      providerRef: z.string().nullable(),
+      status: z.string(),
+      amountCents: z.number().int(),
+      accountId: Uuid,
+      accountName: z.string(),
+    }),
+  ),
+  /** Outgoing payment proposals (driver pay, fuel loads, vendor bills), by reference. */
+  payouts: z.array(
+    z.object({
+      id: Uuid,
+      reference: z.string(),
+      externalReference: z.string().nullable(),
+      kind: ProposalKind,
+      status: ProposalStatus,
+      amountCents: z.number().int(),
     }),
   ),
 });
