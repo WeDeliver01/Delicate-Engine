@@ -118,7 +118,7 @@ function BookingDetail({ params }: { params: Promise<{ id: string }> }) {
         <section className="panel p-6">
           <h2 className="section-title">Price</h2>
           <div className="mt-3">
-            <Breakdown b={b.breakdown} />
+            <Breakdown figures b={b.breakdown} />
           </div>
         </section>
         {cancellable && (
