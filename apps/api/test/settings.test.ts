@@ -48,7 +48,7 @@ describe("operator settings", () => {
     // The company is not VAT registered; the seeded rate is only what would apply if it were.
     expect(s.vat).toEqual({ registered: false, bps: 1_500 });
     expect(s.operations.timezone).toBe("Africa/Johannesburg");
-    expect(s.settlement.driverEarningPerDropCents).toBeGreaterThan(0);
+    expect(s.settlement.driverShareBps).toBeGreaterThan(0);
     expect(s.slots).toBeTruthy();
   });
 
@@ -220,10 +220,10 @@ describe("operator settings", () => {
       .http()
       .put("/v1/admin/settings/settlement-rules")
       .set(asAdmin())
-      .send({ ...before, driverEarningPerDropCents: 6_000 })
+      .send({ ...before, driverShareBps: 3_500 })
       .expect(200);
     const rules = await settings.get("settlement.rules");
-    expect(rules.driverEarningPerDropCents).toBe(6_000);
+    expect(rules.driverShareBps).toBe(3_500);
     // Fuel is no longer a settlement setting: it comes from the cost model, so there is one
     // answer to what a kilometre costs rather than two that drift apart.
     expect(rules.failurePolicy.damaged).toBe("refund");

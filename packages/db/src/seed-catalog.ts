@@ -176,10 +176,8 @@ export const CATALOG_SEED = {
     },
     // PLACEHOLDERS until the real fleet economics are supplied.
     "settlement.rules": {
-      driverEarningPerDropCents: 4_500,
-      driverEarningPerKmCents: 0,
-      fuelCostPerKmCents: 120,
-      chargeFailedAttempts: true,
+      // The driver's percentage of each delivery after fuel. A placeholder like the rest.
+      driverShareBps: 3_000,
     },
     "company.tax_profile": {
       legalName: "Delicate Courier (Pty) Ltd",

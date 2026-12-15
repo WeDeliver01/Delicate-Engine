@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  driverEarningCents,
+  fuelCostCentsPerKm,
   variableCostCentsPerKm,
   type CompanyTaxProfile,
   type CostModel,
@@ -152,6 +154,7 @@ export default function AdminSettings() {
       />
       <SettlementCard
         initial={s.data.settlement}
+        costModel={s.data.costModel}
         disabled={!canWrite || settlement.isPending}
         onSave={(v) => settlement.mutate(v)}
       />
@@ -607,17 +610,23 @@ function CostModelCard({
   );
 }
 
+/** The worked example under the driver share: a R500 delivery, excluding VAT. */
+const EXAMPLE_CHARGE = 50_000;
+
 function SettlementCard({
   initial,
+  costModel,
   disabled,
   onSave,
 }: {
   initial: SettlementRules;
+  costModel: CostModel;
   disabled: boolean;
   onSave: (v: SettlementRules) => void;
 }) {
   const [v, setV] = useState(initial);
   useEffect(() => setV(initial), [initial]);
+  const exampleFuel = Math.round(20 * fuelCostCentsPerKm(costModel));
   return (
     <Card
       title="Driver earnings & fuel"
@@ -627,16 +636,11 @@ function SettlementCard({
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Num
-          label="Driver earning per drop (cents)"
-          value={v.driverEarningPerDropCents}
-          onChange={(x) => setV({ ...v, driverEarningPerDropCents: x })}
-          hint={rands(v.driverEarningPerDropCents)}
-        />
-        <Num
-          label="Driver earning per km (cents)"
-          value={v.driverEarningPerKmCents}
-          onChange={(x) => setV({ ...v, driverEarningPerKmCents: x })}
-          hint={`${rands(v.driverEarningPerKmCents)} per km`}
+          label="Driver share (%)"
+          step="0.1"
+          value={v.driverShareBps / 100}
+          onChange={(x) => setV({ ...v, driverShareBps: Math.round(x * 100) })}
+          hint="Of each delivery's charge excluding VAT, after its fuel. Not per drop, per km or per hour."
         />
       </div>
 
@@ -681,11 +685,12 @@ function SettlementCard({
         </div>
       </fieldset>
       <p className="mt-4 rounded-xl bg-canvas p-3 text-xs text-subtle">
-        A 20 km drop earns the driver{" "}
-        <span className="font-mono">
-          {rands(v.driverEarningPerDropCents + v.driverEarningPerKmCents * 20)}
-        </span>{" "}
-        . Fuel for that drop comes from the cost model above.
+        A delivery charged <span className="figure">{rands(EXAMPLE_CHARGE)}</span> excluding VAT
+        that drives 20 km uses <span className="figure">{rands(exampleFuel)}</span> of fuel, which
+        leaves <span className="figure">{rands(Math.max(0, EXAMPLE_CHARGE - exampleFuel))}</span>.
+        The driver earns{" "}
+        <span className="figure">{rands(driverEarningCents(v, EXAMPLE_CHARGE, exampleFuel))}</span>{" "}
+        of it. Fuel comes from the cost model above.
       </p>
     </Card>
   );

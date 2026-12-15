@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Bps, NonNegativeCents } from "../money.js";
+import { applyBps, Bps, Cents, NonNegativeCents } from "../money.js";
 import { Uuid } from "./common.js";
 
 /**
@@ -298,10 +298,15 @@ export type FailurePolicy = z.infer<typeof FailurePolicy>;
  * payable, so it is not part of this.
  */
 export const SettlementRules = z.object({
-  /** Driver earning per completed drop, in cents. */
-  driverEarningPerDropCents: NonNegativeCents,
-  /** Optional per-km component of driver earning. */
-  driverEarningPerKmCents: NonNegativeCents,
+  /**
+   * The driver's share of each delivery, in basis points (3000 is 30%), taken from what the
+   * delivery was charged excluding VAT after its fuel has been paid for. Drivers are not paid
+   * per drop, per kilometre or per hour; this is the whole of their pay.
+   *
+   * Defaults to zero, so a database saved under the old per-drop rule reads cleanly and pays
+   * nothing until the percentage is set, rather than guessing one.
+   */
+  driverShareBps: Bps.default(0),
   failurePolicy: FailurePolicy.default({
     recipient_unavailable: "charge",
     wrong_address: "charge",
@@ -311,4 +316,18 @@ export const SettlementRules = z.object({
   }),
 });
 export type SettlementRules = z.infer<typeof SettlementRules>;
+
+/**
+ * What a driver earns for one delivery: their percentage of the charge excluding VAT, after
+ * the delivery's fuel. VAT is SARS's money and fuel is paid for before anyone shares in what is
+ * left, so neither is part of the base. A delivery whose fuel cost more than it was charged
+ * earns nothing rather than a negative amount.
+ */
+export function driverEarningCents(
+  rules: Pick<SettlementRules, "driverShareBps">,
+  chargeExVatCents: Cents,
+  fuelCostCents: Cents,
+): Cents {
+  return applyBps(Math.max(0, chargeExVatCents - fuelCostCents), rules.driverShareBps);
+}
 export type SettingKey = z.infer<typeof SettingKey>;
