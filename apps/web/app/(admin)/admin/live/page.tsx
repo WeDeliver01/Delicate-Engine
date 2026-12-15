@@ -98,7 +98,7 @@ export default function LiveOpsPage() {
 
       {(l?.advisories ?? []).length > 0 && (
         <Panel title="What to look at" description="Worst first.">
-          <ul className="divide-y divide-[#F0EDE9]">
+          <ul className="divide-y divide-[#EDEDF0]">
             {(l?.advisories ?? []).map((a, i) => (
               <li key={`${a.title}-${i}`} className="px-5 py-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -193,7 +193,7 @@ function DriverCard({
                 {d.progress.done}/{d.progress.total}
               </span>
             </div>
-            <div className="mt-1 h-1 rounded bg-[#F0EDE9]">
+            <div className="mt-1 h-1 rounded bg-[#EDEDF0]">
               <div
                 className="h-1 rounded bg-[#1B7F4B]"
                 style={{
@@ -224,7 +224,7 @@ function DriverCard({
       </button>
 
       {open && d.stops.length > 0 && (
-        <ol className="divide-y divide-[#F0EDE9] border-t border-line text-xs">
+        <ol className="divide-y divide-[#EDEDF0] border-t border-line text-xs">
           {d.stops.map((s) => (
             <StopRow key={s.stopId} s={s} nowMinute={nowMinute} />
           ))}

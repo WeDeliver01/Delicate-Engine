@@ -59,12 +59,12 @@ export function PeriodPicker({
     `rounded-xl px-3 py-1.5 text-[13px] transition-colors ${
       active
         ? "bg-white font-medium text-ink shadow-sm"
-        : "text-[#6B6661] hover:bg-white/70 hover:text-ink"
+        : "text-[#6E6E73] hover:bg-white/70 hover:text-ink"
     }`;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex flex-wrap items-center gap-0.5 rounded-2xl bg-[#F3F1ED] p-1">
+      <div className="flex flex-wrap items-center gap-0.5 rounded-2xl bg-[#F2F2F5] p-1">
         {presets.map((k) => (
           <button
             key={k}

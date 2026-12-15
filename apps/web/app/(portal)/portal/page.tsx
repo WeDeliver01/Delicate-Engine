@@ -95,7 +95,7 @@ export default function PortalHome() {
     return (
       <section className="panel p-8">
         <h1 className="page-title">Welcome, {me.data.user.fullName ?? me.data.user.email}</h1>
-        <p className="mt-2 text-[#6B6661]">
+        <p className="mt-2 text-[#6E6E73]">
           You don&apos;t have an account yet. Create one to start booking deliveries.
         </p>
         <Link href="/portal/accounts/new" className="btn btn-primary mt-6">
@@ -180,16 +180,16 @@ export default function PortalHome() {
             </Link>
           </p>
         ) : (
-          <ul className="divide-y divide-[#F0EDE9]">
+          <ul className="divide-y divide-[#EDEDF0]">
             {d.live.map((s) => (
               <li key={s.id}>
                 <Link
                   href={`/portal/shipments/${s.id}`}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 transition-colors hover:bg-[#FAFAF9] sm:px-6"
+                  className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 transition-colors hover:bg-[#F5F5F7] sm:px-6"
                 >
                   <span className="font-mono text-sm">{s.waybill}</span>
                   <StatusBadge status={s.status} />
-                  <span className="min-w-0 flex-1 truncate text-sm text-[#6B6661]">
+                  <span className="min-w-0 flex-1 truncate text-sm text-[#6E6E73]">
                     {s.recipient.name} · {s.deliveryAddress.suburb ?? s.deliveryAddress.formatted}
                   </span>
                   {s.driver?.name && <span className="text-xs text-muted">{s.driver.name}</span>}
@@ -248,15 +248,15 @@ export default function PortalHome() {
           {!d?.upcoming.length ? (
             <p className="table-empty">Nothing booked beyond today.</p>
           ) : (
-            <ul className="divide-y divide-[#F0EDE9]">
+            <ul className="divide-y divide-[#EDEDF0]">
               {d.upcoming.map((u) => (
                 <li key={u.date}>
                   <Link
                     href={`/portal/shipments?period=custom&from=${u.date}&to=${u.date}`}
-                    className="flex items-center justify-between px-5 py-2.5 text-sm transition-colors hover:bg-[#FAFAF9] sm:px-6"
+                    className="flex items-center justify-between px-5 py-2.5 text-sm transition-colors hover:bg-[#F5F5F7] sm:px-6"
                   >
                     <span>{prettyDate(u.date)}</span>
-                    <span className="figure text-[#6B6661]">
+                    <span className="figure text-[#6E6E73]">
                       {u.count} {u.count === 1 ? "shipment" : "shipments"}
                     </span>
                   </Link>

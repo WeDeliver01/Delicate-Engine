@@ -88,7 +88,7 @@ export default function AdminAccountPage({ params }: { params: Promise<{ id: str
     <div className="grid gap-6 lg:grid-cols-3">
       {canActAs && (
         <section className="panel flex flex-wrap items-center justify-between gap-3 p-4 lg:col-span-3">
-          <p className="text-sm text-[#6B6661]">
+          <p className="text-sm text-[#6E6E73]">
             Open the portal as this account — to see what they see, or to book for them against
             their wallet. Everything you do is recorded against your name.
           </p>
@@ -153,7 +153,7 @@ export default function AdminAccountPage({ params }: { params: Promise<{ id: str
         </section>
         <section className="panel">
           <h2 className="border-b border-line px-5 py-3 section-title">Ledger</h2>
-          <ul className="divide-y divide-[#F0EDE9] text-sm">
+          <ul className="divide-y divide-[#EDEDF0] text-sm">
             {entries.data?.items.map((e) => (
               <li key={e.id} className="flex justify-between px-5 py-2">
                 <div>
@@ -179,7 +179,7 @@ export default function AdminAccountPage({ params }: { params: Promise<{ id: str
         <section className="panel p-5">
           <h2 className="section-title">Credit terms</h2>
           <label className="mt-3 block">
-            <span className="text-[#6B6661]">Billing mode</span>
+            <span className="text-[#6E6E73]">Billing mode</span>
             <select
               value={terms.billingMode}
               onChange={(e) => setTerms({ ...terms, billingMode: e.target.value as BillingMode })}
@@ -192,7 +192,7 @@ export default function AdminAccountPage({ params }: { params: Promise<{ id: str
           {terms.billingMode === "postpaid" && (
             <>
               <label className="mt-2 block">
-                <span className="text-[#6B6661]">Credit limit (R)</span>
+                <span className="text-[#6E6E73]">Credit limit (R)</span>
                 <input
                   type="number"
                   step="0.01"
@@ -203,7 +203,7 @@ export default function AdminAccountPage({ params }: { params: Promise<{ id: str
               </label>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <label>
-                  <span className="text-[#6B6661]">Statement day</span>
+                  <span className="text-[#6E6E73]">Statement day</span>
                   <input
                     type="number"
                     min={1}
@@ -214,7 +214,7 @@ export default function AdminAccountPage({ params }: { params: Promise<{ id: str
                   />
                 </label>
                 <label>
-                  <span className="text-[#6B6661]">Terms (days)</span>
+                  <span className="text-[#6E6E73]">Terms (days)</span>
                   <input
                     type="number"
                     min={0}
@@ -259,7 +259,7 @@ export default function AdminAccountPage({ params }: { params: Promise<{ id: str
           <button
             disabled={!adj.amount || adj.reason.length < 5}
             onClick={() => adjust.mutate()}
-            className="mt-3 w-full rounded-full border border-[#DAD6CF] py-1.5 hover:border-[#0A0A0A] disabled:opacity-40"
+            className="mt-3 w-full rounded-full border border-[#D2D2D7] py-1.5 hover:border-[#0A0A0A] disabled:opacity-40"
           >
             Post adjustment
           </button>

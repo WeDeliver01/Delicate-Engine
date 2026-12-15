@@ -6,7 +6,12 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useMe } from "@/components/use-me";
 import { signOut } from "@/lib/session";
-import { AppShell, IdentityFooter, type NavSection } from "@/components/shell/app-shell";
+import {
+  AppShell,
+  IdentityFooter,
+  WORKSPACES,
+  type NavSection,
+} from "@/components/shell/app-shell";
 
 /** Grouped so the sidebar reads as the shape of the business, not an alphabetical dump. */
 const NAV: NavSection[] = [
@@ -110,11 +115,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             item.href === "/admin/changes" ? { ...item, badge: pending.data?.count } : item,
           ),
       }))}
-      aside={
-        <a href="/portal" className="link-quiet block text-xs">
-          ← Customer portal
-        </a>
-      }
+      workspaces={WORKSPACES}
       footer={
         <IdentityFooter
           name={user.fullName ?? user.email}

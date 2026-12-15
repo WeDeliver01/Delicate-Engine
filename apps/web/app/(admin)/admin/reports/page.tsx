@@ -222,7 +222,7 @@ export default function AdminReports() {
         title="Exports"
         description="Plain CSV, for a spreadsheet or your accountant. The selected range applies."
       >
-        <ul className="divide-y divide-[#F0EDE9]">
+        <ul className="divide-y divide-[#EDEDF0]">
           {EXPORTS.map((e) => (
             <li key={e.kind} className="flex flex-wrap items-center gap-3 px-5 py-3 sm:px-6">
               <div className="min-w-48 flex-1">

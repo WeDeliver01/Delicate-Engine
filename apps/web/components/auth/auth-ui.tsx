@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
+import { BrandDots } from "@/components/ui";
 
 /**
  * The shared furniture of the sign-in and sign-up pages.
@@ -22,28 +23,59 @@ export function AuthShell({
   footer?: React.ReactNode;
 }) {
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-12">
-      <Link href="/" className="font-display text-xl font-extrabold tracking-tight text-ink">
-        Delicate Courier
-        <span className="ml-1.5 inline-flex gap-[3px] align-middle">
-          <Dot className="bg-[#E84A8A]" />
-          <Dot className="bg-[#F7A8CE]" />
-          <Dot className="bg-[#0A0A0A]" />
-        </span>
-      </Link>
+    <div className="grid min-h-screen bg-white lg:grid-cols-[1.05fr_1fr]">
+      {/* The brand side: what the account is for, said once, on the canvas colour. */}
+      <section className="relative hidden flex-col justify-between border-r border-black/[0.06] bg-canvas p-12 lg:flex">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span className="font-display text-[20px] font-semibold tracking-[-0.03em] text-ink">
+            Delicate Courier
+          </span>
+          <BrandDots size="lg" />
+        </Link>
+        <div className="max-w-lg">
+          <p className="eyebrow mb-4">The same-day courier for perishables</p>
+          <p className="font-display text-[36px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink">
+            Book, pay and track every delivery in one place.
+          </p>
+          <p className="mt-5 text-[15px] leading-relaxed text-subtle">
+            Cakes, fresh food and flowers, collected and delivered with care. Your bookings, wallet,
+            invoices and live tracking sit together in one account, for you and your team.
+          </p>
+        </div>
+        <dl className="grid grid-cols-3 gap-6 border-t border-black/[0.07] pt-8">
+          {[
+            ["Same day", "On-demand collection and delivery"],
+            ["Tracked", "Updates by SMS and email at every step"],
+            ["Covered", "Liability cover available on every booking"],
+          ].map(([k, v]) => (
+            <div key={k}>
+              <dt className="label-mini text-brand-pink">{k}</dt>
+              <dd className="mt-1 text-sm text-subtle">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-      <h1 className="page-title mt-8">{title}</h1>
-      <p className="lede mt-2">{lede}</p>
+      <section className="flex flex-col px-6 py-10">
+        <Link href="/" className="flex items-center gap-2 lg:hidden">
+          <span className="font-display text-[17px] font-semibold tracking-[-0.03em] text-ink">
+            Delicate Courier
+          </span>
+          <BrandDots size="sm" />
+        </Link>
+        <div className="flex flex-1 items-center justify-center py-10">
+          <div className="animate-fade-in w-full max-w-sm">
+            <h1 className="page-title">{title}</h1>
+            <p className="lede mt-1.5">{lede}</p>
 
-      {children}
+            {children}
 
-      {footer && <p className="mt-6 text-center text-sm text-muted">{footer}</p>}
-    </main>
+            {footer && <p className="mt-6 text-center text-sm text-muted">{footer}</p>}
+          </div>
+        </div>
+      </section>
+    </div>
   );
-}
-
-function Dot({ className }: { className: string }) {
-  return <span className={`inline-block h-[5px] w-[5px] rounded-full ${className}`} />;
 }
 
 export function Field(props: {
@@ -136,7 +168,7 @@ function GoogleMark() {
 
 export function Divider({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-muted">
+    <div className="flex items-center gap-3 text-xs text-muted">
       <span className="h-px flex-1 bg-line" />
       {children}
       <span className="h-px flex-1 bg-line" />

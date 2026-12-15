@@ -71,14 +71,14 @@ export default function NewAccountPage() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={type === "business" ? "e.g. Honey Bee – Menlyn" : "Your name"}
-          className="mt-1 w-full rounded-xl border border-[#DAD6CF] p-2"
+          className="mt-1 w-full rounded-xl border border-[#D2D2D7] p-2"
           required
           minLength={2}
         />
       </label>
 
       {type === "business" && (
-        <div className="space-y-3 rounded-xl bg-[#FAFAF9] p-4 text-sm">
+        <div className="space-y-3 rounded-xl bg-[#F5F5F7] p-4 text-sm">
           {ownedOrgs.length > 0 && (
             <div className="flex gap-4">
               <label className="flex items-center gap-2">
@@ -103,7 +103,7 @@ export default function NewAccountPage() {
             <select
               value={orgId}
               onChange={(e) => setOrgId(e.target.value)}
-              className="w-full rounded-xl border border-[#DAD6CF] p-2"
+              className="w-full rounded-xl border border-[#D2D2D7] p-2"
               required
             >
               <option value="">Select…</option>
@@ -120,7 +120,7 @@ export default function NewAccountPage() {
                 <input
                   value={orgName}
                   onChange={(e) => setOrgName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#DAD6CF] p-2"
+                  className="mt-1 w-full rounded-xl border border-[#D2D2D7] p-2"
                   required
                   minLength={2}
                 />
@@ -130,7 +130,7 @@ export default function NewAccountPage() {
                 <input
                   value={vat}
                   onChange={(e) => setVat(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#DAD6CF] p-2"
+                  className="mt-1 w-full rounded-xl border border-[#D2D2D7] p-2"
                 />
               </label>
             </>

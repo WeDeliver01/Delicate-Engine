@@ -55,7 +55,7 @@ export function PodPhotos({ fileIds, size = 160 }: { fileIds: string[]; size?: n
             href={url && url !== "error" ? url : undefined}
             target="_blank"
             rel="noreferrer"
-            className="block overflow-hidden rounded-xl border border-[#F0EDE9] bg-[#F8F6F3]"
+            className="block overflow-hidden rounded-xl border border-[#EDEDF0] bg-[#F5F5F7]"
             style={{ width: size, height: size }}
             title={`Proof photo ${i + 1} of ${fileIds.length}`}
           >

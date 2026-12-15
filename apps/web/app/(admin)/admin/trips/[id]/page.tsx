@@ -208,7 +208,7 @@ export default function TripSheetPage() {
             on it — a delivery brings its collection with it.
           </Empty>
         ) : (
-          <ol className="divide-y divide-[#F0EDE9]">
+          <ol className="divide-y divide-[#EDEDF0]">
             {stops.map((s, i) => (
               <li key={s.id} className="flex gap-4 px-5 py-3">
                 <div className="w-8 shrink-0 pt-0.5 text-center">
@@ -326,7 +326,7 @@ export default function TripSheetPage() {
                   <th className="px-5 py-2" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0EDE9]">
+              <tbody className="divide-y divide-[#EDEDF0]">
                 {(unassigned.data ?? []).map((s) => (
                   <tr key={s.id}>
                     <td className="px-5 py-2 font-medium">{s.waybill}</td>

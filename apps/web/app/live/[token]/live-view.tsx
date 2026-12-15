@@ -10,7 +10,7 @@ import { dateTime } from "@/lib/money";
 // has drawn — the ETA is the headline, the map is the reassurance.
 const TrackingMap = dynamic(
   () => import("@/components/shipments/tracking-map").then((m) => m.TrackingMap),
-  { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-xl bg-[#F3F1ED]" /> },
+  { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-xl bg-[#F2F2F5]" /> },
 );
 
 interface PublicTimeline {
@@ -39,7 +39,7 @@ export default function LiveView({ token }: { token: string }) {
         <h1 className="text-2xl font-bold">
           {gone ? "This tracking link is not active" : "We could not load your delivery"}
         </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-[#6B6661]">
+        <p className="mt-3 text-[15px] leading-relaxed text-[#6E6E73]">
           {gone
             ? "Links expire when a delivery is closed off. If you are expecting a parcel, the sender can tell you where it is."
             : "Something went wrong at our end. Try again in a moment."}
@@ -52,8 +52,8 @@ export default function LiveView({ token }: { token: string }) {
   if (!t) {
     return (
       <Shell>
-        <div className="h-8 w-48 animate-pulse rounded bg-[#F3F1ED]" />
-        <div className="mt-4 h-72 animate-pulse rounded-xl bg-[#F3F1ED]" />
+        <div className="h-8 w-48 animate-pulse rounded bg-[#F2F2F5]" />
+        <div className="mt-4 h-72 animate-pulse rounded-xl bg-[#F2F2F5]" />
       </Shell>
     );
   }
@@ -70,9 +70,9 @@ export default function LiveView({ token }: { token: string }) {
 
   return (
     <Shell>
-      <p className="font-mono text-[13px] text-[#86817A]">{t.waybill}</p>
+      <p className="font-mono text-[13px] text-[#86868B]">{t.waybill}</p>
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{headline(t)}</h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-[#6B6661]">{t.message}</p>
+      <p className="mt-2 text-[15px] leading-relaxed text-[#6E6E73]">{t.message}</p>
 
       {t.state === "live" && (
         <>
@@ -99,7 +99,7 @@ export default function LiveView({ token }: { token: string }) {
             </div>
           )}
           {t.driverFirstName && (
-            <p className="mt-4 text-[15px] text-[#6B6661]">
+            <p className="mt-4 text-[15px] text-[#6E6E73]">
               Your driver is <span className="font-medium text-[#0A0A0A]">{t.driverFirstName}</span>
               .
             </p>
@@ -108,7 +108,7 @@ export default function LiveView({ token }: { token: string }) {
       )}
 
       {t.state === "delivered" && (
-        <div className="mt-6 rounded-xl border border-[#ECEAE6] bg-[#FAF9F7] p-5">
+        <div className="mt-6 rounded-xl border border-[#E5E5EA] bg-[#FAFAFC] p-5">
           <p className="text-[15px]">
             Delivered{t.deliveredAt && ` at ${dateTime(t.deliveredAt)}`}
             {t.proofOfDelivery && (
@@ -122,20 +122,20 @@ export default function LiveView({ token }: { token: string }) {
       )}
 
       {timeline.data && timeline.data.items.length > 0 && (
-        <ol className="mt-8 space-y-3 border-l-2 border-[#F0EDE9] pl-4">
+        <ol className="mt-8 space-y-3 border-l-2 border-[#EDEDF0] pl-4">
           {timeline.data.items.map((item, i) => (
             <li key={i} className="relative text-sm">
               <span
-                className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ${i === 0 ? "bg-[#E84A8A]" : "bg-[#DAD6CF]"}`}
+                className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ${i === 0 ? "bg-[#E84A8A]" : "bg-[#D2D2D7]"}`}
               />
               <span className="font-medium">{item.label}</span>
-              <span className="ml-2 text-[#86817A]">{dateTime(item.occurredAt)}</span>
+              <span className="ml-2 text-[#86868B]">{dateTime(item.occurredAt)}</span>
             </li>
           ))}
         </ol>
       )}
 
-      <p className="mt-10 text-[13px] text-[#9A948C]">
+      <p className="mt-10 text-[13px] text-[#98989D]">
         {(t.destinationPlace.suburb ?? t.destinationPlace.city)
           ? `Delivering to ${[t.destinationPlace.suburb, t.destinationPlace.city].filter(Boolean).join(", ")}. `
           : ""}
@@ -156,10 +156,10 @@ function headline(t: PublicLiveTracking): string {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-[#ECEAE6] bg-white p-3">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9A948C]">{label}</p>
+    <div className="rounded-xl border border-[#E5E5EA] bg-white p-3">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#98989D]">{label}</p>
       <p className="mt-1 text-xl font-bold leading-none">{value}</p>
-      {hint && <p className="mt-1 text-[11px] text-[#9A948C]">{hint}</p>}
+      {hint && <p className="mt-1 text-[11px] text-[#98989D]">{hint}</p>}
     </div>
   );
 }

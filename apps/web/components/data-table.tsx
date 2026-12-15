@@ -63,7 +63,7 @@ export function DataTable<T extends { id?: string }>(props: {
               {props.actions && <th />}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F0EDE9]">
+          <tbody className="divide-y divide-[#EDEDF0]">
             {query.data?.items.map((row, i) => (
               <tr key={row.id ?? i}>
                 {props.columns.map((c) => (

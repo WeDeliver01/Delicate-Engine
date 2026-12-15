@@ -117,7 +117,7 @@ function Wallet() {
             </p>
           )}
           {params.get("result") === "cancel" && (
-            <p className="mt-4 rounded-xl bg-[#FAFAF9] p-3 text-sm text-[#6B6661]">
+            <p className="mt-4 rounded-xl bg-[#F5F5F7] p-3 text-sm text-[#6E6E73]">
               Payment cancelled. Nothing was charged.
             </p>
           )}
@@ -125,7 +125,7 @@ function Wallet() {
 
         <section className="panel p-6">
           <h2 className="section-title">Statement</h2>
-          <ul className="mt-3 divide-y divide-[#F0EDE9] text-sm">
+          <ul className="mt-3 divide-y divide-[#EDEDF0] text-sm">
             {entries.data?.items.map((e) => (
               <li key={e.id} className="flex items-center justify-between py-2">
                 <div>
@@ -152,7 +152,7 @@ function Wallet() {
         <form onSubmit={topUp} className="panel p-6 text-sm">
           <h2 className="section-title">Top up</h2>
           {providers.data?.providers.length === 0 ? (
-            <p className="mt-3 text-[#6B6661]">
+            <p className="mt-3 text-[#6E6E73]">
               Top-ups are not configured yet. Contact us to load your account.
             </p>
           ) : (
@@ -162,7 +162,7 @@ function Wallet() {
                 <select
                   value={provider}
                   onChange={(e) => setProvider(e.target.value as PaymentProviderName)}
-                  className="mt-1 w-full rounded-xl border border-[#DAD6CF] p-3 bg-white"
+                  className="mt-1 w-full rounded-xl border border-[#D2D2D7] p-3 bg-white"
                 >
                   {providers.data?.providers.map((p) => (
                     <option key={p} value={p}>
@@ -179,7 +179,7 @@ function Wallet() {
                   step="1"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#DAD6CF] p-3"
+                  className="mt-1 w-full rounded-xl border border-[#D2D2D7] p-3"
                   required
                 />
               </label>
@@ -216,13 +216,13 @@ function Wallet() {
               <Row k="Branch code" v={result.instructions.bank.branchCode} mono />
               <Row k="Reference" v={result.instructions.reference} mono strong />
             </dl>
-            <p className="mt-3 text-xs text-[#6B6661]">{result.instructions.note}</p>
+            <p className="mt-3 text-xs text-[#6E6E73]">{result.instructions.note}</p>
           </div>
         )}
 
         <section className="panel p-6 text-sm">
           <h2 className="section-title">Top-up history</h2>
-          <ul className="mt-3 divide-y divide-[#F0EDE9]">
+          <ul className="mt-3 divide-y divide-[#EDEDF0]">
             {topUps.data?.items.map((t) => (
               <li key={t.id} className="flex justify-between py-2">
                 <div>

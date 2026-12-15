@@ -95,7 +95,7 @@ export function AddressInput(props: {
         className={`mt-1 w-full rounded-xl border p-3 outline-none ${
           props.error
             ? "border-[#C13B73] focus:border-[#C13B73]"
-            : `focus:border-[#0A0A0A] ${props.value ? "border-[#0A0A0A]" : "border-[#DAD6CF]"}`
+            : `focus:border-[#0A0A0A] ${props.value ? "border-[#0A0A0A]" : "border-[#D2D2D7]"}`
         }`}
         autoComplete="off"
       />
@@ -107,7 +107,7 @@ export function AddressInput(props: {
               <button
                 type="button"
                 onMouseDown={() => pick(s)}
-                className="block w-full px-3 py-2 text-left hover:bg-[#FAFAF9]"
+                className="block w-full px-3 py-2 text-left hover:bg-[#F5F5F7]"
               >
                 {s.formatted}
               </button>

@@ -62,7 +62,7 @@ export default function AdminTopUps() {
             <th />
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#F0EDE9]">
+        <tbody className="divide-y divide-[#EDEDF0]">
           {pending.data?.items.map((t) => (
             <tr key={t.id}>
               <td className="px-5 py-2 font-mono">{t.reference}</td>
@@ -87,7 +87,7 @@ export default function AdminTopUps() {
                 </button>
                 <button
                   onClick={() => cancel.mutate(t)}
-                  className="ml-2 rounded-full border border-[#DAD6CF] px-3 py-1 text-xs"
+                  className="ml-2 rounded-full border border-[#D2D2D7] px-3 py-1 text-xs"
                 >
                   Cancel
                 </button>

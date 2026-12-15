@@ -19,7 +19,7 @@ import { ChangeRequestForm } from "@/components/shipments/change-request-form";
 // keeps it off the critical path for a page that is useful before the map has drawn.
 const TrackingMap = dynamic(
   () => import("@/components/shipments/tracking-map").then((m) => m.TrackingMap),
-  { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-xl bg-[#F3F1ED]" /> },
+  { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-xl bg-[#F2F2F5]" /> },
 );
 
 interface LiveTracking {
@@ -157,7 +157,7 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
                 {points.length > 0 && <TrackingMap points={points} />}
 
                 {t.driver?.name && (
-                  <p className="text-sm text-[#6B6661]">
+                  <p className="text-sm text-[#6E6E73]">
                     Your driver is <span className="font-medium text-ink">{t.driver.name}</span>
                     {t.driver.phone && (
                       <>
@@ -191,7 +191,7 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
             {!timeline.data?.items.length ? (
               <p className="table-empty">No updates yet.</p>
             ) : (
-              <ol className="divide-y divide-[#F0EDE9]">
+              <ol className="divide-y divide-[#EDEDF0]">
                 {timeline.data.items.map((e) => (
                   <li key={e.id} className="flex items-start gap-3 px-5 py-3 sm:px-6">
                     <StatusBadge status={e.status} />
@@ -237,7 +237,7 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
                     key={k}
                     type="button"
                     onClick={() => setChanging(k)}
-                    className="flex w-full items-center justify-between rounded-xl border border-line px-3 py-2 text-left text-sm transition-colors hover:border-ink hover:bg-[#FAFAF9]"
+                    className="flex w-full items-center justify-between rounded-xl border border-line px-3 py-2 text-left text-sm transition-colors hover:border-ink hover:bg-[#F5F5F7]"
                   >
                     <span>{CHANGE_REQUEST_KIND_LABELS[k]}</span>
                     <span className="material-symbols-outlined text-[18px] text-muted">
@@ -258,7 +258,7 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
               <div className="panel-head">
                 <h2 className="section-title">Changes</h2>
               </div>
-              <ul className="divide-y divide-[#F0EDE9]">
+              <ul className="divide-y divide-[#EDEDF0]">
                 {changes.data.items.map((c) => (
                   <li key={c.id} className="px-5 py-3 sm:px-6">
                     <div className="flex items-center justify-between gap-2">

@@ -152,7 +152,7 @@ export default function AdminPayments() {
             ))}
           </select>
         </div>
-        <ul className="divide-y divide-[#F0EDE9]">
+        <ul className="divide-y divide-[#EDEDF0]">
           {proposals.data?.map((row) => (
             <ProposalRow key={row.id} row={row} onDone={invalidate} onError={onError} />
           ))}
@@ -173,7 +173,7 @@ export default function AdminPayments() {
                 <th className="px-5 py-2">Payable</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0EDE9]">
+            <tbody className="divide-y divide-[#EDEDF0]">
               {p.vendors.map((v) => (
                 <tr key={v.walletSlug}>
                   <td className="px-5 py-2">
@@ -242,7 +242,7 @@ function ProposalRow({
       </div>
 
       {open && (
-        <div className="mt-4 space-y-4 rounded-xl bg-[#FAFAF9] p-4 text-sm">
+        <div className="mt-4 space-y-4 rounded-xl bg-[#F5F5F7] p-4 text-sm">
           <div>
             <div className="label-mini">Why this amount</div>
             <p className="mt-1">
@@ -268,7 +268,7 @@ function ProposalRow({
           </div>
 
           {fuel.data && (
-            <div className="rounded-xl border border-[#DAD6CF] bg-white p-3">
+            <div className="rounded-xl border border-[#D2D2D7] bg-white p-3">
               <div className="label-mini">
                 How to load this card {fuel.data.instruction.automated ? "" : "(by hand)"}
               </div>
@@ -403,8 +403,8 @@ function StatusPill({ status }: { status: ProposalStatus }) {
     approved: "bg-[#EAF1FB] text-[#1F4E8C]",
     executed: "bg-[#E7F5EC] text-[#1B7F4B]",
     failed: "bg-[#FCEEF4] text-[#C13B73]",
-    rejected: "bg-[#F0EDE9] text-[#6B6661]",
-    cancelled: "bg-[#F0EDE9] text-[#6B6661]",
+    rejected: "bg-[#EDEDF0] text-[#6E6E73]",
+    cancelled: "bg-[#EDEDF0] text-[#6E6E73]",
   };
   return (
     <span className={`rounded-full px-2 py-0.5 text-xs ${tone[status]}`}>

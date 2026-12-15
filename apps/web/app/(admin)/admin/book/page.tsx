@@ -113,7 +113,7 @@ export default function AdminBook() {
                 : "No accounts yet."}
           </p>
         ) : (
-          <ul className="divide-y divide-[#F0EDE9] border-t border-line">
+          <ul className="divide-y divide-[#EDEDF0] border-t border-line">
             {rows.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
                 <div className="min-w-0 flex-1">

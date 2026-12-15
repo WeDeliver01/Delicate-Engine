@@ -226,7 +226,7 @@ export function ShipmentFilterBar({
 
       {/* ── The long tail ────────────────────────────────────────────────── */}
       {more && (
-        <div className="space-y-4 border-t border-line bg-[#FCFBFA] px-5 py-4 sm:px-6">
+        <div className="space-y-4 border-t border-line bg-[#FAFAFC] px-5 py-4 sm:px-6">
           <div>
             <p className="field-label">Only show</p>
             <div className="mt-2 flex flex-wrap gap-1.5">

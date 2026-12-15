@@ -59,7 +59,7 @@ export default function PortalRewards() {
             the next {d.windowDays} days takes you to {(d.nextTier.cashbackBps / 100).toFixed(1)}%
             back.
           </p>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#F0EDE9]">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EDEDF0]">
             <div className="h-full rounded-full bg-brand-pink" style={{ width: `${progress}%` }} />
           </div>
           <div className="mt-1 flex justify-between text-xs text-muted">

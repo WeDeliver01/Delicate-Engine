@@ -120,7 +120,7 @@ export default function AdminDrivers() {
               <th className="px-5 py-2">Last seen</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F0EDE9]">
+          <tbody className="divide-y divide-[#EDEDF0]">
             {drivers.data?.map((dr) => {
               const shift = shiftBy.get(dr.id);
               const pos = posBy.get(dr.id);
@@ -158,7 +158,7 @@ export default function AdminDrivers() {
                   <td className="px-5 py-2">
                     {shift ? (
                       <span
-                        className={shift.status === "open" ? "text-[#1B7F4B]" : "text-[#86817A]"}
+                        className={shift.status === "open" ? "text-[#1B7F4B]" : "text-[#86868B]"}
                       >
                         {shift.status}
                       </span>
@@ -209,7 +209,7 @@ export default function AdminDrivers() {
             onChange={(x) => setD({ ...d, phone: x })}
             required
           />
-          <label className="text-xs text-[#6B6661]">
+          <label className="text-xs text-[#6E6E73]">
             Vehicle
             <select
               value={d.vehicleId}
@@ -236,18 +236,18 @@ export default function AdminDrivers() {
 
       <section className="panel">
         <h2 className="panel-head section-title">Vehicles</h2>
-        <ul className="divide-y divide-[#F0EDE9] text-sm">
+        <ul className="divide-y divide-[#EDEDF0] text-sm">
           {vehicles.data?.map((x) => (
             <li key={x.id} className="px-5 py-2">
               <div className="flex justify-between">
                 <span className="font-mono">{x.registration}</span>
-                <span className="text-[#6B6661]">
+                <span className="text-[#6E6E73]">
                   {[x.make, x.model].filter(Boolean).join(" ")} · {x.fuelType}
                   {x.litresPer100Km ? ` · ${x.litresPer100Km} L/100km` : ""}
                 </span>
               </div>
               <div className="mt-1 flex items-center justify-between gap-3">
-                <span className="text-xs text-[#6B6661]">{describeLoad(x.constraints)}</span>
+                <span className="text-xs text-[#6E6E73]">{describeLoad(x.constraints)}</span>
                 <button
                   type="button"
                   onClick={() => setLimits(x)}
@@ -280,7 +280,7 @@ export default function AdminDrivers() {
           />
           <Field label="Make" value={v.make} onChange={(x) => setV({ ...v, make: x })} />
           <Field label="Model" value={v.model} onChange={(x) => setV({ ...v, model: x })} />
-          <label className="text-xs text-[#6B6661]">
+          <label className="text-xs text-[#6E6E73]">
             Fuel
             <select
               value={v.fuelType}
@@ -325,7 +325,7 @@ export default function AdminDrivers() {
 
       <section className="panel p-5 text-sm">
         <h2 className="section-title">Recent fuel logs</h2>
-        <ul className="mt-3 divide-y divide-[#F0EDE9]">
+        <ul className="mt-3 divide-y divide-[#EDEDF0]">
           {fuel.data?.slice(0, 15).map((f) => (
             <li key={f.id} className="flex justify-between py-2">
               <span>
@@ -355,7 +355,7 @@ function Field(props: {
   required?: boolean;
 }) {
   return (
-    <label className="text-xs text-[#6B6661]">
+    <label className="text-xs text-[#6E6E73]">
       {props.label}
       <input
         type={props.type ?? "text"}

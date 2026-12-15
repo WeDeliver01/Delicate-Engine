@@ -24,10 +24,10 @@ export function WaybillDocument({ doc }: { doc: Waybill }) {
           {doc.carrier.tradingName && doc.carrier.tradingName !== doc.carrier.legalName && (
             <div className="text-muted">t/a {doc.carrier.tradingName}</div>
           )}
-          <div className="mt-1 whitespace-pre-line text-[#6B6661]">
+          <div className="mt-1 whitespace-pre-line text-[#6E6E73]">
             {address(doc.carrier.address)}
           </div>
-          <div className="mt-0.5 text-[#6B6661]">
+          <div className="mt-0.5 text-[#6E6E73]">
             {doc.carrier.email} · {doc.carrier.phone}
           </div>
           <div className="text-muted">
@@ -93,7 +93,7 @@ export function WaybillDocument({ doc }: { doc: Waybill }) {
           </thead>
           <tbody>
             {doc.parcels.map((p, i) => (
-              <tr key={i} className="border-b border-[#F0EDE9]">
+              <tr key={i} className="border-b border-[#EDEDF0]">
                 <td className="py-1.5 pr-2 text-muted">{i + 1}</td>
                 <td className="py-1.5 pr-2">{p.description ?? "Parcel"}</td>
                 <td className="figure py-1.5 pr-2 text-right">{p.quantity}</td>
@@ -155,16 +155,16 @@ function Party({
     >
       <p className="label-mini">{title}</p>
       <p className="mt-1 font-semibold">{name}</p>
-      <p className="mt-0.5 whitespace-pre-line text-[#6B6661]">{address}</p>
+      <p className="mt-0.5 whitespace-pre-line text-[#6E6E73]">{address}</p>
       {contact && (
-        <p className="mt-1 text-[#6B6661]">
+        <p className="mt-1 text-[#6E6E73]">
           {contact.name !== name && <>{contact.name} · </>}
           {contact.phone}
           {contact.email && <> · {contact.email}</>}
         </p>
       )}
       {instructions && (
-        <p className="mt-1.5 border-t border-dashed border-line pt-1.5 text-[#6B6661]">
+        <p className="mt-1.5 border-t border-dashed border-line pt-1.5 text-[#6E6E73]">
           <span className="label-mini">Instructions</span>
           <br />
           {instructions}
@@ -196,7 +196,7 @@ function SignatureBlock({ title }: { title: string }) {
         <span>Name and signature</span>
         <span>Date / time</span>
       </div>
-      <div className="mt-5 border-b border-dashed border-[#DAD6CF]" />
+      <div className="mt-5 border-b border-dashed border-[#D2D2D7]" />
       <p className="mt-1 text-[10px] text-muted">Notes / exceptions</p>
     </div>
   );

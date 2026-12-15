@@ -58,7 +58,7 @@ export default function AdminBookings() {
             <th className="px-5 py-2">Status</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#F0EDE9]">
+        <tbody className="divide-y divide-[#EDEDF0]">
           {list.data?.items.map((b) => (
             <tr key={b.id}>
               <td className="px-5 py-2 font-mono">

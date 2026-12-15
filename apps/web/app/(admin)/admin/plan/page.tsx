@@ -120,7 +120,7 @@ export default function DayPlanPage() {
               title="Could not be placed"
               description="These need a person before the day runs."
             >
-              <ul className="divide-y divide-[#F0EDE9]">
+              <ul className="divide-y divide-[#EDEDF0]">
                 {p.unplaced.map((u) => (
                   <li key={u.shipmentId} className="flex justify-between gap-3 px-5 py-2 text-sm">
                     <span className="font-mono">{u.waybill}</span>
@@ -154,7 +154,7 @@ export default function DayPlanPage() {
                     <th className="px-5 py-2" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F0EDE9]">
+                <tbody className="divide-y divide-[#EDEDF0]">
                   {p.drivers.map((d) => (
                     <tr key={d.driverId}>
                       <td className="px-5 py-2">
