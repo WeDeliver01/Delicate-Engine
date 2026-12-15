@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { use } from "react";
+import { use, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import {
   CHANGE_REQUEST_KIND_LABELS,
+  SHIPMENT_STATUS_LABELS,
   SHIPMENT_TERMINAL,
   type Address,
   type Booking,
@@ -22,6 +23,7 @@ import { dateTime, minutesToClock, rands } from "@/lib/money";
 import { StatusBadge } from "@/components/booking/status-badge";
 import { DriverCell } from "@/components/shipments/driver-cell";
 import type { ShipmentRow } from "@/components/shipments/shipment-table";
+import { lastListHref } from "@/components/shipments/use-shipment-list";
 import { useMe } from "@/components/use-me";
 
 // Leaflet needs `window`; keeping it out of the server bundle also keeps it off the critical
@@ -61,6 +63,9 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
   const me = useMe();
   const role = me.data?.user.platformRole;
   const canAssign = role === "super_admin" || role === "dispatcher";
+  // Back to the list as it was left, filters and page size and all.
+  const [backHref, setBackHref] = useState("/admin/shipments");
+  useEffect(() => setBackHref(lastListHref("/admin/shipments")), []);
 
   const shipment = useQuery({
     queryKey: ["admin", "shipment", id],
@@ -137,8 +142,11 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
     <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href="/admin/shipments" className="link-quiet text-xs">
-            ← All shipments
+          <Link href={backHref} className="link-quiet inline-flex items-center gap-1 text-xs">
+            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+              arrow_back
+            </span>
+            All shipments
           </Link>
           <h1 className="page-title mt-1 font-mono">{s.waybill}</h1>
           <p className="lede mt-1">
@@ -168,7 +176,6 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge status={s.status} />
           {r?.isLate && <span className="chip chip-bad">Late</span>}
           {r?.hasPendingChange && <span className="chip chip-warn">Change pending</span>}
           {r?.hasPod && <span className="chip chip-good">POD</span>}
@@ -190,6 +197,51 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
           )}
         </div>
       </header>
+
+      {/* ── The facts that decide what happens next, before anything is opened ── */}
+      <dl className="panel grid grid-cols-2 divide-black/[0.06] sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
+        <Summary label="Status">
+          <StatusBadge status={s.status} />
+        </Summary>
+        <Summary label="Scheduled">
+          {s.slotDate ? (
+            <>
+              {new Date(`${s.slotDate}T12:00:00`).toLocaleDateString("en-ZA", {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+              })}
+              {s.slotWindowKey && (
+                <span className="block text-xs font-normal text-muted">{s.slotWindowKey}</span>
+              )}
+            </>
+          ) : (
+            "Not scheduled"
+          )}
+        </Summary>
+        <Summary label="Deliver to">
+          {s.deliveryAddress.suburb ?? s.deliveryAddress.formatted}
+          {s.recipient.name && (
+            <span className="block truncate text-xs font-normal text-muted">
+              {s.recipient.name}
+            </span>
+          )}
+        </Summary>
+        <Summary label="Driver">
+          {r?.driver?.name ?? (row.isLoading ? "…" : finished ? "None" : "Unassigned")}
+          {t?.etaMinutes != null && (
+            <span className="block text-xs font-normal text-muted">
+              About {t.etaMinutes} min away
+            </span>
+          )}
+        </Summary>
+        <Summary label="Parcels">
+          {parcelCount} {parcelCount === 1 ? "item" : "items"}
+          {totalKg > 0 && (
+            <span className="block text-xs font-normal text-muted">{totalKg} kg</span>
+          )}
+        </Summary>
+      </dl>
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
@@ -371,13 +423,29 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
             {!timeline.data?.items.length ? (
               <p className="table-empty">No updates yet.</p>
             ) : (
-              <ol className="divide-y divide-black/[0.06]">
-                {timeline.data.items.map((e) => (
-                  <li key={e.id} className="flex items-start gap-3 px-5 py-3 sm:px-6">
-                    <StatusBadge status={e.status} />
+              // Newest at the top, each step joined to the one before it, so the story reads
+              // down the page the way it is asked about: where is it now, and how did it get there.
+              <ol className="px-5 py-4 sm:px-6">
+                {timeline.data.items.map((e, i, all) => (
+                  <li key={e.id} className="relative flex gap-4 pb-5 last:pb-0">
+                    {i < all.length - 1 && (
+                      <span
+                        className="absolute left-[5px] top-4 h-full w-px bg-black/[0.08]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span
+                      className={`relative mt-1.5 h-[11px] w-[11px] shrink-0 rounded-full ring-4 ring-white ${
+                        i === 0 ? "bg-brand-pink" : "bg-black/20"
+                      }`}
+                      aria-hidden="true"
+                    />
                     <div className="min-w-0 flex-1">
-                      {e.note && <p className="text-sm">{e.note}</p>}
-                      <p className="text-xs text-muted">{dateTime(e.occurredAt)}</p>
+                      <p className={`text-sm ${i === 0 ? "font-semibold text-ink" : "text-ink"}`}>
+                        {SHIPMENT_STATUS_LABELS[e.status]}
+                      </p>
+                      {e.note && <p className="mt-0.5 text-sm text-subtle">{e.note}</p>}
+                      <p className="mt-0.5 text-xs text-muted">{dateTime(e.occurredAt)}</p>
                     </div>
                   </li>
                 ))}
@@ -610,6 +678,15 @@ function Instructions({ label, text }: { label: string; text: string | null }) {
       ) : (
         <p className="mt-1 text-sm text-muted">None given.</p>
       )}
+    </div>
+  );
+}
+
+function Summary({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0 px-5 py-4">
+      <dt className="label-mini">{label}</dt>
+      <dd className="mt-1.5 truncate text-sm font-semibold text-ink">{children}</dd>
     </div>
   );
 }

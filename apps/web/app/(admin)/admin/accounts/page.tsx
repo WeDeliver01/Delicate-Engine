@@ -35,7 +35,7 @@ export default function AdminAccounts() {
 
   return (
     <DataTable
-      eyebrow="Setup"
+      eyebrow="Customers"
       title="Accounts"
       lede="Every customer account with its billing and balance. Book for one, or open the portal as them."
       path="/v1/admin/accounts"

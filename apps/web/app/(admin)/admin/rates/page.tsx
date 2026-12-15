@@ -84,7 +84,7 @@ export default function AdminRates() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Setup"
+        eyebrow="Pricing"
         title="Rates"
         lede="What the business charges. A booking is priced on the card written for that account, else on its rate group's live card, else on the house default — and nothing here moves money by itself."
       />

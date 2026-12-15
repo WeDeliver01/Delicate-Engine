@@ -41,15 +41,111 @@ export const EMPTY_FILTERS: ShipmentFilters = {
   sort: "slot_desc",
 };
 
+/*
+  Every status the engine has. This list once stopped at seven and called "in transit" "out
+  for delivery", so a parcel that was actually out for delivery, on hold or on its way back
+  could not be filtered for at all.
+*/
 const STATUSES: { value: ShipmentStatus; label: string }[] = [
   { value: "booked", label: "Booked" },
   { value: "assigned", label: "Assigned" },
   { value: "collected", label: "Collected" },
-  { value: "in_transit", label: "Out for delivery" },
+  { value: "in_transit", label: "In transit" },
+  { value: "out_for_delivery", label: "Out for delivery" },
+  { value: "on_hold", label: "On hold" },
   { value: "delivered", label: "Delivered" },
-  { value: "failed", label: "Failed" },
+  { value: "failed", label: "Failed attempt" },
+  { value: "returned_to_sender", label: "Returned" },
   { value: "cancelled", label: "Cancelled" },
 ];
+
+/**
+ * The questions asked of this list every day, one click each. They are only filters with a
+ * name: picking one sets the bar below, which can then be narrowed further.
+ */
+interface ShipmentView {
+  key: string;
+  label: string;
+  admin?: boolean;
+  filters: Partial<ShipmentFilters>;
+}
+
+const VIEWS: ShipmentView[] = [
+  { key: "all", label: "All", filters: {} },
+  { key: "today", label: "Today", filters: { period: { key: "today", from: null, to: null } } },
+  {
+    key: "upcoming",
+    label: "Upcoming",
+    filters: { period: { key: "next7", from: null, to: null }, sort: "slot_asc" },
+  },
+  {
+    key: "unassigned",
+    label: "Awaiting assignment",
+    admin: true,
+    filters: { flags: ["unassigned"] },
+  },
+  {
+    key: "moving",
+    label: "In transit",
+    filters: { status: ["collected", "in_transit", "out_for_delivery"] },
+  },
+  { key: "delivered", label: "Delivered", filters: { status: ["delivered"] } },
+  { key: "failed", label: "Failed", filters: { status: ["failed"] } },
+  { key: "late", label: "Late", admin: true, filters: { flags: ["late"] } },
+];
+
+const viewFilters = (v: ShipmentView): ShipmentFilters => ({
+  ...EMPTY_FILTERS,
+  ...v.filters,
+  sort: v.filters.sort ?? EMPTY_FILTERS.sort,
+});
+
+/** Which view the filter matches, ignoring the search box; null when it is a custom mix. */
+function currentView(f: ShipmentFilters, scope: "portal" | "admin"): string | null {
+  const strip = (x: ShipmentFilters) =>
+    JSON.stringify({ ...x, search: "", sort: "", period: x.period.key });
+  const mine = strip(f);
+  return (
+    VIEWS.find((v) => (scope === "admin" || !v.admin) && strip(viewFilters(v)) === mine)?.key ??
+    null
+  );
+}
+
+export function ShipmentViews({
+  value,
+  onChange,
+  scope,
+}: {
+  value: ShipmentFilters;
+  onChange: (next: ShipmentFilters) => void;
+  scope: "portal" | "admin";
+}) {
+  const on = currentView(value, scope);
+  return (
+    <div
+      role="tablist"
+      aria-label="Views"
+      className="flex gap-1 overflow-x-auto rounded-lg bg-black/[0.05] p-1 [scrollbar-width:none] sm:inline-flex"
+    >
+      {VIEWS.filter((v) => scope === "admin" || !v.admin).map((v) => (
+        <button
+          key={v.key}
+          type="button"
+          role="tab"
+          aria-selected={on === v.key}
+          onClick={() => onChange({ ...viewFilters(v), search: value.search })}
+          className={`shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
+            on === v.key
+              ? "bg-white text-ink shadow-[0_1px_2px_rgb(10_10_10/0.08)]"
+              : "text-subtle hover:text-ink"
+          }`}
+        >
+          {v.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** Turn the filter state into the query string the engine expects. */
 export function filtersToQuery(f: ShipmentFilters, extra: Record<string, string> = {}): string {

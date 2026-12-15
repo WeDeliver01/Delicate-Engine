@@ -30,6 +30,7 @@ export default function AdminLedger() {
         className={`rounded-xl border p-5 ${balanced ? "border-line bg-white" : "border-[#F3C6D9] bg-[#FCEEF4]"}`}
       >
         <div className="flex items-center justify-between">
+          <p className="eyebrow mb-1.5">Finance</p>
           <h1 className="page-title">Trial balance</h1>
           <span className={`text-sm ${balanced ? "text-[#1B7F4B]" : "text-[#C13B73]"}`}>
             {tb.data
@@ -50,7 +51,7 @@ export default function AdminLedger() {
             {[...byAccount.entries()].map(([account, cents]) => (
               <tr key={account}>
                 <td>{account.replace(/_/g, " ").toLowerCase()}</td>
-                <td className="text-right font-mono">{rands(cents)}</td>
+                <td className="text-right figure">{rands(cents)}</td>
               </tr>
             ))}
           </tbody>

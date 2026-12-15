@@ -98,6 +98,7 @@ export default function AdminReports() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Reports"
         title="Reports"
         lede="Worked out from settlements and journals every time you ask, so this can never drift from the ledger."
         actions={

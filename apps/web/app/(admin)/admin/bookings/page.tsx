@@ -30,7 +30,7 @@ export default function AdminBookings() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Today"
+        eyebrow="Operations"
         title="Bookings"
         lede="Every order placed, by customers and by the office, with the drops it carries."
       />
@@ -42,7 +42,7 @@ export default function AdminBookings() {
             onChange={(e) => setStatus(e.target.value as BookingStatus | "")}
             className="input w-auto"
           >
-            <option value="">all statuses</option>
+            <option value="">All statuses</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
                 {s.replace(/_/g, " ")}
@@ -96,7 +96,7 @@ export default function AdminBookings() {
                         </span>
                       ))}
                 </td>
-                <td className="font-mono">{rands(b.totalCents)}</td>
+                <td className="figure">{rands(b.totalCents)}</td>
                 <td>
                   <StatusBadge status={b.status} />
                   {b.rejectionReason && (

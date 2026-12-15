@@ -64,7 +64,7 @@ export default function AdminTripsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Today"
+        eyebrow="Operations"
         title="Trips"
         lede="One driver, one day, in the order you decided. Build it here; watch it on the board."
         actions={

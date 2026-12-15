@@ -49,6 +49,7 @@ export default function AdminMembershipPage() {
     <div className="space-y-6">
       <header>
         <p className="label-mini text-[#E84A8A]">Revenue</p>
+        <p className="eyebrow mb-1.5">Customers</p>
         <h1 className="page-title">Membership</h1>
         <p className="mt-1 text-sm text-muted">
           Members pay monthly for a cheaper rate. Renewal runs overnight; anything it could not
@@ -72,7 +73,7 @@ export default function AdminMembershipPage() {
                 )}
               </div>
             </div>
-            <p className="mt-1 font-mono text-2xl">{rands(p.priceCents)}</p>
+            <p className="mt-1 figure text-2xl">{rands(p.priceCents)}</p>
             <p className="text-xs text-muted">per month</p>
             <ul className="mt-3 space-y-1 text-sm">
               <li>{(p.discountBps / 100).toFixed(0)}% off every delivery</li>
@@ -157,7 +158,7 @@ export default function AdminMembershipPage() {
                     </span>
                   </td>
                   <td className="text-subtle">{m.collection}</td>
-                  <td className="font-mono">{rands(m.priceCents)}</td>
+                  <td className="figure">{rands(m.priceCents)}</td>
                   <td className={overdue ? "text-[#C13B73]" : undefined}>
                     {dateTime(m.currentPeriodEnd)}
                   </td>

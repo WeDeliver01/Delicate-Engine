@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BOARD_EXCEPTION_LABELS,
@@ -56,6 +56,15 @@ export default function DispatchBoardPage() {
   const qc = useQueryClient();
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [only, setOnly] = useState<BoardExceptionKind | null>(null);
+  // Links can open the board on a day (?date=) or narrowed to one kind of exception (?only=),
+  // as the Command Centre's "needs attention" rows do.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const kind = params.get("only");
+    if (kind && kind in BOARD_EXCEPTION_LABELS) setOnly(kind as BoardExceptionKind);
+    const day = params.get("date");
+    if (day && /^\d{4}-\d{2}-\d{2}$/.test(day)) setDate(day);
+  }, []);
   const [open, setOpen] = useState<BoardCard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const onError = (e: unknown) => setError(e instanceof ApiRequestError ? e.message : String(e));
@@ -76,20 +85,28 @@ export default function DispatchBoardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Today"
+        eyebrow="Operations"
         title="Dispatch board"
-        lede="Today, by where it has got to. Cards carry what needs a person; nothing is hidden in a bin."
+        lede={`${
+          date === new Date().toISOString().slice(0, 10)
+            ? "Today"
+            : new Date(`${date}T12:00:00`).toLocaleDateString("en-ZA", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              })
+        }, by where it has got to. Cards carry what needs a person; nothing is hidden in a bin.`}
         actions={
           <>
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="input"
+              className="input w-auto"
               aria-label="Board date"
             />
-            <Link href="/admin/trips" className="btn btn-secondary btn-sm">
-              Trips
+            <Link href="/admin/live" className="btn btn-secondary">
+              Live map
             </Link>
           </>
         }

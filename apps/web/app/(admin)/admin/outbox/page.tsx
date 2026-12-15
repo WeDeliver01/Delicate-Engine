@@ -21,7 +21,7 @@ export default function AdminOutbox() {
   const [status, setStatus] = useState("");
   return (
     <DataTable<OutboxRow>
-      eyebrow="Engine"
+      eyebrow="System"
       title="Outbox"
       lede="Events waiting to be delivered to their handlers. A dead or failed event can be put back in the queue."
       headerActions={

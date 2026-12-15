@@ -61,6 +61,7 @@ export default function AdminLoyalty() {
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader
+        eyebrow="Customers"
         title="Rewards"
         lede="Cashback is paid into the customer's wallet, so it costs exactly what it says and comes back as the next delivery. Earned on the charge excluding VAT — VAT is SARS's money passing through."
       />

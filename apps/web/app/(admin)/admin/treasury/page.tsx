@@ -49,6 +49,7 @@ export default function AdminTreasury() {
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
+          <p className="eyebrow mb-1.5">Finance</p>
           <h1 className="page-title">Treasury</h1>
           <p className="text-sm text-muted">
             Earmarks over money the ledger has already recorded — {d?.period ?? "…"}
@@ -98,8 +99,8 @@ export default function AdminTreasury() {
                   <td>{o.name}</td>
                   <td className="text-muted">{o.vendor || "—"}</td>
                   <td>day {o.dueDay}</td>
-                  <td className="text-right font-mono">{rands(o.amountCents)}</td>
-                  <td className="text-right font-mono">{rands(o.fundedCents)}</td>
+                  <td className="text-right figure">{rands(o.amountCents)}</td>
+                  <td className="text-right figure">{rands(o.fundedCents)}</td>
                   <td>
                     {o.covered ? (
                       <span className="chip chip-good">covered</span>
@@ -147,8 +148,8 @@ export default function AdminTreasury() {
                   <td className="font-mono text-xs text-muted">
                     {t.reference?.replace(/^shipment:/, "") ?? "—"}
                   </td>
-                  <td className="text-right font-mono">{rands(t.amountCents)}</td>
-                  <td className="text-right font-mono text-muted">{rands(t.balanceAfterCents)}</td>
+                  <td className="text-right figure">{rands(t.amountCents)}</td>
+                  <td className="text-right figure text-muted">{rands(t.balanceAfterCents)}</td>
                 </tr>
               ))}
               {d.recent.length === 0 && (
@@ -434,7 +435,7 @@ function WalletGroupRows({
                       : "unbounded"}
                 </td>
                 <td>{w.obligation?.dueDay ?? "—"}</td>
-                <td className="text-right font-mono">{rands(w.balanceCents)}</td>
+                <td className="text-right figure">{rands(w.balanceCents)}</td>
                 <td className="text-right">
                   {!w.isRetainedEarnings && (
                     <span className="inline-flex gap-3">

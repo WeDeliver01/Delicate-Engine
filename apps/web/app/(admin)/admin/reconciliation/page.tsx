@@ -37,6 +37,7 @@ export default function AdminReconciliation() {
   return (
     <div className="max-w-4xl space-y-6">
       <PageHeader
+        eyebrow="Finance"
         title="Reconciliation"
         lede="Every invariant this engine claims, checked against the data. It repairs nothing on purpose — a drift is a bug with a cause, and a report that quietly fixed it would hide the thing worth knowing."
         actions={
