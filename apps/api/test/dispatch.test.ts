@@ -417,7 +417,10 @@ describe("fleet, dispatch & settlement", () => {
     expect(s1.revenueCents + s1.vatCents).toBe(
       Math.floor(b.breakdown.subtotalCents / 2) + Math.floor(b.breakdown.vatCents / 2),
     );
-    expect(s1.driverEarningCents).toBe(4_500);
+    // The seeded 30% of the drop's charge excluding VAT, after its fuel.
+    expect(s1.driverEarningCents).toBe(
+      Math.round(((s1.revenueCents - s1.fuelCostCents) * 3_000) / 10_000),
+    );
     expect(s1.fuelCostCents).toBe(Math.round(s1.actualKm! * FUEL_CENTS_PER_KM));
 
     expect(s1.marginCents).toBe(s1.revenueCents - s1.fuelCostCents - s1.driverEarningCents);
@@ -451,7 +454,7 @@ describe("fleet, dispatch & settlement", () => {
 
     // driver sees what they are owed; the ledger balances; liability matches the wallet
     const me = await h.http().get("/v1/driver/me").set(asDriver());
-    expect(me.body.owedEarningsCents).toBe(9_000);
+    expect(me.body.owedEarningsCents).toBe(s1.driverEarningCents + s2.driverEarningCents);
     expect(me.body.owedFuelCents).toBe(s1.fuelCostCents + s2.fuelCostCents);
     const tb = await ledger.trialBalance();
     expect(tb.totalCents).toBe(0);

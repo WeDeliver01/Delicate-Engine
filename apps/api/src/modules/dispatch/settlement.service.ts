@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { and, eq, sql } from "drizzle-orm";
 import {
+  driverEarningCents as driverEarning,
   fuelCostCentsPerKm,
   type FailureCharge,
   type Settlement,
@@ -90,8 +91,7 @@ export class SettlementService {
     const share = await this.share(tx, booking, s);
     const plannedKm = await this.plannedShare(tx, booking, s);
     const fuelCostCents = Math.round(plannedKm * fuelCostCentsPerKm(costModel));
-    const driverEarningCents =
-      rules.driverEarningPerDropCents + Math.round(plannedKm * rules.driverEarningPerKmCents);
+    const driverEarningCents = driverEarning(rules, share.revenueCents, fuelCostCents);
     const marginCents = share.revenueCents - fuelCostCents - driverEarningCents;
 
     const journal = await this.ledger.post(tx, {
@@ -201,9 +201,7 @@ export class SettlementService {
     const actualKm = Math.round(input.actualKm * 100) / 100;
     const fuelCostCents = Math.round(actualKm * fuelCostCentsPerKm(costModel));
     const driverEarningCents =
-      input.driverId && chargeable
-        ? rules.driverEarningPerDropCents + Math.round(actualKm * rules.driverEarningPerKmCents)
-        : 0;
+      input.driverId && chargeable ? driverEarning(rules, revenueCents, fuelCostCents) : 0;
     const marginCents = revenueCents - fuelCostCents - driverEarningCents;
 
     const lines = [
@@ -382,8 +380,10 @@ export class SettlementService {
     const actualFuel = Math.round(actualKm * fuelCostCentsPerKm(costModel));
     // A driver who drove to a door nobody opened is still owed for the trip; one we never
     // sent is not. The earning follows the work, not the outcome.
+    // Their share is of what the delivery was charged, so a refund for our mistake does not
+    // take back pay for a trip that was driven.
     const actualEarning = input.driverId
-      ? rules.driverEarningPerDropCents + Math.round(actualKm * rules.driverEarningPerKmCents)
+      ? driverEarning(rules, existing.revenueCents, actualFuel)
       : 0;
 
     const owner = input.driverId

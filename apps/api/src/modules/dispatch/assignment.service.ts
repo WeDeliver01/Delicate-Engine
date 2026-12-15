@@ -2,6 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { PinoLogger } from "nestjs-pino";
 import {
+  driverEarningCents as driverEarning,
   fuelCostCentsPerKm,
   haversineKm,
   type Assignment,
@@ -319,8 +320,7 @@ export class AssignmentService {
     );
     const revenueCents = Math.round(breakdown.subtotalCents / Math.max(1, dropCount));
     const fuelCostCents = Math.round(plannedKm * fuelCostCentsPerKm(costModel));
-    const driverEarningCents =
-      rules.driverEarningPerDropCents + Math.round(plannedKm * rules.driverEarningPerKmCents);
+    const driverEarningCents = driverEarning(rules, revenueCents, fuelCostCents);
     await tx.insert(settlementForecasts).values({
       shipmentId: s.id,
       assignmentId: a.id,

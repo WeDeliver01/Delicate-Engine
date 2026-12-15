@@ -11,6 +11,7 @@ import {
   toCustomerBreakdown,
   variableCostCentsPerKm,
 } from "./pricing.js";
+import { driverEarningCents, SettlementRules } from "./dto/catalog.js";
 import type { PackageType, RateCard, ServiceLevel } from "./dto/catalog.js";
 
 const card: RateCard = {
@@ -411,6 +412,27 @@ describe("what a customer is allowed to see", () => {
     expect(shown.lines.map((l) => l.code)).toEqual(["distance", "extra_drops"]);
   });
 
+  it("folds a distance adjustment into the service line, at the same total", () => {
+    // A customer sees one price for "Standard", not Standard plus a top-up for a long trip.
+    const lifted = {
+      ...full,
+      lines: [
+        ...full.lines,
+        { code: "cost_floor_adjustment", label: "Distance adjustment", amountCents: 2_100 },
+      ],
+      subtotalCents: 29_100,
+      costFloorApplied: true,
+    };
+    const shown = toCustomerBreakdown(lifted);
+    expect(shown.lines).toEqual([
+      { code: "distance", label: "Standard", amountCents: 26_100 },
+      { code: "extra_drops", label: "1 extra drop", amountCents: 3_000 },
+    ]);
+    expect(shown.lines.reduce((s, l) => s + l.amountCents, 0)).toBe(lifted.subtotalCents);
+    // The full breakdown, which only we see, still says what happened.
+    expect(lifted.lines.some((l) => l.code === "cost_floor_adjustment")).toBe(true);
+  });
+
   it("strips a distance that an older quote baked into its label", () => {
     // Quotes priced before the label stopped carrying kilometres are still read back, and the
     // projection is the last thing between those rows and a browser.
@@ -606,11 +628,14 @@ describe("the cost floor in a quote", () => {
     for (const secret of ["directCostCents", "costFloorCents", "costFloorApplied", "cogsCents"]) {
       expect(served[secret], `${secret} reached the customer`).toBeUndefined();
     }
-    // The adjustment line itself is fine to show -- it is money on their total, same as the
-    // flat minimum fee already is -- just not the internals behind it.
-    expect(served.lines).toEqual(
-      expect.arrayContaining([expect.objectContaining({ code: "cost_floor_adjustment" })]),
-    );
+    // The uplift is money on their total, so it is shown, but as part of the rate for the
+    // service rather than as a separate "Distance adjustment" line.
+    const shown = toCustomerBreakdown(q);
+    expect(shown.lines.some((l) => l.code === "cost_floor_adjustment")).toBe(false);
+    const service = q.lines.find((l) => l.code === "distance")!.amountCents;
+    const uplift = q.lines.find((l) => l.code === "cost_floor_adjustment")!.amountCents;
+    expect(shown.lines.find((l) => l.code === "distance")!.amountCents).toBe(service + uplift);
+    expect(shown.lines.reduce((s, l) => s + l.amountCents, 0)).toBe(shown.subtotalCents);
   });
 });
 
@@ -715,5 +740,27 @@ describe("membership", () => {
     const q = priceQuote(withCost);
     expect(q.membershipDiscountCents).toBe(0);
     expect(q.lines.some((l) => l.code === "membership_discount")).toBe(false);
+  });
+});
+
+describe("driver earnings", () => {
+  const rules = { driverShareBps: 3_000 };
+
+  it("is the driver's share of the charge excluding VAT, after fuel", () => {
+    // R500 charged, R32,40 of fuel: 30% of R467,60.
+    expect(driverEarningCents(rules, 50_000, 3_240)).toBe(14_028);
+  });
+
+  it("never goes negative when fuel cost more than the charge", () => {
+    expect(driverEarningCents(rules, 2_000, 5_000)).toBe(0);
+  });
+
+  it("pays nothing until a share is set", () => {
+    expect(driverEarningCents({ driverShareBps: 0 }, 50_000, 3_240)).toBe(0);
+  });
+
+  it("reads a rule saved under the old per-drop shape as no share, not an error", () => {
+    const old = { driverEarningPerDropCents: 4_500, driverEarningPerKmCents: 0 };
+    expect(SettlementRules.parse(old).driverShareBps).toBe(0);
   });
 });

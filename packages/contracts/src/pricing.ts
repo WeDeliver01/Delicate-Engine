@@ -302,9 +302,32 @@ export type CustomerQuoteBreakdown = z.infer<typeof CustomerQuoteBreakdown>;
 /** Matches "12 km", "12.4km", "· 12,4 km" and the like, anywhere in a label. */
 const DISTANCE_IN_LABEL = /\s*[·,-]?\s*\d+(?:[.,]\d+)?\s*km\b/gi;
 
+/**
+ * The customer sees one price for the service, not the service plus a top-up.
+ *
+ * When a long trip lifts the price to what driving it costs, that uplift is part of the rate for
+ * the trip, so it is folded into the service line ("Standard", "Express", ...) rather than shown
+ * as its own "Distance adjustment". The full breakdown keeps the separate
+ * `cost_floor_adjustment` line and `costFloorApplied`, so our own reporting is unchanged and the
+ * total is the same either way.
+ */
+function foldDistanceAdjustment(lines: QuoteLine[]): QuoteLine[] {
+  const adjustment = lines
+    .filter((l) => l.code === "cost_floor_adjustment")
+    .reduce((sum, l) => sum + l.amountCents, 0);
+  const service = lines.findIndex((l) => l.code === "distance");
+  if (adjustment === 0 || service === -1) return lines;
+  return lines
+    .map((l, i) => (i === service ? { ...l, amountCents: l.amountCents + adjustment } : l))
+    .filter((l) => l.code !== "cost_floor_adjustment");
+}
+
 export function toCustomerBreakdown(b: QuoteBreakdown): CustomerQuoteBreakdown {
   return {
-    lines: b.lines.map((l) => ({ ...l, label: l.label.replace(DISTANCE_IN_LABEL, "").trim() })),
+    lines: foldDistanceAdjustment(b.lines).map((l) => ({
+      ...l,
+      label: l.label.replace(DISTANCE_IN_LABEL, "").trim(),
+    })),
     subtotalCents: b.subtotalCents,
     vatBps: b.vatBps,
     vatCents: b.vatCents,
