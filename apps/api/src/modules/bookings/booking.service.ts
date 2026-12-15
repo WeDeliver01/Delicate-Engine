@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import {
+  OFFICE_TRANSITIONS,
   SHIPMENT_TRANSITIONS,
   feasibleGapMinutes,
   type Booking,
@@ -571,11 +572,12 @@ export class BookingService {
         .for("update");
       if (!s) throw AppError.notFound("shipment");
       if (s.status === to) return;
-      if (!SHIPMENT_TRANSITIONS[s.status].includes(to)) {
+      // Only the console reaches this, so it allows the office's wider set of moves.
+      if (!OFFICE_TRANSITIONS[s.status].includes(to)) {
         throw AppError.conflict(
           "invalid_transition",
           `cannot move a shipment from ${s.status} to ${to}`,
-          { allowed: SHIPMENT_TRANSITIONS[s.status] },
+          { allowed: OFFICE_TRANSITIONS[s.status] },
         );
       }
       await tx

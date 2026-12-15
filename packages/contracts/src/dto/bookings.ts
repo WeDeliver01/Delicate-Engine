@@ -83,6 +83,26 @@ export const SHIPMENT_TRANSITIONS: Record<ShipmentStatus, readonly ShipmentStatu
 };
 
 /**
+ * What the office may do, on top of the driver's step-by-step moves.
+ *
+ * The office records what it knows happened even when the app did not: a driver whose phone
+ * died still delivered, so dispatch can mark a shipment out for delivery or delivered without
+ * first stepping it through "collected". Every jump is written on the timeline with who made it,
+ * and a delivery marked this way settles exactly as one from the app does, the assigned driver
+ * earning their share. Drivers keep `SHIPMENT_TRANSITIONS`; their app cannot skip steps.
+ *
+ * Cancelling is not here: it is the booking's own action, because it refunds the customer and
+ * gives the slot back, which a status change does not.
+ */
+export const OFFICE_TRANSITIONS: Record<ShipmentStatus, readonly ShipmentStatus[]> = {
+  ...SHIPMENT_TRANSITIONS,
+  booked: [...SHIPMENT_TRANSITIONS.booked, "out_for_delivery", "delivered"],
+  assigned: [...SHIPMENT_TRANSITIONS.assigned, "out_for_delivery", "delivered"],
+  on_hold: [...SHIPMENT_TRANSITIONS.on_hold, "delivered"],
+  failed: [...SHIPMENT_TRANSITIONS.failed, "delivered"],
+};
+
+/**
  * Which statuses a shipment can be in and still reach `to`.
  *
  * Derived from `SHIPMENT_TRANSITIONS` rather than written out again, so a transition added in

@@ -584,6 +584,76 @@ describe("fleet, dispatch & settlement", () => {
     );
   });
 
+  it("lets the office mark an assigned shipment delivered, and still pays the driver", async () => {
+    // The driver's phone died, but the cake arrived. The office records it without stepping
+    // through "collected", and the delivery settles exactly as one from the app would.
+    const b = await book("on_demand");
+    await h
+      .http()
+      .post("/v1/admin/fleet/shifts")
+      .set(asDispatcher())
+      .send({ driverId: driver.id, date: TODAY })
+      .expect(201);
+    await h
+      .http()
+      .post(`/v1/admin/dispatch/shipments/${b.shipments[0]!.id}/auto-assign`)
+      .set(asDispatcher())
+      .expect(201);
+    const id = b.shipments[0]!.id;
+
+    // The driver still cannot skip ahead; the office can.
+    expect(
+      (
+        await h
+          .http()
+          .post("/v1/driver/status")
+          .set(asDriver())
+          .send({ shipmentId: id, status: "out_for_delivery" })
+      ).status,
+    ).toBe(409);
+    await h
+      .http()
+      .post(`/v1/admin/dispatch/shipments/${id}/status`)
+      .set(asDispatcher())
+      .send({ status: "delivered", note: "Driver's phone died; customer confirmed by phone" })
+      .expect(201);
+
+    const shipment = await h.http().get(`/v1/admin/shipments/${id}`).set(asDispatcher());
+    expect(shipment.body.status).toBe("delivered");
+    const settlement = (
+      await h.http().get(`/v1/admin/dispatch/shipments/${id}/settlement`).set(asDispatcher())
+    ).body.settlement as Settlement;
+    expect(settlement.driverId).toBe(driver.id);
+    expect(settlement.driverEarningCents).toBe(
+      Math.round(((settlement.revenueCents - settlement.fuelCostCents) * 3_000) / 10_000),
+    );
+    expect(settlement.driverEarningCents).toBeGreaterThan(0);
+  });
+
+  it("lets the office send an assigned shipment straight out for delivery", async () => {
+    const b = await book("on_demand");
+    await h
+      .http()
+      .post(`/v1/admin/dispatch/shipments/${b.shipments[0]!.id}/status`)
+      .set(asDispatcher())
+      .send({ status: "assigned" })
+      .expect(201);
+    await h
+      .http()
+      .post(`/v1/admin/dispatch/shipments/${b.shipments[0]!.id}/status`)
+      .set(asDispatcher())
+      .send({ status: "out_for_delivery" })
+      .expect(201);
+    // A move the office cannot make is still refused, with the reason.
+    const bad = await h
+      .http()
+      .post(`/v1/admin/dispatch/shipments/${b.shipments[0]!.id}/status`)
+      .set(asDispatcher())
+      .send({ status: "booked" });
+    expect(bad.status).toBe(409);
+    expect(bad.body.code).toBe("invalid_transition");
+  });
+
   it("will not let a driver touch a shipment that is not theirs", async () => {
     const b = await book("on_demand");
     await h

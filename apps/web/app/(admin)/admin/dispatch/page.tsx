@@ -8,7 +8,7 @@ import {
   BOARD_LANE_LABELS,
   BoardLane,
   SHIPMENT_STATUS_LABELS,
-  SHIPMENT_TRANSITIONS,
+  OFFICE_TRANSITIONS,
   type AssignmentRecommendation,
   type BoardCard,
   type BoardDriver,
@@ -805,17 +805,28 @@ function StatusControl({
 }) {
   const [note, setNote] = useState("");
   const [picked, setPicked] = useState<ShipmentStatus | null>(null);
-  // Cancelling has to release the wallet hold and the slot, which a status change does not,
-  // so it is the booking's own action and the engine refuses it here. Not offered rather than
-  // offered and rejected.
-  const next = SHIPMENT_TRANSITIONS[card.status].filter((x) => x !== "cancelled");
+  /*
+    The office can jump ahead of the driver's steps (OFFICE_TRANSITIONS). Cancelling is offered
+    only before collection, and goes through the booking rather than a status change, because it
+    has to refund the customer and give the slot back. It cancels the whole booking.
+  */
+  const cancellable = card.status === "booked" || card.status === "assigned";
+  const next = [
+    ...OFFICE_TRANSITIONS[card.status].filter((x) => x !== "cancelled"),
+    ...(cancellable ? (["cancelled"] as const) : []),
+  ];
 
   const move = useMutation({
     mutationFn: (status: ShipmentStatus) =>
-      api(`/v1/admin/dispatch/shipments/${card.shipmentId}/status`, {
-        method: "POST",
-        json: { status, note: note.trim() || undefined },
-      }),
+      status === "cancelled"
+        ? api(`/v1/admin/bookings/${card.bookingId}/cancel`, {
+            method: "POST",
+            json: { reason: note.trim() },
+          })
+        : api(`/v1/admin/dispatch/shipments/${card.shipmentId}/status`, {
+            method: "POST",
+            json: { status, note: note.trim() || undefined },
+          }),
     onSuccess: onDone,
     onError,
   });
@@ -859,19 +870,23 @@ function StatusControl({
           />
           <div className="mt-2 flex items-center justify-between gap-3">
             <p className="text-xs text-muted">
-              {picked === "delivered"
-                ? "No proof of delivery is captured this way. Prefer the driver's app."
-                : needsNote
-                  ? "Recorded on the tracking timeline and sent to the customer."
-                  : "Recorded on the tracking timeline."}
+              {picked === "cancelled"
+                ? "Cancels the whole booking and every delivery on it, and refunds the customer."
+                : picked === "delivered"
+                  ? "No proof of delivery is captured this way. The assigned driver is still paid."
+                  : needsNote
+                    ? "Recorded on the tracking timeline and sent to the customer."
+                    : "Recorded on the tracking timeline."}
             </p>
             <button
               type="button"
               disabled={move.isPending || (needsNote && note.trim().length < 3)}
               onClick={() => move.mutate(picked)}
-              className="btn btn-primary btn-sm shrink-0"
+              className={`btn btn-sm shrink-0 ${picked === "cancelled" ? "btn-danger" : "btn-primary"}`}
             >
-              Mark {SHIPMENT_STATUS_LABELS[picked].toLowerCase()}
+              {picked === "cancelled"
+                ? "Cancel the booking"
+                : `Mark ${SHIPMENT_STATUS_LABELS[picked].toLowerCase()}`}
             </button>
           </div>
         </div>
@@ -884,7 +899,13 @@ function StatusControl({
  * The moves a customer rings up about. "On hold" with no reason is tomorrow morning's support
  * call, and a delivery recorded without the driver's proof needs a person's name against it.
  */
-const NOTE_REQUIRED: ShipmentStatus[] = ["on_hold", "returned_to_sender", "failed", "delivered"];
+const NOTE_REQUIRED: ShipmentStatus[] = [
+  "on_hold",
+  "returned_to_sender",
+  "failed",
+  "delivered",
+  "cancelled",
+];
 
 function Leg({
   title,
