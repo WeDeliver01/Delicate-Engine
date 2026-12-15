@@ -208,7 +208,7 @@ function humanise(key: string): string {
 }
 
 function format(v: unknown): string {
-  if (v == null || v === "") return "—";
+  if (v == null || v === "") return "-";
   if (typeof v === "object") {
     const o = v as Record<string, unknown>;
     // Addresses and contacts both have an obvious one-line form; anything else falls back to

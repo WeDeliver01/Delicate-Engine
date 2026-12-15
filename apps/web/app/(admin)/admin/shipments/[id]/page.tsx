@@ -334,10 +334,10 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
                         <td className="font-mono">{p.quantity}×</td>
                         <td>{packageName(p)}</td>
                         <td className={p.description ? undefined : "text-muted"}>
-                          {p.description ?? "—"}
+                          {p.description ?? "-"}
                         </td>
                         <td className="text-right font-mono">
-                          {p.weightKg != null ? `${p.weightKg} kg` : "—"}
+                          {p.weightKg != null ? `${p.weightKg} kg` : "-"}
                         </td>
                       </tr>
                     ))}
@@ -374,17 +374,17 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Fact
                     label="Arriving in"
-                    value={t.etaMinutes != null ? `~${t.etaMinutes} min` : "—"}
+                    value={t.etaMinutes != null ? `~${t.etaMinutes} min` : "-"}
                     hint={t.position?.stale ? "waiting for a fresh position" : undefined}
                   />
                   <Fact
                     label="Distance"
-                    value={t.distanceKm != null ? `${t.distanceKm} km` : "—"}
+                    value={t.distanceKm != null ? `${t.distanceKm} km` : "-"}
                     hint="by road from the driver"
                   />
                   <Fact
                     label="Stops before this one"
-                    value={t.stopsAway != null ? String(t.stopsAway) : "—"}
+                    value={t.stopsAway != null ? String(t.stopsAway) : "-"}
                     hint={t.stopsAway === 0 ? "this is next" : "on the driver's run"}
                   />
                 </div>
@@ -508,7 +508,7 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
                     {r.accountName}
                   </Link>
                 ) : (
-                  "—"
+                  "-"
                 )}
               </Row>
               <Row label="Booking">
@@ -517,7 +517,7 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
                     {b.reference}
                   </Link>
                 ) : (
-                  "—"
+                  "-"
                 )}
               </Row>
               {b?.customerReference && <Row label="Customer reference">{b.customerReference}</Row>}
@@ -603,7 +603,7 @@ function whenLabel(
   const parts = [slotDate];
   if (slotWindowKey) parts.push(slotWindowKey);
   if (window)
-    parts.push(`${minutesToClock(window.startMinute)}–${minutesToClock(window.endMinute)}`);
+    parts.push(`${minutesToClock(window.startMinute)}-${minutesToClock(window.endMinute)}`);
   return parts.join(" · ");
 }
 

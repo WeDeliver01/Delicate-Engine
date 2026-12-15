@@ -257,6 +257,7 @@ export function ShipmentFilterBar({
             value={value.search}
             onChange={(e) => set("search", e.target.value)}
             placeholder="Waybill, reference, recipient, phone or address"
+            aria-label="Search deliveries"
             className="input pl-9"
           />
         </div>

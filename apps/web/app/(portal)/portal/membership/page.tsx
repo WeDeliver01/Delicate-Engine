@@ -160,7 +160,7 @@ export default function PortalMembershipPage() {
 
       <p className="text-xs text-muted">
         The monthly fee comes off your wallet balance. If there is not enough in it we will tell you
-        rather than quietly cancelling — your discount keeps working while you sort it out.
+        rather than quietly cancelling: your discount keeps working while you sort it out.
       </p>
     </div>
   );

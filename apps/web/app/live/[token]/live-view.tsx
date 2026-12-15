@@ -79,17 +79,17 @@ export default function LiveView({ token }: { token: string }) {
           <div className="mt-6 grid grid-cols-3 gap-3">
             <Stat
               label="Arriving in"
-              value={t.etaMinutes != null ? `${t.etaMinutes} min` : "—"}
+              value={t.etaMinutes != null ? `${t.etaMinutes} min` : "-"}
               hint={t.position?.stale ? "last known" : "estimate"}
             />
             <Stat
               label="Distance"
-              value={t.distanceKm != null ? `${t.distanceKm} km` : "—"}
+              value={t.distanceKm != null ? `${t.distanceKm} km` : "-"}
               hint="by road"
             />
             <Stat
               label="Stops away"
-              value={t.stopsAway != null ? String(t.stopsAway) : "—"}
+              value={t.stopsAway != null ? String(t.stopsAway) : "-"}
               hint={t.stopsAway === 0 ? "you are next" : "before you"}
             />
           </div>
@@ -139,7 +139,7 @@ export default function LiveView({ token }: { token: string }) {
         {(t.destinationPlace.suburb ?? t.destinationPlace.city)
           ? `Delivering to ${[t.destinationPlace.suburb, t.destinationPlace.city].filter(Boolean).join(", ")}. `
           : ""}
-        This link is personal to your delivery — please do not share it.
+        This link is personal to your delivery. Please do not share it.
       </p>
     </Shell>
   );

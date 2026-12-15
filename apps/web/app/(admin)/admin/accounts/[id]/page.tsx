@@ -107,7 +107,7 @@ export default function AdminAccountPage({ params }: { params: Promise<{ id: str
         {canActAs && (
           <section className="panel flex flex-wrap items-center justify-between gap-3 p-4 lg:col-span-3">
             <p className="text-sm text-subtle">
-              Open the portal as this account — to see what they see, or to book for them against
+              Open the portal as this account, to see what they see, or to book for them against
               their wallet. Everything you do is recorded against your name.
             </p>
             <button
@@ -166,7 +166,7 @@ export default function AdminAccountPage({ params }: { params: Promise<{ id: str
             {verify.data && (
               <p className={`mt-3 text-xs ${verify.data.ok ? "text-[#1B7F4B]" : "text-[#C13B73]"}`}>
                 Ledger check: cached {rands(verify.data.cachedCents)} vs derived{" "}
-                {rands(verify.data.derivedCents)} —{" "}
+                {rands(verify.data.derivedCents)},{" "}
                 {verify.data.ok ? "consistent" : "MISMATCH, investigate"}
               </p>
             )}

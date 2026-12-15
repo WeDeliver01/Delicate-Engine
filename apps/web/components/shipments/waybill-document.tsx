@@ -70,7 +70,7 @@ export function WaybillDocument({ doc }: { doc: Waybill }) {
       <section className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-line p-3 sm:grid-cols-4 print:rounded-none">
         <Cell label="Service" value={doc.service.name} />
         <Cell label="Scheduled" value={doc.service.slotDate ?? "On demand"} />
-        <Cell label="Window" value={doc.service.slotWindow ?? "—"} />
+        <Cell label="Window" value={doc.service.slotWindow ?? "-"} />
         <Cell
           label="Declared value"
           value={doc.declaredValueCents != null ? rands(doc.declaredValueCents) : "Not declared"}
@@ -96,7 +96,7 @@ export function WaybillDocument({ doc }: { doc: Waybill }) {
                 <td className="py-1.5 pr-2">{p.description ?? "Parcel"}</td>
                 <td className="figure py-1.5 pr-2 text-right">{p.quantity}</td>
                 <td className="figure py-1.5 text-right">
-                  {p.weightKg != null ? `${p.weightKg} kg` : "—"}
+                  {p.weightKg != null ? `${p.weightKg} kg` : "-"}
                 </td>
               </tr>
             ))}

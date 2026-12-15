@@ -169,7 +169,7 @@ export function ChangeRequestForm({
 
       <p className={needsApproval ? "alert-info" : "alert-success"}>
         {needsApproval
-          ? "Our team checks this one before it takes effect — an address or a new date can change the price or the route. We will let you know."
+          ? "Our team checks this one before it takes effect, an address or a new date can change the price or the route. We will let you know."
           : "This takes effect straight away and reaches the driver."}
       </p>
 

@@ -85,7 +85,7 @@ export default function AdminTripsPage() {
         <Stat label="Stops" value={stops} />
         <Stat
           label="Completed"
-          value={stops === 0 ? "—" : `${done}/${stops}`}
+          value={stops === 0 ? "-" : `${done}/${stops}`}
           tone={stops > 0 && done === stops ? "good" : undefined}
         />
         <Stat
@@ -127,7 +127,7 @@ export default function AdminTripsPage() {
                       {shiftBy.get(t.driverId)?.status ?? "no shift"}
                     </div>
                   </td>
-                  <td>{t.vehicleRegistration ?? "—"}</td>
+                  <td>{t.vehicleRegistration ?? "-"}</td>
                   <td>
                     {t.progress.done}/{t.progress.total}
                     {t.progress.skipped > 0 && (

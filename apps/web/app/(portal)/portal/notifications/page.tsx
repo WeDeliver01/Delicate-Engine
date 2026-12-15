@@ -75,7 +75,7 @@ export default function PortalNotifications() {
           />
           <Toggle
             label="WhatsApp"
-            hint="Not switched on yet — we will ask before we use it."
+            hint="Not switched on yet. We will ask before we use it."
             checked={draft.whatsapp}
             onChange={(v) => set({ whatsapp: v })}
           />
@@ -128,7 +128,7 @@ export default function PortalNotifications() {
               </div>
               {n.status !== "sent" && (
                 <p className="mt-1 text-xs text-[#8A5A12]">
-                  {n.status === "suppressed" ? "Not sent" : n.status} — {n.detail ?? "pending"}
+                  {n.status === "suppressed" ? "Not sent" : n.status}, {n.detail ?? "pending"}
                 </p>
               )}
             </li>

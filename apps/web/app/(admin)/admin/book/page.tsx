@@ -56,7 +56,7 @@ export default function AdminBook() {
         // The guard's own words for an id that resolves to nothing, which here means the
         // migration has not run rather than that anyone did anything wrong.
         e instanceof ApiRequestError && /unknown account/i.test(e.message)
-          ? "The walk-in account is not in this database yet. It arrives with the migrations — deploy, then try again."
+          ? "The walk-in account is not in this database yet. It arrives with the migrations, deploy, then try again."
           : `Could not open the walk-in account: ${e instanceof Error ? e.message : String(e)}`,
       ),
   });
@@ -164,7 +164,7 @@ export default function AdminBook() {
           <p>
             The booking goes on the house <strong className="text-ink">Walk-in (ad hoc)</strong>{" "}
             account rather than a new one-use account nobody will ever close again. Put the
-            caller&apos;s name and number in the booking&apos;s customer reference — that is what
+            caller&apos;s name and number in the booking&apos;s customer reference, that is what
             makes the delivery findable afterwards.
           </p>
           <p>

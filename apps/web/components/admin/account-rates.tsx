@@ -207,7 +207,7 @@ function AccountCardEditor({
       </div>
       <p className="mt-3 text-xs text-muted">{PRICE_FORMULA}</p>
       <p className="mt-1 text-xs text-muted">
-        Saving puts this card on the account immediately — it is live, and it beats any rate group
+        Saving puts this card on the account immediately, it is live, and it beats any rate group
         the account is in.
       </p>
       <button

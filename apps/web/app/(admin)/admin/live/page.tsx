@@ -245,7 +245,7 @@ function DriverCard({
 function StopRow({ s, nowMinute }: { s: LiveStop; nowMinute: number }) {
   const window =
     s.window.startMinute != null && s.window.endMinute != null
-      ? `${minutesToClock(s.window.startMinute)}–${minutesToClock(s.window.endMinute)}`
+      ? `${minutesToClock(s.window.startMinute)}-${minutesToClock(s.window.endMinute)}`
       : null;
   const past = s.window.endMinute != null && s.window.endMinute < nowMinute;
   return (
@@ -265,7 +265,7 @@ function StopRow({ s, nowMinute }: { s: LiveStop; nowMinute: number }) {
       </div>
       <div className="w-16 shrink-0 text-right">
         <div className={`figure ${s.willMissWindow ? "text-[#C13B73]" : ""}`}>
-          {s.etaMinute == null ? "—" : minutesToClock(s.etaMinute)}
+          {s.etaMinute == null ? "-" : minutesToClock(s.etaMinute)}
         </div>
         {s.varianceMinutes != null && s.varianceMinutes !== 0 && (
           <div className={s.varianceMinutes > 0 ? "text-[#C13B73]" : "text-[#1B7F4B]"}>

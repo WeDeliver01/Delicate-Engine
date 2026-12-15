@@ -108,7 +108,7 @@ export function AccountMembership({ accountId }: { accountId: string }) {
               ?.filter((p) => p.active && p.id !== m?.plan.id)
               .map((p) => (
                 <option key={p.id} value={p.code}>
-                  {p.name} — {rands(p.priceCents)}/mo
+                  {p.name}, {rands(p.priceCents)}/mo
                 </option>
               ))}
           </select>

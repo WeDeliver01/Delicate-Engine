@@ -50,7 +50,7 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
           {invoice.dueAt && <div className="text-muted">Due {dateOnly(invoice.dueAt)}</div>}
           {invoice.period && <div className="text-muted">Period {invoice.period}</div>}
           {invoice.status === "void" && (
-            <div className="mt-1 font-semibold text-[#C13B73]">VOID — credited</div>
+            <div className="mt-1 font-semibold text-[#C13B73]">VOID, credited</div>
           )}
         </div>
       </header>
@@ -101,7 +101,7 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
           {invoice.lines.map((l, i) => (
             <tr key={i}>
               <td className="py-2">{l.description}</td>
-              <td className="py-2 font-mono text-xs">{l.waybill ?? "—"}</td>
+              <td className="py-2 font-mono text-xs">{l.waybill ?? "-"}</td>
               <td className="py-2 text-right">{l.quantity}</td>
               <td className="py-2 text-right font-mono">{rands(l.netCents)}</td>
               <td className="py-2 text-right font-mono">{rands(l.vatCents)}</td>

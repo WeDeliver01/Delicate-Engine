@@ -78,7 +78,7 @@ export function AccountIntegration({ accountId }: { accountId: string }) {
               hint={
                 s.status === "active"
                   ? s.slug
-                  : `${s.slug} — this credential has been revoked, so the switch does nothing`
+                  : `${s.slug}, this credential has been revoked, so the switch does nothing`
               }
             />
           ))}

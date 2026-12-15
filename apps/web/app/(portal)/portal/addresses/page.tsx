@@ -256,7 +256,7 @@ function Importer({ onDone, onError }: { onDone: () => void; onError: (e: unknow
                   .map((r) => (
                     <tr key={r.line}>
                       <td className="py-1 font-mono">{r.line}</td>
-                      <td className="py-1">{r.label || "—"}</td>
+                      <td className="py-1">{r.label || "-"}</td>
                       <td
                         className={`py-1 ${r.outcome === "error" ? "text-[#C13B73]" : "text-subtle"}`}
                       >

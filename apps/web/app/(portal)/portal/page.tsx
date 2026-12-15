@@ -221,7 +221,7 @@ export default function PortalHome() {
           <TrendTile label="Delivered" trend={d?.delivered} />
           <TrendTile
             label="On time"
-            value={d?.onTimeRate != null ? `${d.onTimeRate}%` : "—"}
+            value={d?.onTimeRate != null ? `${d.onTimeRate}%` : "-"}
             hint={d?.onTimeRate != null ? "of delivered shipments" : "nothing delivered yet"}
           />
           <TrendTile
@@ -277,7 +277,7 @@ export default function PortalHome() {
             <div>
               <p className="label-mini">Available to spend</p>
               <p className="figure mt-0.5 text-2xl font-semibold">
-                {d ? rands(d.wallet.availableCents) : "—"}
+                {d ? rands(d.wallet.availableCents) : "-"}
               </p>
             </div>
             {!!d?.wallet.heldCents && (
@@ -326,7 +326,7 @@ function TodayTile({
   return (
     <Link href={href} className="panel card p-5">
       <p className="label-mini">{label}</p>
-      <p className={`figure mt-1 text-3xl font-semibold ${accent}`}>{value ?? "—"}</p>
+      <p className={`figure mt-1 text-3xl font-semibold ${accent}`}>{value ?? "-"}</p>
       <p className="mt-0.5 text-xs text-muted">{hint}</p>
     </Link>
   );
@@ -354,7 +354,7 @@ function TrendTile({
   return (
     <div className="panel p-5">
       <p className="label-mini">{label}</p>
-      <p className="figure mt-1 text-3xl font-semibold">{value ?? trend?.value ?? "—"}</p>
+      <p className="figure mt-1 text-3xl font-semibold">{value ?? trend?.value ?? "-"}</p>
       {hint ? (
         <p className="mt-0.5 text-xs text-muted">{hint}</p>
       ) : delta != null && trend ? (

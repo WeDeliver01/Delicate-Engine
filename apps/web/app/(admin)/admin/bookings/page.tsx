@@ -35,9 +35,10 @@ export default function AdminBookings() {
         lede="Every order placed, by customers and by the office, with the drops it carries."
       />
       <section className="panel">
-        <div className="flex items-center gap-3 border-b border-line px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4">
           <h2 className="section-title">All bookings</h2>
           <select
+            aria-label="Filter by status"
             value={status}
             onChange={(e) => setStatus(e.target.value as BookingStatus | "")}
             className="input w-auto"
@@ -45,12 +46,12 @@ export default function AdminBookings() {
             <option value="">All statuses</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
-                {s.replace(/_/g, " ")}
+                {s[0]!.toUpperCase() + s.slice(1).replace(/_/g, " ")}
               </option>
             ))}
           </select>
           <span className="text-xs text-muted">
-            Rejected rows are demand we could not serve — watch them.
+            Rejected rows are demand we could not serve. Watch them.
           </span>
         </div>
         <table className="table-base">
@@ -80,10 +81,10 @@ export default function AdminBookings() {
                 </td>
                 <td>{dateTime(b.createdAt)}</td>
                 <td>{b.serviceLevelCode.replace("_", " ")}</td>
-                <td>{b.slotDate ? `${b.slotDate} · ${b.slotWindowKey}` : "—"}</td>
+                <td>{b.slotDate ? `${b.slotDate} · ${b.slotWindowKey}` : "-"}</td>
                 <td>
                   {b.shipments.length === 0
-                    ? "—"
+                    ? "-"
                     : b.shipments.map((s, i) => (
                         <span key={s.id}>
                           {i > 0 && ", "}

@@ -63,7 +63,7 @@ export default function AdminLoyalty() {
       <PageHeader
         eyebrow="Customers"
         title="Rewards"
-        lede="Cashback is paid into the customer's wallet, so it costs exactly what it says and comes back as the next delivery. Earned on the charge excluding VAT — VAT is SARS's money passing through."
+        lede="Cashback is paid into the customer's wallet, so it costs exactly what it says and comes back as the next delivery. Earned on the charge excluding VAT, since VAT is SARS's money passing through."
       />
 
       <Notice tone="error">{error}</Notice>
@@ -121,7 +121,7 @@ export default function AdminLoyalty() {
               className="input mt-1.5 font-mono"
             />
             <span className="field-hint">
-              Below this nothing is paid — it costs more to explain than it is worth.
+              Below this nothing is paid: it costs more to explain than it is worth.
             </span>
           </label>
         </div>

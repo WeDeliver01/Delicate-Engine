@@ -55,7 +55,7 @@ export default function AdminPayments() {
     onSuccess: (made) => {
       invalidate();
       if (made.length === 0)
-        setError("Nothing new to propose — everything owed is already claimed.");
+        setError("Nothing new to propose: everything owed is already claimed.");
       else setError(null);
     },
     onError,
@@ -146,6 +146,7 @@ export default function AdminPayments() {
         <div className="panel-head">
           <h2 className="section-title">Proposals</h2>
           <select
+            aria-label="Filter by status"
             value={filter}
             onChange={(e) => setFilter(e.target.value as ProposalStatus | "")}
             className="input w-auto"
@@ -255,7 +256,7 @@ function ProposalRow({
           {row.reference}
         </button>
         <span className="text-sm">{KIND_LABEL[row.kind]}</span>
-        <span className="text-sm text-muted">{row.driverName ?? row.vendorName ?? "—"}</span>
+        <span className="text-sm text-muted">{row.driverName ?? row.vendorName ?? "-"}</span>
         <span className="figure text-sm">{rands(row.amountCents)}</span>
         <StatusPill status={row.status} />
         <span className="ml-auto text-xs text-muted">{dateTime(row.createdAt)}</span>
@@ -275,7 +276,7 @@ function ProposalRow({
                 <tbody>
                   {row.basis.items.map((i, n) => (
                     <tr key={n}>
-                      <td className="py-0.5 font-mono">{i.waybill ?? "—"}</td>
+                      <td className="py-0.5 font-mono">{i.waybill ?? "-"}</td>
                       <td className="py-0.5 text-muted">
                         {i.settledAt ? dateTime(i.settledAt) : ""}
                       </td>
@@ -372,7 +373,7 @@ function ProposalRow({
           ) : (
             <p className="text-muted">
               {row.status}
-              {row.decisionNote ? ` — ${row.decisionNote}` : ""}
+              {row.decisionNote ? `, ${row.decisionNote}` : ""}
             </p>
           )}
         </div>

@@ -76,7 +76,7 @@ export default function AdminSiteAnalytics() {
       <PageHeader
         eyebrow="Reports"
         title="Site analytics"
-        lede="Visitors, pages and product moments, measured by our own beacon — not Google's."
+        lede="Visitors, pages and product moments, measured by our own beacon, not Google's."
         actions={
           <div className="flex items-center gap-2 text-sm">
             <input
@@ -184,7 +184,7 @@ export default function AdminSiteAnalytics() {
           )}
         </Panel>
 
-        <Panel title="Product events" description="Signups, bookings confirmed — not raw traffic.">
+        <Panel title="Product events" description="Signups, bookings confirmed, not raw traffic.">
           {events.data?.length === 0 ? (
             <p className="table-empty">No custom events in this range.</p>
           ) : (

@@ -15,12 +15,12 @@ export const SITE = {
   email: "support@delicatecourier.co.za",
   address: "14 Camellia Avenue, Lynnwood Ridge, Pretoria, South Africa",
   hours: {
-    monday: "08:00 – 16:00",
-    tuesday: "08:00 – 16:00",
-    wednesday: "08:00 – 16:00",
-    thursday: "08:00 – 16:00",
-    friday: "08:00 – 16:00",
-    saturday: "08:00 – 14:00",
+    monday: "08:00 to 16:00",
+    tuesday: "08:00 to 16:00",
+    wednesday: "08:00 to 16:00",
+    thursday: "08:00 to 16:00",
+    friday: "08:00 to 16:00",
+    saturday: "08:00 to 14:00",
     sunday: "Closed",
   },
 };

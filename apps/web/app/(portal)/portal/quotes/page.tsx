@@ -76,7 +76,7 @@ export default function QuotesPage() {
       ) : !items.length ? (
         <div className="panel">
           <p className="table-empty">
-            No quotes yet. Start a booking and we will price it — you can stop there and keep the
+            No quotes yet. Start a booking and we will price it; you can stop there and keep the
             quote.
           </p>
         </div>
