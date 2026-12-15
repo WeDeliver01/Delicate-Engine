@@ -38,7 +38,7 @@ export function AccountAddresses({ accountId }: { accountId: string }) {
       <h3 className="label-mini border-b border-line bg-[#FAFAFC] px-5 py-2">Saved</h3>
       {saved.length === 0 ? (
         <p className="px-5 py-3 text-sm text-muted">
-          Nothing saved yet — this account books by typing the address.
+          Nothing saved yet. This account books by typing the address.
         </p>
       ) : (
         <ul className="divide-y divide-black/[0.06]">

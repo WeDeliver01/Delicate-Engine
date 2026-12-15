@@ -410,7 +410,7 @@ function Card({
   const flagged = card.exceptions.length > 0;
   const window =
     card.window?.startMinute != null && card.window.endMinute != null
-      ? `${minutesToClock(card.window.startMinute)}–${minutesToClock(card.window.endMinute)}`
+      ? `${minutesToClock(card.window.startMinute)}-${minutesToClock(card.window.endMinute)}`
       : null;
   const recipient = card.delivery.contact?.name;
   const parcels = card.parcels.reduce((n, p) => n + p.quantity, 0);
@@ -700,7 +700,7 @@ function CardDialog({
           <Fact label="Price" value={rands(card.priceCents)} />
           <Fact
             label="Declared"
-            value={card.declaredValueCents ? rands(card.declaredValueCents) : "—"}
+            value={card.declaredValueCents ? rands(card.declaredValueCents) : "-"}
           />
           <Fact label="Parcels" value={String(card.parcels.reduce((n, p) => n + p.quantity, 0))} />
           <Fact label="Driver" value={card.driverName ?? "none"} />
@@ -709,7 +709,7 @@ function CardDialog({
             label="Window"
             value={
               card.window?.startMinute != null && card.window.endMinute != null
-                ? `${minutesToClock(card.window.startMinute)}–${minutesToClock(card.window.endMinute)}`
+                ? `${minutesToClock(card.window.startMinute)}-${minutesToClock(card.window.endMinute)}`
                 : "any time"
             }
           />
@@ -823,7 +823,7 @@ function StatusControl({
   if (next.length === 0) {
     return (
       <p className="mt-5 text-sm text-muted">
-        {SHIPMENT_STATUS_LABELS[card.status]} — nothing further happens to this shipment.
+        {SHIPMENT_STATUS_LABELS[card.status]}, nothing further happens to this shipment.
       </p>
     );
   }
@@ -851,7 +851,7 @@ function StatusControl({
             onChange={(e) => setNote(e.target.value)}
             placeholder={
               needsNote
-                ? "Why — the customer will ask, and this is the answer"
+                ? "Why, the customer will ask, and this is the answer"
                 : "A note, if it helps (optional)"
             }
             maxLength={300}

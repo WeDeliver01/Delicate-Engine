@@ -80,6 +80,7 @@ export default function AdminBilling() {
             value={period}
             onChange={(e) => setPeriod(e.target.value)}
             placeholder="YYYY-MM"
+            aria-label="Billing period"
             className="w-28 input py-1.5 font-mono"
           />
           <button
@@ -102,8 +103,8 @@ export default function AdminBilling() {
             <tr>
               <th>Account</th>
               <th className="text-right">Current</th>
-              <th className="text-right">1–30 days</th>
-              <th className="text-right">31–60</th>
+              <th className="text-right">1-30 days</th>
+              <th className="text-right">31-60</th>
               <th className="text-right">60+</th>
               <th className="text-right">Total</th>
               <th>Limit</th>
@@ -165,11 +166,11 @@ export default function AdminBilling() {
                     </button>
                   </td>
                   <td className="text-muted">{KIND_LABEL[inv.kind]}</td>
-                  <td>{inv.issuedAt ? dateOnly(inv.issuedAt) : "—"}</td>
-                  <td>{inv.dueAt ? dateOnly(inv.dueAt) : "—"}</td>
+                  <td>{inv.issuedAt ? dateOnly(inv.issuedAt) : "-"}</td>
+                  <td>{inv.dueAt ? dateOnly(inv.dueAt) : "-"}</td>
                   <td className="text-right figure">{rands(inv.totalCents)}</td>
                   <td className="text-right figure">
-                    {inv.outstandingCents > 0 ? rands(inv.outstandingCents) : "—"}
+                    {inv.outstandingCents > 0 ? rands(inv.outstandingCents) : "-"}
                   </td>
                   <td>
                     <span className={`chip ${INVOICE_TONE[inv.status]}`}>

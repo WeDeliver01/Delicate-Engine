@@ -177,6 +177,15 @@ h6 {
   .table-base:where(:not(.marketing *)) {
     @apply w-full border-collapse text-left text-[13.5px];
   }
+  /*
+    On a phone a wide table scrolls inside its panel rather than widening the page. As a block
+    it no longer stretches to the panel, which only matters for tables narrower than a phone.
+  */
+  @media (max-width: 639px) {
+    .table-base:where(:not(.marketing *)) {
+      @apply block overflow-x-auto whitespace-nowrap;
+    }
+  }
   .table-base:where(:not(.marketing *)) thead {
     @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted;
   }

@@ -343,7 +343,7 @@ function Users({
         ))}
         {detail.members.length === 0 && (
           <li className="py-3 text-sm text-muted">
-            Nobody can sign in to this account yet — it is being run from the console.
+            Nobody can sign in to this account yet; it is being run from the console.
           </li>
         )}
       </ul>
@@ -579,7 +579,7 @@ function Credentials({
       </div>
       <p className="mt-2 text-xs text-muted">
         Only when they cannot receive email. You will be able to sign in as them, so it is recorded
-        against your name — the password itself is not kept anywhere.
+        against your name, the password itself is not kept anywhere.
       </p>
 
       {said && <p className="alert-success mt-3">{said}</p>}

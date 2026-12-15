@@ -62,7 +62,7 @@ export default function AdminSystemEventsPage() {
         <p className="eyebrow mb-1.5">System</p>
         <h1 className="page-title">System events</h1>
         <p className="mt-1 text-sm text-muted">
-          Operational failures and notable refusals — why a webhook was turned away, why a booking
+          Operational failures and notable refusals, why a webhook was turned away, why a booking
           was refused, what errored. Not the audit log, which records what somebody changed on
           purpose, and not the outbox, which records whether an event reached its handlers.
         </p>
@@ -87,7 +87,7 @@ export default function AdminSystemEventsPage() {
                 lvl === "error" && (count ?? 0) > 0 ? "text-[#C13B73]" : ""
               }`}
             >
-              {count ?? "—"}
+              {count ?? "-"}
             </p>
           </button>
         ))}

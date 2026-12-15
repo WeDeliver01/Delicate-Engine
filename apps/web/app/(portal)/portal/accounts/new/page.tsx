@@ -70,7 +70,7 @@ export default function NewAccountPage() {
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder={type === "business" ? "e.g. Honey Bee – Menlyn" : "Your name"}
+          placeholder={type === "business" ? "e.g. Honey Bee to Menlyn" : "Your name"}
           className="mt-1 w-full rounded-xl border border-[#D2D2D7] p-2"
           required
           minLength={2}

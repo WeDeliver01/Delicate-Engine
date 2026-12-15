@@ -131,7 +131,7 @@ export function ShipmentTable({
                   {showAccount && (
                     <td className="whitespace-nowrap">
                       <span className="block font-mono text-xs font-semibold text-[#E84A8A]">
-                        {s.accountCode ?? "—"}
+                        {s.accountCode ?? "-"}
                       </span>
                       <span className="block truncate text-xs text-muted" title={s.accountName}>
                         {s.accountName ?? ""}
@@ -165,7 +165,7 @@ export function ShipmentTable({
                         {s.collectionAddress.formatted}
                       </span>
                     ) : (
-                      <span className="text-muted">—</span>
+                      <span className="text-muted">-</span>
                     )}
                   </td>
                   <td className="max-w-64">
@@ -187,7 +187,7 @@ export function ShipmentTable({
                         )}
                       </>
                     ) : (
-                      <span className="text-muted">—</span>
+                      <span className="text-muted">-</span>
                     )}
                   </td>
                   <td className="whitespace-nowrap text-subtle">

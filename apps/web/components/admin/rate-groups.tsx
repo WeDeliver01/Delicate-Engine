@@ -274,7 +274,7 @@ function GroupRow({
             {group.liveRateCard &&
               (editing === group.liveRateCard.id ? (
                 <GroupCardEditor
-                  title={`Editing ${group.liveRateCard.name} — these numbers are charging people now`}
+                  title={`Editing ${group.liveRateCard.name}, these numbers are charging people now`}
                   initial={leverForm(group.liveRateCard)}
                   name={group.liveRateCard.name}
                   exempt={group.liveRateCard.exemptFromCostFloor}

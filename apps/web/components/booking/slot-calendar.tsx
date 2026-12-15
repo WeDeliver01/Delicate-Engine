@@ -163,8 +163,8 @@ function DayCell({
   // ones is a limited day to pick, not a healthy one.
   const dayHealth = slots ? worstHealth(slots.filter((s) => s.bookable)) : "closed";
   const title = open
-    ? `${longDate(date)} — ${healthText(dayHealth)}`
-    : `${longDate(date)} — ${slots ? reasonText(firstReason(slots)) : "we do not deliver on this day"}`;
+    ? `${longDate(date)}, ${healthText(dayHealth)}`
+    : `${longDate(date)}, ${slots ? reasonText(firstReason(slots)) : "we do not deliver on this day"}`;
 
   return (
     <button

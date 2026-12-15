@@ -172,7 +172,7 @@ export default function TripSheetPage() {
             <div className="label-mini">Trip</div>
             <div className="figure text-lg">{t.reference}</div>
             <div className="mt-1 text-sm">
-              {t.driverName} · {t.vehicleRegistration ?? "—"}
+              {t.driverName} · {t.vehicleRegistration ?? "-"}
             </div>
             <div className="text-xs text-muted">{t.date}</div>
           </div>
@@ -182,7 +182,7 @@ export default function TripSheetPage() {
             <Figure label="Km" value={t.plannedKm.toFixed(1)} />
             <Figure
               label="Hours"
-              value={t.plannedMinutes ? (t.plannedMinutes / 60).toFixed(1) : "—"}
+              value={t.plannedMinutes ? (t.plannedMinutes / 60).toFixed(1) : "-"}
             />
           </div>
         </div>
@@ -205,7 +205,7 @@ export default function TripSheetPage() {
         {stops.length === 0 ? (
           <Empty>
             Nothing on this trip yet. Use <strong>Add stops</strong> to put today&apos;s shipments
-            on it — a delivery brings its collection with it.
+            on it, a delivery brings its collection with it.
           </Empty>
         ) : (
           <ol className="divide-y divide-black/[0.06]">
@@ -244,12 +244,12 @@ export default function TripSheetPage() {
                 </div>
                 <div className="w-28 shrink-0 text-right text-sm">
                   <div className="figure">
-                    {s.plannedArrivalMinute == null ? "—" : minutesToClock(s.plannedArrivalMinute)}
+                    {s.plannedArrivalMinute == null ? "-" : minutesToClock(s.plannedArrivalMinute)}
                   </div>
                   <div className="text-xs text-muted">
                     {s.window.startMinute == null || s.window.endMinute == null
                       ? "any time"
-                      : `${minutesToClock(s.window.startMinute)}–${minutesToClock(s.window.endMinute)}`}
+                      : `${minutesToClock(s.window.startMinute)}-${minutesToClock(s.window.endMinute)}`}
                   </div>
                   {s.legKm != null && (
                     <div className="text-xs text-muted">{s.legKm.toFixed(1)} km</div>

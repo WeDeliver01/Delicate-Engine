@@ -124,7 +124,7 @@ export function DataTable<T extends { id?: string }>(props: {
 }
 
 function formatCell(v: unknown): string {
-  if (v === null || v === undefined) return "—";
+  if (v === null || v === undefined) return "-";
   if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v))
     return new Date(v).toLocaleString("en-ZA");
   if (typeof v === "object") return JSON.stringify(v);

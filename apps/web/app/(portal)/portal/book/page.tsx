@@ -1118,7 +1118,7 @@ function Book() {
               <section className="panel p-5">
                 {paymentReturned && short > 0 && (
                   <p className="alert-info mb-3">
-                    We have not seen your payment yet. It usually lands within a minute — this page
+                    We have not seen your payment yet. It usually lands within a minute, this page
                     is watching for it.
                   </p>
                 )}
@@ -1272,41 +1272,63 @@ const STEP_NEXT = [
 
 function Stepper({ step, onPick }: { step: number; onPick: (n: number) => void }) {
   return (
-    <ol className="flex flex-wrap items-center gap-x-1 gap-y-2" aria-label="Booking steps">
-      {STEPS.map((label, i) => {
-        const done = i < step;
-        const here = i === step;
-        return (
-          <li key={label} className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => onPick(i)}
-              aria-current={here ? "step" : undefined}
-              className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-sm transition-colors ${
-                here ? "bg-white font-medium shadow-sm" : "text-muted hover:text-ink"
-              }`}
-            >
-              <span
-                className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-medium ${
-                  here
-                    ? "bg-ink text-white"
-                    : done
-                      ? "bg-brand-pink text-white"
-                      : "bg-black/[0.06] text-muted"
+    <>
+      {/* A phone has no room for five pills: say where they are and how far is left. */}
+      <div className="sm:hidden">
+        <p className="text-sm">
+          <span className="text-muted">
+            Step {step + 1} of {STEPS.length}
+          </span>{" "}
+          <span className="font-medium">{STEPS[step]}</span>
+        </p>
+        <div className="mt-2 grid grid-cols-5 gap-1" aria-hidden="true">
+          {STEPS.map((label, i) => (
+            <span
+              key={label}
+              className={`h-1 rounded-full ${i <= step ? "bg-brand-pink" : "bg-black/[0.08]"}`}
+            />
+          ))}
+        </div>
+      </div>
+      <ol
+        className="hidden flex-wrap items-center gap-x-1 gap-y-2 sm:flex"
+        aria-label="Booking steps"
+      >
+        {STEPS.map((label, i) => {
+          const done = i < step;
+          const here = i === step;
+          return (
+            <li key={label} className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onPick(i)}
+                aria-current={here ? "step" : undefined}
+                className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-sm transition-colors ${
+                  here ? "bg-white font-medium shadow-sm" : "text-muted hover:text-ink"
                 }`}
-                aria-hidden="true"
               >
-                {done ? "✓" : i + 1}
-              </span>
-              {label}
-            </button>
-            {i < STEPS.length - 1 && (
-              <span className="h-px w-4 bg-black/[0.12] sm:w-6" aria-hidden="true" />
-            )}
-          </li>
-        );
-      })}
-    </ol>
+                <span
+                  className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-medium ${
+                    here
+                      ? "bg-ink text-white"
+                      : done
+                        ? "bg-brand-pink text-white"
+                        : "bg-black/[0.06] text-muted"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {done ? "✓" : i + 1}
+                </span>
+                {label}
+              </button>
+              {i < STEPS.length - 1 && (
+                <span className="h-px w-4 bg-black/[0.12] sm:w-6" aria-hidden="true" />
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }
 
@@ -1534,7 +1556,7 @@ function WindowPicker({
             b.bookable ? "" : "opacity-40"
           }`}
         >
-          {clock(b.startMinute)}–{clock(b.endMinute)}
+          {clock(b.startMinute)}-{clock(b.endMinute)}
           {!b.bookable && " · full"}
         </button>
       ))}

@@ -159,7 +159,7 @@ export default function AdminDrivers() {
                       <div className="text-xs text-muted">{dr.email}</div>
                     </td>
                     <td>
-                      {vehicles.data?.find((x) => x.id === dr.vehicleId)?.registration ?? "—"}
+                      {vehicles.data?.find((x) => x.id === dr.vehicleId)?.registration ?? "-"}
                     </td>
                     <td>{dr.dailyStopCapacity}</td>
                     <td>
@@ -179,7 +179,7 @@ export default function AdminDrivers() {
                     <td className="text-xs text-muted">
                       {pos
                         ? `${pos.location.lat.toFixed(3)}, ${pos.location.lng.toFixed(3)} · ${dateTime(pos.recordedAt)}`
-                        : "—"}
+                        : "-"}
                     </td>
                   </tr>
                 );
@@ -386,7 +386,7 @@ function Field(props: {
 
 /** What a vehicle carries, in a line someone can read at a glance. */
 function describeLoad(c: Vehicle["constraints"]): string {
-  if (!c) return "no limits recorded — it will be offered anything";
+  if (!c) return "no limits recorded, so it will be offered anything";
   const bits: string[] = [];
   if (c.class) bits.push(c.class);
   if (c.maxParcels) bits.push(`up to ${c.maxParcels} parcels`);

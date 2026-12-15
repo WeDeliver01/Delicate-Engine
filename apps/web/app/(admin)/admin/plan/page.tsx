@@ -80,7 +80,7 @@ export default function DayPlanPage() {
       {error && <p className="alert-error">{error}</p>}
       {applied && (
         <Notice tone="success">
-          Applied. Each driver&apos;s trip is <strong>planned</strong>, not released — open it on{" "}
+          Applied. Each driver&apos;s trip is <strong>planned</strong>, not released. Open it on{" "}
           <Link href="/admin/trips" className="link-quiet">
             Trips
           </Link>{" "}
@@ -167,7 +167,7 @@ export default function DayPlanPage() {
                           </div>
                         )}
                       </td>
-                      <td>{d.vehicleRegistration ?? "—"}</td>
+                      <td>{d.vehicleRegistration ?? "-"}</td>
                       <td>
                         {d.shipmentIds.length === 0 ? (
                           <span className="text-muted">nothing</span>

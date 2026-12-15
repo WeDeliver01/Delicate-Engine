@@ -95,7 +95,7 @@ function SignUpForm() {
     return (
       <AuthShell
         title="Check your email"
-        lede={`We sent a confirmation link to ${sentTo}. Open it on whichever device is handiest — it works wherever you tap it.`}
+        lede={`We sent a confirmation link to ${sentTo}. Open it on whichever device is handiest; it works wherever you tap it.`}
         footer={
           <>
             Wrong address?{" "}
@@ -115,7 +115,7 @@ function SignUpForm() {
             <p className="alert-success">Sent again. Check your spam folder too.</p>
           ) : (
             <button type="button" onClick={resend} className="btn btn-secondary btn-sm w-full">
-              Nothing arrived — send it again
+              Nothing arrived? Send it again
             </button>
           )}
         </div>
@@ -223,10 +223,10 @@ function confirmUrl(next: string): string {
 function readable(message: string): string {
   const m = message.toLowerCase();
   if (m.includes("rate limit") || m.includes("too many requests")) {
-    return "We could not send the confirmation email just now. This is on our side — give us a moment, or email us and we will set your account up by hand.";
+    return "We could not send the confirmation email just now. This is on our side, give us a moment, or email us and we will set your account up by hand.";
   }
   if (m.includes("error sending confirmation") || m.includes("sending email")) {
-    return "We could not send the confirmation email. That is a fault on our side, not yours — please email us and we will set your account up.";
+    return "We could not send the confirmation email. That is a fault on our side, not yours. Please email us and we will set your account up.";
   }
   return message;
 }

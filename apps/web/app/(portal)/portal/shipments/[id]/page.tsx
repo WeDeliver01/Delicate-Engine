@@ -153,17 +153,17 @@ export default function ShipmentDetailPage({ params }: { params: Promise<{ id: s
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Fact
                     label="Arriving in"
-                    value={t.etaMinutes != null ? `~${t.etaMinutes} min` : "—"}
+                    value={t.etaMinutes != null ? `~${t.etaMinutes} min` : "-"}
                     hint={t.position?.stale ? "waiting for a fresh position" : undefined}
                   />
                   <Fact
                     label="Distance"
-                    value={t.distanceKm != null ? `${t.distanceKm} km` : "—"}
+                    value={t.distanceKm != null ? `${t.distanceKm} km` : "-"}
                     hint="by road from the driver"
                   />
                   <Fact
                     label="Stops before you"
-                    value={t.stopsAway != null ? String(t.stopsAway) : "—"}
+                    value={t.stopsAway != null ? String(t.stopsAway) : "-"}
                     hint={t.stopsAway === 0 ? "you are next" : "on this driver's run"}
                   />
                 </div>
@@ -427,7 +427,7 @@ function Progress({
           <li key={r.label} className="min-w-0" aria-current={i === at ? "step" : undefined}>
             <div className={`h-1 rounded-full ${done ? "bg-brand-pink" : "bg-[#EDEDF0]"}`} />
             <p
-              className={`mt-2 truncate text-xs sm:text-sm ${done ? "font-medium" : "text-muted"}`}
+              className={`mt-2 text-[11px] leading-tight sm:text-sm ${done ? "font-medium" : "text-muted"}`}
             >
               {r.label}
             </p>

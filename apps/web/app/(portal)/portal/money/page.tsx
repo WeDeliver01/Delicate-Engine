@@ -175,10 +175,10 @@ export default function MoneyPage() {
                       {e.status === "unpaid" && <span className="chip chip-warn">Unpaid</span>}
                     </span>
                   </td>
-                  <td className="font-mono text-xs text-subtle">{e.reference ?? "—"}</td>
+                  <td className="font-mono text-xs text-subtle">{e.reference ?? "-"}</td>
                   <td className="text-right">
                     {e.amountCents === 0 ? (
-                      <span className="text-muted">—</span>
+                      <span className="text-muted">-</span>
                     ) : (
                       <span
                         className={`figure font-medium ${
@@ -191,7 +191,7 @@ export default function MoneyPage() {
                     )}
                   </td>
                   <td className="figure text-right text-subtle">
-                    {e.balanceAfterCents != null ? rands(e.balanceAfterCents) : "—"}
+                    {e.balanceAfterCents != null ? rands(e.balanceAfterCents) : "-"}
                   </td>
                 </tr>
               ))}
@@ -235,7 +235,7 @@ function Total({
           tone === "good" ? "text-[#1B7F4B]" : "text-ink"
         }`}
       >
-        {value != null ? rands(value) : "—"}
+        {value != null ? rands(value) : "-"}
       </p>
       {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
     </div>

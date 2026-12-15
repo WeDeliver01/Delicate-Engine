@@ -52,7 +52,7 @@ export default function AdminTreasury() {
           <p className="eyebrow mb-1.5">Finance</p>
           <h1 className="page-title">Treasury</h1>
           <p className="text-sm text-muted">
-            Earmarks over money the ledger has already recorded — {d?.period ?? "…"}
+            Earmarks over money the ledger has already recorded, {d?.period ?? "…"}
           </p>
         </div>
         {d && <Health score={d.healthScore} />}
@@ -97,7 +97,7 @@ export default function AdminTreasury() {
               {d.upcomingDebitOrders.map((o) => (
                 <tr key={o.slug}>
                   <td>{o.name}</td>
-                  <td className="text-muted">{o.vendor || "—"}</td>
+                  <td className="text-muted">{o.vendor || "-"}</td>
                   <td>day {o.dueDay}</td>
                   <td className="text-right figure">{rands(o.amountCents)}</td>
                   <td className="text-right figure">{rands(o.fundedCents)}</td>
@@ -146,7 +146,7 @@ export default function AdminTreasury() {
                   <td>{t.walletSlug}</td>
                   <td className="text-muted">{t.kind}</td>
                   <td className="font-mono text-xs text-muted">
-                    {t.reference?.replace(/^shipment:/, "") ?? "—"}
+                    {t.reference?.replace(/^shipment:/, "") ?? "-"}
                   </td>
                   <td className="text-right figure">{rands(t.amountCents)}</td>
                   <td className="text-right figure text-muted">{rands(t.balanceAfterCents)}</td>
@@ -340,7 +340,7 @@ function WalletEditor({
         <div>
           <h2 className="section-title">Monthly bills &amp; reserves</h2>
           <p className="text-xs text-muted">
-            Earmarks, not bank accounts — the ledger remains the book of account.
+            Earmarks, not bank accounts: the ledger remains the book of account.
           </p>
         </div>
         <button
@@ -426,7 +426,7 @@ function WalletGroupRows({
                   {!w.active && <span className="ml-2 text-xs">(inactive)</span>}
                   <div className="font-mono text-xs text-muted">{w.slug}</div>
                 </td>
-                <td className="text-muted">{w.obligation?.vendor || "—"}</td>
+                <td className="text-muted">{w.obligation?.vendor || "-"}</td>
                 <td className="text-right font-mono">
                   {w.obligation
                     ? rands(w.obligation.monthlyAmountCents)
@@ -434,7 +434,7 @@ function WalletGroupRows({
                       ? rands(w.monthlyTargetCents)
                       : "unbounded"}
                 </td>
-                <td>{w.obligation?.dueDay ?? "—"}</td>
+                <td>{w.obligation?.dueDay ?? "-"}</td>
                 <td className="text-right figure">{rands(w.balanceCents)}</td>
                 <td className="text-right">
                   {!w.isRetainedEarnings && (
@@ -585,7 +585,7 @@ function WalletForm({
               className="w-full input font-mono"
             />
           </Labelled>
-          <Labelled label="Debit order day" hint="1–28; urgency climbs as it approaches">
+          <Labelled label="Debit order day" hint="1-28; urgency climbs as it approaches">
             <input
               type="number"
               min={1}

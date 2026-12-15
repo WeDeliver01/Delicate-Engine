@@ -242,7 +242,7 @@ function Readiness({ readiness }: { readiness: SettingsBundle["readiness"] }) {
                 {m.severity === "blocking" ? "●" : "○"}
               </span>
               <span>
-                <span className="font-mono text-xs">{m.field}</span> — {m.why}
+                <span className="font-mono text-xs">{m.field}</span>, {m.why}
               </span>
             </li>
           ))}
@@ -275,7 +275,7 @@ function CompanyCard({
   return (
     <Card
       title="Company identity"
-      hint="Printed on every invoice and credit note, and snapshotted onto each document at issue — changing it later never rewrites an old invoice."
+      hint="Printed on every invoice and credit note, and snapshotted onto each document at issue, so changing it later never rewrites an old invoice."
       disabled={disabled}
       onSave={() => onSave(v)}
     >
@@ -297,7 +297,7 @@ function CompanyCard({
           value={v.vatNumber ?? ""}
           onChange={(x) => set({ vatNumber: x || null })}
           placeholder="4123456789"
-          hint="Leave blank if not registered — documents then issue as a plain INVOICE."
+          hint="Leave blank if not registered; documents then issue as a plain INVOICE."
         />
         <Text label="Accounts email" value={v.email} onChange={(x) => set({ email: x })} />
         <Text label="Phone" value={v.phone} onChange={(x) => set({ phone: x })} />
@@ -368,7 +368,7 @@ function VatCard({
           label="VAT rate (basis points)"
           value={v.bps}
           onChange={(x) => setV({ ...v, bps: x })}
-          hint={`${(v.bps / 100).toFixed(2)}% — South Africa is 1500.`}
+          hint={`${(v.bps / 100).toFixed(2)}%, South Africa is 1500.`}
         />
       </div>
     </Card>
@@ -428,7 +428,7 @@ function BookingIntakeCard({
   return (
     <Card
       title="Taking bookings"
-      hint="Closing refuses every new booking — the portal, the console and integrations — and shows your message across the top of every page within about a minute. Bookings already made carry on as normal."
+      hint="Closing refuses every new booking, the portal, the console and integrations, and shows your message across the top of every page within about a minute. Bookings already made carry on as normal."
       disabled={disabled || v.message.trim().length === 0}
       onSave={() => onSave({ ...v, message: v.message.trim() })}
     >
@@ -534,7 +534,7 @@ function CostModelCard({
   return (
     <Card
       title="What a delivery actually costs"
-      hint="The floor under every quote, whatever its rate card says. A quote priced below this is lifted up to it automatically — see the note at the bottom."
+      hint="The floor under every quote, whatever its rate card says. A quote priced below this is lifted up to it automatically; see the note at the bottom."
       disabled={disabled}
       onSave={() => onSave(v)}
     >
@@ -550,7 +550,7 @@ function CostModelCard({
           label="Fuel price (cents/litre)"
           value={v.fuelPriceCentsPerLitre}
           onChange={(x) => setV({ ...v, fuelPriceCentsPerLitre: x })}
-          hint={`${rands(v.fuelPriceCentsPerLitre)} per litre — the published price changes monthly, this should too`}
+          hint={`${rands(v.fuelPriceCentsPerLitre)} per litre, the published price changes monthly, so this should too`}
         />
         <Num
           label="Fuel consumption (L / 100 km)"
@@ -563,13 +563,13 @@ function CostModelCard({
           label="Vehicle wear (cents/km)"
           value={v.vehicleWearCentsPerKm}
           onChange={(x) => setV({ ...v, vehicleWearCentsPerKm: x })}
-          hint={`${rands(v.vehicleWearCentsPerKm)} per km — tyres, services, repairs`}
+          hint={`${rands(v.vehicleWearCentsPerKm)} per km: tyres, services, repairs`}
         />
         <Num
           label="Driver cost (cents/hour)"
           value={v.driverCostCentsPerHour}
           onChange={(x) => setV({ ...v, driverCostCentsPerHour: x })}
-          hint={`${rands(v.driverCostCentsPerHour)} per hour, fully loaded — UIF, leave, overtime`}
+          hint={`${rands(v.driverCostCentsPerHour)} per hour, fully loaded: UIF, leave, overtime`}
         />
         <Num
           label="Effective speed (km/h)"
@@ -598,7 +598,7 @@ function CostModelCard({
       </div>
       <p className="mt-4 rounded-xl bg-canvas p-3 text-xs text-subtle">
         Variable cost right now: <span className="figure">{rands(perKm)} per kilometre</span>,
-        before driver time — fuel and wear, derived from the numbers above, not entered separately.{" "}
+        before driver time, fuel and wear, derived from the numbers above, not entered separately.{" "}
         {on
           ? "This is live: any quote priced below cost is raised to clear the margin target."
           : "Still off until fuel price, wear or driver cost is above zero."}
@@ -621,7 +621,7 @@ function SettlementCard({
   return (
     <Card
       title="Driver earnings & fuel"
-      hint="Applied to every delivery from the moment you save, and snapshotted onto each settlement — past settlements never change."
+      hint="Applied to every delivery from the moment you save, and snapshotted onto each settlement, so past settlements never change."
       disabled={disabled}
       onSave={() => onSave(v)}
     >

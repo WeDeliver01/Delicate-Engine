@@ -39,7 +39,7 @@ export default function AdminReconciliation() {
       <PageHeader
         eyebrow="Finance"
         title="Reconciliation"
-        lede="Every invariant this engine claims, checked against the data. It repairs nothing on purpose — a drift is a bug with a cause, and a report that quietly fixed it would hide the thing worth knowing."
+        lede="Every invariant this engine claims, checked against the data. It repairs nothing on purpose: a drift is a bug with a cause, and a report that quietly fixed it would hide the thing worth knowing."
         actions={
           <button onClick={() => void r.refetch()} className="btn btn-secondary btn-sm">
             {r.isFetching ? "Checking…" : "Run again"}

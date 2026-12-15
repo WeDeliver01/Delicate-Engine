@@ -53,7 +53,7 @@ export default function AdminBookingDetailPage({ params }: { params: Promise<{ i
         b.slotDate,
         b.slotWindowKey,
         b.collectionWindow &&
-          `${minutesToClock(b.collectionWindow.startMinute)}–${minutesToClock(b.collectionWindow.endMinute)}`,
+          `${minutesToClock(b.collectionWindow.startMinute)}-${minutesToClock(b.collectionWindow.endMinute)}`,
       ]
         .filter(Boolean)
         .join(" · ")

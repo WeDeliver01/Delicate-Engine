@@ -82,10 +82,10 @@ const BOUNDS: Partial<Record<LeverField, { min: number; max?: number; hint: stri
   roadFactorBps: {
     min: 100,
     max: 300,
-    hint: "100% or more — roads are longer than straight lines",
+    hint: "100% or more, roads are longer than straight lines",
   },
   marginBps: { min: 0, max: 99.99, hint: "Under 100%" },
-  extraDropKmFactorBps: { min: 0, max: 100, hint: "0–100%" },
+  extraDropKmFactorBps: { min: 0, max: 100, hint: "0-100%" },
 };
 
 /** The engine's words for a rejected lever, in the label the operator actually sees. */
@@ -154,7 +154,7 @@ export function CostFloorExemption({
       />
       <span>
         <span className={checked ? "font-semibold text-[#C13B73]" : "text-ink"}>
-          Price below cost — testing only
+          Price below cost (testing only)
         </span>
         <span className="mt-0.5 block text-xs text-muted">
           Normally every card is lifted to what the trip actually cost in fuel, wear and driver

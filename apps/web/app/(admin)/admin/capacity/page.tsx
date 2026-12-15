@@ -344,7 +344,7 @@ function PolicyForm({
       <h3 className="mt-4 section-title">Windows</h3>
       <p className="mt-1 text-xs text-muted">
         A window belongs to the service levels ticked below it. Standard and Express can cover the
-        same hours and still be separate rows — each is its own capacity, because a 4-hour promise
+        same hours and still be separate rows: each is its own capacity, because a 4-hour promise
         and a 2-hour promise are not the same amount of room on the same van.
       </p>
       {p.windows.map((w, i) => (
@@ -445,7 +445,7 @@ function PolicyForm({
           <div className="mt-3 flex flex-wrap gap-3 border-t border-black/[0.06] pt-3">
             {serviceLevels.length === 0 ? (
               <span className="text-xs text-muted">
-                No pre-scheduled service levels yet — add one under Pricing first.
+                No pre-scheduled service levels yet. Add one under Pricing first.
               </span>
             ) : (
               serviceLevels.map((sl) => (
@@ -475,7 +475,7 @@ function PolicyForm({
             )}
             {w.serviceLevels.length === 0 && (
               <span className="text-xs text-[#C13B73]">
-                Nothing ticked — this window belongs to every pre-scheduled service level.
+                Nothing ticked: this window belongs to every pre-scheduled service level.
               </span>
             )}
           </div>
@@ -557,7 +557,7 @@ function WindowBands({ onError }: { onError: (e: unknown) => void }) {
               }`}
             >
               <div className="font-mono text-xs">
-                {clock(b.startMinute)}–{clock(b.endMinute)}
+                {clock(b.startMinute)}-{clock(b.endMinute)}
               </div>
               <div className={b.remaining === 0 ? "text-[#C13B73]" : "text-muted"}>
                 {b.booked}/{b.capacity}

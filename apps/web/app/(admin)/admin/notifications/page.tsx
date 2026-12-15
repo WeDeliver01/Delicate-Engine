@@ -61,7 +61,7 @@ export default function AdminNotifications() {
         <p className="eyebrow mb-1.5">Management</p>
         <h1 className="page-title">Notifications</h1>
         <p className="text-sm text-muted">
-          Every message is written down before it is sent, and nothing is ever discarded — a channel
+          Every message is written down before it is sent, and nothing is ever discarded: a channel
           with no provider records what it would have said.
         </p>
       </header>
@@ -137,7 +137,7 @@ export default function AdminNotifications() {
                     </button>
                     <div className="text-xs text-muted">{n.audience}</div>
                   </td>
-                  <td className="font-mono text-xs">{n.to || "—"}</td>
+                  <td className="font-mono text-xs">{n.to || "-"}</td>
                   <td>{n.channel}</td>
                   <td>
                     <StatusPill status={n.status} />

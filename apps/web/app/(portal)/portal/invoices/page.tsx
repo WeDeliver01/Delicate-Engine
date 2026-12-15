@@ -124,7 +124,7 @@ export default function PortalInvoices() {
                 {inv.number}
               </button>
               <span className="text-muted">{inv.kind.replace(/_/g, " ")}</span>
-              <span className="text-muted">{inv.issuedAt ? dateOnly(inv.issuedAt) : "—"}</span>
+              <span className="text-muted">{inv.issuedAt ? dateOnly(inv.issuedAt) : "-"}</span>
               <span className="ml-auto figure">{rands(inv.totalCents)}</span>
               {inv.outstandingCents > 0 ? (
                 <span className="chip chip-warn">{rands(inv.outstandingCents)} due</span>

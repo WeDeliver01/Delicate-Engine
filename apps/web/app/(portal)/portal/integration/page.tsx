@@ -53,7 +53,7 @@ export default function PortalIntegration() {
           <p>
             Your shop also needs permission to book against this account, which we switch on at our
             end. If your store is set up correctly and still gets turned away, that is almost always
-            the missing piece — tell us and we will check it.
+            the missing piece? Tell us and we will check it.
           </p>
           <p className="text-muted">
             Deliveries booked by your shop are paid for the same way as the ones you book here, from

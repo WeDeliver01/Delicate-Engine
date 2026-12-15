@@ -75,7 +75,7 @@ export default function QuoteDocumentPage({ params }: { params: Promise<{ id: st
           </div>
           <div className="text-right">
             <div className="font-display text-lg font-bold tracking-wide">QUOTATION</div>
-            <div className="figure mt-1 text-xl font-extrabold">{q.reference ?? "—"}</div>
+            <div className="figure mt-1 text-xl font-extrabold">{q.reference ?? "-"}</div>
             {q.label && <div className="mt-0.5 text-muted">{q.label}</div>}
             <div className="mt-1 text-muted">
               Issued {new Date(q.createdAt).toLocaleDateString("en-ZA")}
