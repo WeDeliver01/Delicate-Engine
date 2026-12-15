@@ -55,7 +55,7 @@ export function DriverCell({
   });
 
   if (!canAssign) {
-    return <span className="whitespace-nowrap text-[#6E6E73]">{driver?.name ?? "—"}</span>;
+    return <span className="whitespace-nowrap text-subtle">{driver?.name ?? "—"}</span>;
   }
 
   const options = (drivers.data ?? []).filter((d) => d.status === "active" || d.id === driver?.id);

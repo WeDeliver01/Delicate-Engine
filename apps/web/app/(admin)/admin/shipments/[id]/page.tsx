@@ -371,7 +371,7 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
             {!timeline.data?.items.length ? (
               <p className="table-empty">No updates yet.</p>
             ) : (
-              <ol className="divide-y divide-[#EDEDF0]">
+              <ol className="divide-y divide-black/[0.06]">
                 {timeline.data.items.map((e) => (
                   <li key={e.id} className="flex items-start gap-3 px-5 py-3 sm:px-6">
                     <StatusBadge status={e.status} />
@@ -405,7 +405,7 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
                 />
               )}
               {t?.driver?.phone && (
-                <p className="mt-2 text-[#6E6E73]">
+                <p className="mt-2 text-subtle">
                   <a href={`tel:${t.driver.phone}`} className="link-accent">
                     {t.driver.phone}
                   </a>
@@ -464,7 +464,7 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
               <div className="panel-head">
                 <h2 className="section-title">Other drops on this booking</h2>
               </div>
-              <ul className="divide-y divide-[#EDEDF0] text-sm">
+              <ul className="divide-y divide-black/[0.06] text-sm">
                 {siblings.map((x) => (
                   <li key={x.id} className="px-5 py-3 sm:px-6">
                     <div className="flex items-center justify-between gap-2">
@@ -493,7 +493,7 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
                   Queue
                 </Link>
               </div>
-              <ul className="divide-y divide-[#EDEDF0]">
+              <ul className="divide-y divide-black/[0.06]">
                 {changes.data.items.map((c) => (
                   <li key={c.id} className="px-5 py-3 sm:px-6">
                     <div className="flex items-center justify-between gap-2">
@@ -502,7 +502,7 @@ export default function AdminShipmentDetailPage({ params }: { params: Promise<{ 
                       </span>
                       <ChangeStatus status={c.status} />
                     </div>
-                    {c.reason && <p className="mt-1 text-xs text-[#6E6E73]">{c.reason}</p>}
+                    {c.reason && <p className="mt-1 text-xs text-subtle">{c.reason}</p>}
                     {c.heldBecause && c.status === "pending" && (
                       <p className="mt-1 text-xs text-muted">Held because {c.heldBecause}.</p>
                     )}

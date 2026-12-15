@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AccountRole, Member } from "@delicate/contracts";
 import { useMe } from "@/components/use-me";
 import { api, ApiRequestError } from "@/lib/api";
+import { PageHeader } from "@/components/ui";
 
 export default function MembersPage() {
   const me = useMe();
@@ -44,24 +45,28 @@ export default function MembersPage() {
   const isOwner = account.role === "customer_owner";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <section className="panel p-6">
-        <h1 className="page-title">Members of {account.name}</h1>
-        <ul className="mt-4 divide-y divide-[#EDEDF0] text-sm">
+    <div className="max-w-3xl space-y-6">
+      <PageHeader
+        eyebrow="Account"
+        title="Team"
+        lede={`The people who can book and pay on behalf of ${account.name}.`}
+      />
+      <section className="panel overflow-hidden">
+        <ul className="divide-y divide-black/[0.05] text-sm">
           {members.data?.map((m) => (
-            <li key={m.userId} className="flex items-center justify-between py-2">
+            <li key={m.userId} className="flex items-center justify-between px-5 py-3.5">
               <div>
-                <div>{m.fullName ?? m.email}</div>
+                <div className="font-medium">{m.fullName ?? m.email}</div>
                 <div className="text-muted">{m.email}</div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-muted">
+                <span className="chip chip-neutral">
                   {m.role === "customer_owner" ? "Owner" : "Staff"}
                 </span>
                 {isOwner && (
                   <button
                     onClick={() => remove.mutate(m.userId)}
-                    className="text-[#C13B73] hover:underline"
+                    className="btn btn-ghost btn-sm text-[#C13B73]"
                   >
                     Remove
                   </button>
@@ -84,27 +89,24 @@ export default function MembersPage() {
           <p className="mt-1 text-muted">
             They need to have signed in to the portal at least once.
           </p>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="email@company.co.za"
-              className="flex-1 rounded-xl border border-[#D2D2D7] p-2"
+              className="input flex-1"
               required
             />
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as AccountRole)}
-              className="rounded-xl border border-[#D2D2D7] p-2"
+              className="input w-auto"
             >
               <option value="customer_staff">Staff</option>
               <option value="customer_owner">Owner</option>
             </select>
-            <button
-              disabled={add.isPending}
-              className="rounded-xl bg-ink px-4 text-white disabled:opacity-50"
-            >
+            <button disabled={add.isPending} className="btn btn-primary">
               Add
             </button>
           </div>
@@ -117,5 +119,5 @@ export default function MembersPage() {
 
 function describe(err: ApiRequestError): string {
   const hint = (err.error.details as { hint?: string } | undefined)?.hint;
-  return hint ? `${err.message} — ${hint}` : err.message;
+  return hint ? `${err.message}. ${hint}` : err.message;
 }

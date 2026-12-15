@@ -97,7 +97,7 @@ export function QuickQuote({ onQuoted }: { onQuoted?: (quote: Quote) => void }) 
         {collection.isLoading ? (
           <div className="h-10 animate-pulse rounded-xl bg-[#F2F2F5]" />
         ) : from ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F5F5F7] px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-2">
             <p className="min-w-0 text-sm">
               <span className="label-mini">Collecting from</span>
               <span className="mt-0.5 block truncate text-ink">{from.formatted}</span>

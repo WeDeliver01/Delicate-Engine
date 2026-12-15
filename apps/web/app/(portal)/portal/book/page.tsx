@@ -572,7 +572,7 @@ function Book() {
               <label
                 key={s.code}
                 className={`cursor-pointer rounded-xl border p-4 transition-colors ${
-                  chosen ? "border-ink bg-[#F5F5F7]" : "border-line hover:border-[#D2D2D7]"
+                  chosen ? "border-ink bg-canvas" : "border-line hover:border-[#D2D2D7]"
                 }`}
               >
                 <input

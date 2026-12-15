@@ -99,7 +99,7 @@ export function ShipmentTable({
         </thead>
         <tbody>
           {rows.map((s) => (
-            <tr key={s.id} className="transition-colors hover:bg-[#F5F5F7]">
+            <tr key={s.id} className="transition-colors hover:bg-canvas">
               {showAccount && (
                 <td className="whitespace-nowrap">
                   <span className="block font-mono text-xs font-semibold text-[#E84A8A]">
@@ -124,11 +124,11 @@ export function ShipmentTable({
                   </Link>
                 )}
               </td>
-              <td className="whitespace-nowrap text-[#6E6E73]">{dateTime(s.createdAt)}</td>
+              <td className="whitespace-nowrap text-subtle">{dateTime(s.createdAt)}</td>
               <td>
                 <StatusBadge status={s.status} />
               </td>
-              <td className="whitespace-nowrap uppercase text-[#6E6E73]">
+              <td className="whitespace-nowrap uppercase text-subtle">
                 {serviceLabel(s.serviceLevelCode)}
               </td>
               <td className="max-w-64">
@@ -160,7 +160,7 @@ export function ShipmentTable({
                   <span className="text-muted">—</span>
                 )}
               </td>
-              <td className="whitespace-nowrap text-[#6E6E73]">
+              <td className="whitespace-nowrap text-subtle">
                 <DriverCell shipmentId={s.id} driver={s.driver} canAssign={canAssign} />
               </td>
               <td>

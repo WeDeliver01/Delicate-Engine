@@ -39,7 +39,7 @@ export default function LiveView({ token }: { token: string }) {
         <h1 className="text-2xl font-bold">
           {gone ? "This tracking link is not active" : "We could not load your delivery"}
         </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-[#6E6E73]">
+        <p className="mt-3 text-[15px] leading-relaxed text-subtle">
           {gone
             ? "Links expire when a delivery is closed off. If you are expecting a parcel, the sender can tell you where it is."
             : "Something went wrong at our end. Try again in a moment."}
@@ -70,9 +70,9 @@ export default function LiveView({ token }: { token: string }) {
 
   return (
     <Shell>
-      <p className="font-mono text-[13px] text-[#86868B]">{t.waybill}</p>
+      <p className="font-mono text-[13px] text-muted">{t.waybill}</p>
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{headline(t)}</h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-[#6E6E73]">{t.message}</p>
+      <p className="mt-2 text-[15px] leading-relaxed text-subtle">{t.message}</p>
 
       {t.state === "live" && (
         <>
@@ -99,7 +99,7 @@ export default function LiveView({ token }: { token: string }) {
             </div>
           )}
           {t.driverFirstName && (
-            <p className="mt-4 text-[15px] text-[#6E6E73]">
+            <p className="mt-4 text-[15px] text-subtle">
               Your driver is <span className="font-medium text-[#0A0A0A]">{t.driverFirstName}</span>
               .
             </p>
@@ -122,14 +122,14 @@ export default function LiveView({ token }: { token: string }) {
       )}
 
       {timeline.data && timeline.data.items.length > 0 && (
-        <ol className="mt-8 space-y-3 border-l-2 border-[#EDEDF0] pl-4">
+        <ol className="mt-8 space-y-3 border-l-2 border-black/[0.06] pl-4">
           {timeline.data.items.map((item, i) => (
             <li key={i} className="relative text-sm">
               <span
                 className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ${i === 0 ? "bg-[#E84A8A]" : "bg-[#D2D2D7]"}`}
               />
               <span className="font-medium">{item.label}</span>
-              <span className="ml-2 text-[#86868B]">{dateTime(item.occurredAt)}</span>
+              <span className="ml-2 text-muted">{dateTime(item.occurredAt)}</span>
             </li>
           ))}
         </ol>

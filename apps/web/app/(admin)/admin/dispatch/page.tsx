@@ -76,7 +76,7 @@ export default function DispatchBoardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Command Center"
+        eyebrow="Today"
         title="Dispatch board"
         lede="Today, by where it has got to. Cards carry what needs a person; nothing is hidden in a bin."
         actions={
@@ -154,7 +154,7 @@ export default function DispatchBoardPage() {
             {(b?.drivers ?? []).length === 0 ? (
               <Empty>No active drivers.</Empty>
             ) : (
-              <ul className="divide-y divide-[#EDEDF0]">
+              <ul className="divide-y divide-black/[0.06]">
                 {(b?.drivers ?? []).map((d) => (
                   <Rail key={d.driverId} d={d} />
                 ))}
@@ -413,7 +413,7 @@ function CardDialog({
         {recs.isSuccess && recs.data.length > 0 && (
           <div className="mt-5">
             <h3 className="label-mini">Suggested driver</h3>
-            <ul className="mt-2 divide-y divide-[#EDEDF0]">
+            <ul className="mt-2 divide-y divide-black/[0.06]">
               {recs.data.map((r, i) => (
                 <li key={r.driverId} className="flex items-center justify-between gap-3 py-2">
                   <div className="min-w-0">
@@ -509,7 +509,7 @@ function StatusControl({
 
   const needsNote = picked ? NOTE_REQUIRED.includes(picked) : false;
   return (
-    <div className="mt-5 border-t border-[#EDEDF0] pt-4">
+    <div className="mt-5 border-t border-black/[0.06] pt-4">
       <h3 className="label-mini">Move this shipment</h3>
       <div className="mt-2 flex flex-wrap gap-2">
         {next.map((status) => (

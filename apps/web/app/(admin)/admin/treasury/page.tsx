@@ -81,26 +81,26 @@ export default function AdminTreasury() {
       {d && d.upcomingDebitOrders.length > 0 && (
         <section className="panel">
           <h2 className="panel-head section-title">Next debit orders</h2>
-          <table className="w-full text-left text-sm">
-            <thead className="label-mini">
+          <table className="table-base">
+            <thead>
               <tr>
-                <th className="px-5 py-2">Bill</th>
-                <th className="px-5 py-2">Vendor</th>
-                <th className="px-5 py-2">Due</th>
-                <th className="px-5 py-2 text-right">Amount</th>
-                <th className="px-5 py-2 text-right">Funded</th>
-                <th className="px-5 py-2">Status</th>
+                <th>Bill</th>
+                <th>Vendor</th>
+                <th>Due</th>
+                <th className="text-right">Amount</th>
+                <th className="text-right">Funded</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDEDF0]">
+            <tbody className="divide-y divide-black/[0.06]">
               {d.upcomingDebitOrders.map((o) => (
                 <tr key={o.slug}>
-                  <td className="px-5 py-2">{o.name}</td>
-                  <td className="px-5 py-2 text-muted">{o.vendor || "—"}</td>
-                  <td className="px-5 py-2">day {o.dueDay}</td>
-                  <td className="px-5 py-2 text-right font-mono">{rands(o.amountCents)}</td>
-                  <td className="px-5 py-2 text-right font-mono">{rands(o.fundedCents)}</td>
-                  <td className="px-5 py-2">
+                  <td>{o.name}</td>
+                  <td className="text-muted">{o.vendor || "—"}</td>
+                  <td>day {o.dueDay}</td>
+                  <td className="text-right font-mono">{rands(o.amountCents)}</td>
+                  <td className="text-right font-mono">{rands(o.fundedCents)}</td>
+                  <td>
                     {o.covered ? (
                       <span className="chip chip-good">covered</span>
                     ) : (
@@ -127,30 +127,28 @@ export default function AdminTreasury() {
       {d && (
         <section className="panel">
           <h2 className="panel-head section-title">Recent allocations</h2>
-          <table className="w-full text-left text-sm">
-            <thead className="label-mini">
+          <table className="table-base">
+            <thead>
               <tr>
-                <th className="px-5 py-2">When</th>
-                <th className="px-5 py-2">Wallet</th>
-                <th className="px-5 py-2">Kind</th>
-                <th className="px-5 py-2">From</th>
-                <th className="px-5 py-2 text-right">Amount</th>
-                <th className="px-5 py-2 text-right">Balance after</th>
+                <th>When</th>
+                <th>Wallet</th>
+                <th>Kind</th>
+                <th>From</th>
+                <th className="text-right">Amount</th>
+                <th className="text-right">Balance after</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDEDF0]">
+            <tbody className="divide-y divide-black/[0.06]">
               {d.recent.map((t) => (
                 <tr key={t.id}>
-                  <td className="px-5 py-2 text-muted">{dateTime(t.createdAt)}</td>
-                  <td className="px-5 py-2">{t.walletSlug}</td>
-                  <td className="px-5 py-2 text-muted">{t.kind}</td>
-                  <td className="px-5 py-2 font-mono text-xs text-muted">
+                  <td className="text-muted">{dateTime(t.createdAt)}</td>
+                  <td>{t.walletSlug}</td>
+                  <td className="text-muted">{t.kind}</td>
+                  <td className="font-mono text-xs text-muted">
                     {t.reference?.replace(/^shipment:/, "") ?? "—"}
                   </td>
-                  <td className="px-5 py-2 text-right font-mono">{rands(t.amountCents)}</td>
-                  <td className="px-5 py-2 text-right font-mono text-muted">
-                    {rands(t.balanceAfterCents)}
-                  </td>
+                  <td className="text-right font-mono">{rands(t.amountCents)}</td>
+                  <td className="text-right font-mono text-muted">{rands(t.balanceAfterCents)}</td>
                 </tr>
               ))}
               {d.recent.length === 0 && (
@@ -356,7 +354,7 @@ function WalletEditor({
       </div>
 
       {adding && (
-        <div className="border-b border-line bg-[#F5F5F7] p-5">
+        <div className="border-b border-line bg-canvas p-5">
           <WalletForm
             onDone={() => {
               setAdding(false);
@@ -406,38 +404,38 @@ function WalletGroupRows({
   return (
     <>
       <h3 className="px-5 pt-4 label-mini">{title}</h3>
-      <table className="w-full text-left text-sm">
-        <thead className="label-mini">
+      <table className="table-base">
+        <thead>
           <tr>
-            <th className="px-5 py-2">Name</th>
-            <th className="px-5 py-2">Paid to</th>
-            <th className="px-5 py-2 text-right">Amount</th>
-            <th className="px-5 py-2">Due day</th>
-            <th className="px-5 py-2 text-right">Saved</th>
-            <th className="px-5 py-2"></th>
+            <th>Name</th>
+            <th>Paid to</th>
+            <th className="text-right">Amount</th>
+            <th>Due day</th>
+            <th className="text-right">Saved</th>
+            <th></th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#EDEDF0]">
+        <tbody className="divide-y divide-black/[0.06]">
           {rows.map((w) => (
             <Fragment key={w.id}>
               <tr className={w.active ? "" : "opacity-50"}>
-                <td className="px-5 py-2">
+                <td>
                   {w.name}
                   {w.isRetainedEarnings && <span className="ml-2 chip chip-neutral">sink</span>}
                   {!w.active && <span className="ml-2 text-xs">(inactive)</span>}
                   <div className="font-mono text-xs text-muted">{w.slug}</div>
                 </td>
-                <td className="px-5 py-2 text-muted">{w.obligation?.vendor || "—"}</td>
-                <td className="px-5 py-2 text-right font-mono">
+                <td className="text-muted">{w.obligation?.vendor || "—"}</td>
+                <td className="text-right font-mono">
                   {w.obligation
                     ? rands(w.obligation.monthlyAmountCents)
                     : w.monthlyTargetCents !== null
                       ? rands(w.monthlyTargetCents)
                       : "unbounded"}
                 </td>
-                <td className="px-5 py-2">{w.obligation?.dueDay ?? "—"}</td>
-                <td className="px-5 py-2 text-right font-mono">{rands(w.balanceCents)}</td>
-                <td className="px-5 py-2 text-right">
+                <td>{w.obligation?.dueDay ?? "—"}</td>
+                <td className="text-right font-mono">{rands(w.balanceCents)}</td>
+                <td className="text-right">
                   {!w.isRetainedEarnings && (
                     <span className="inline-flex gap-3">
                       <button
@@ -458,7 +456,7 @@ function WalletGroupRows({
               </tr>
               {editing === w.id && (
                 <tr>
-                  <td colSpan={6} className="bg-[#F5F5F7] p-5">
+                  <td colSpan={6} className="bg-canvas p-5">
                     <WalletForm
                       wallet={w}
                       onDone={() => {

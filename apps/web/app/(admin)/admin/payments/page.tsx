@@ -152,7 +152,7 @@ export default function AdminPayments() {
             ))}
           </select>
         </div>
-        <ul className="divide-y divide-[#EDEDF0]">
+        <ul className="divide-y divide-black/[0.06]">
           {proposals.data?.map((row) => (
             <ProposalRow key={row.id} row={row} onDone={invalidate} onError={onError} />
           ))}
@@ -163,27 +163,27 @@ export default function AdminPayments() {
       {p && p.vendors.length > 0 && (
         <section className="panel">
           <h2 className="panel-head section-title">Vendor bills</h2>
-          <table className="w-full text-left text-sm">
-            <thead className="label-mini">
+          <table className="table-base">
+            <thead>
               <tr>
-                <th className="px-5 py-2">Bill</th>
-                <th className="px-5 py-2">Due</th>
-                <th className="px-5 py-2 text-right">Amount</th>
-                <th className="px-5 py-2 text-right">Saved</th>
-                <th className="px-5 py-2">Payable</th>
+                <th>Bill</th>
+                <th>Due</th>
+                <th className="text-right">Amount</th>
+                <th className="text-right">Saved</th>
+                <th>Payable</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDEDF0]">
+            <tbody className="divide-y divide-black/[0.06]">
               {p.vendors.map((v) => (
                 <tr key={v.walletSlug}>
-                  <td className="px-5 py-2">
+                  <td>
                     {v.name}
                     <span className="ml-2 text-xs text-muted">{v.vendor}</span>
                   </td>
-                  <td className="px-5 py-2">day {v.dueDay}</td>
-                  <td className="px-5 py-2 text-right font-mono">{rands(v.amountCents)}</td>
-                  <td className="px-5 py-2 text-right font-mono">{rands(v.fundedCents)}</td>
-                  <td className="px-5 py-2">
+                  <td>day {v.dueDay}</td>
+                  <td className="text-right font-mono">{rands(v.amountCents)}</td>
+                  <td className="text-right font-mono">{rands(v.fundedCents)}</td>
+                  <td>
                     {v.payable ? (
                       <span className="text-[#1B7F4B]">fully funded</span>
                     ) : (
@@ -242,7 +242,7 @@ function ProposalRow({
       </div>
 
       {open && (
-        <div className="mt-4 space-y-4 rounded-xl bg-[#F5F5F7] p-4 text-sm">
+        <div className="mt-4 space-y-4 rounded-xl bg-canvas p-4 text-sm">
           <div>
             <div className="label-mini">Why this amount</div>
             <p className="mt-1">
@@ -403,8 +403,8 @@ function StatusPill({ status }: { status: ProposalStatus }) {
     approved: "bg-[#EAF1FB] text-[#1F4E8C]",
     executed: "bg-[#E7F5EC] text-[#1B7F4B]",
     failed: "bg-[#FCEEF4] text-[#C13B73]",
-    rejected: "bg-[#EDEDF0] text-[#6E6E73]",
-    cancelled: "bg-[#EDEDF0] text-[#6E6E73]",
+    rejected: "bg-[#EDEDF0] text-subtle",
+    cancelled: "bg-[#EDEDF0] text-subtle",
   };
   return (
     <span className={`rounded-full px-2 py-0.5 text-xs ${tone[status]}`}>

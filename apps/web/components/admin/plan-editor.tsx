@@ -214,7 +214,7 @@ export function PlanEditor({
 
         {/* The asymmetry, said out loud at the moment it matters rather than in the source. */}
         {priceChanged && (
-          <p className="mt-4 rounded-xl bg-[#F5F5F7] p-3 text-xs text-[#6E6E73]">
+          <p className="mt-4 rounded-xl bg-canvas p-3 text-xs text-subtle">
             The new price and discount apply to whoever joins next. Everyone already on {plan?.name}{" "}
             keeps what they agreed to when they signed up.
           </p>

@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Account } from "@delicate/contracts";
 import { api } from "@/lib/api";
-import { CopyField, Panel } from "@/components/ui";
+import { CopyField, Panel, PageHeader } from "@/components/ui";
 
 /**
  * What a customer gives their developer so their own shop can book with us.
@@ -22,13 +22,11 @@ export default function PortalIntegration() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="page-title">Integration</h1>
-        <p className="mt-1 text-sm text-muted">
-          Connecting your own shop to us — what to put in its settings, and who to ask when it does
-          not work.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Account"
+        title="Integration"
+        lede="Connecting your own shop to us: what to put in its settings, and who to ask when it does not work."
+      />
 
       <Panel title="Your account reference" description="The one value your store needs from us.">
         <div className="grid gap-4 p-5 sm:grid-cols-2">

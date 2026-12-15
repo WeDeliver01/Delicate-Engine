@@ -56,15 +56,15 @@ export function PeriodPicker({
   }, [open]);
 
   const chip = (active: boolean) =>
-    `rounded-xl px-3 py-1.5 text-[13px] transition-colors ${
+    `rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
       active
-        ? "bg-white font-medium text-ink shadow-sm"
-        : "text-[#6E6E73] hover:bg-white/70 hover:text-ink"
+        ? "bg-white text-ink shadow-[0_1px_2px_rgb(10_10_10/0.08)]"
+        : "text-muted hover:text-ink"
     }`;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex flex-wrap items-center gap-0.5 rounded-2xl bg-[#F2F2F5] p-1">
+      <div className="flex flex-wrap items-center gap-0.5 rounded-lg bg-black/[0.05] p-1">
         {presets.map((k) => (
           <button
             key={k}
@@ -90,7 +90,7 @@ export function PeriodPicker({
           </button>
 
           {open && (
-            <div className="absolute right-0 top-full z-40 mt-2 w-72 rounded-xl border border-line bg-white p-4 shadow-lg">
+            <div className="absolute right-0 top-full z-40 mt-2 w-72 rounded-xl border border-line bg-white p-4 shadow-ambient-hover">
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
                   <span className="field-label">From</span>

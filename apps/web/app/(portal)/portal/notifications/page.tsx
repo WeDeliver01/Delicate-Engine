@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Notification, NotificationPreferences } from "@delicate/contracts";
 import { api, ApiRequestError } from "@/lib/api";
+import { PageHeader } from "@/components/ui";
 import { dateTime, rands } from "@/lib/money";
 
 /** How we may contact you and your recipients, and everything we have sent on your behalf. */
@@ -47,13 +48,12 @@ export default function PortalNotifications() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8 px-4 py-10">
-      <header>
-        <h1 className="page-title">Notifications</h1>
-        <p className="mt-1 text-sm text-[#6E6E73]">
-          How we keep you and the people receiving your parcels informed.
-        </p>
-      </header>
+    <div className="max-w-3xl space-y-8">
+      <PageHeader
+        eyebrow="Account"
+        title="Notifications"
+        lede="How we keep you and the people receiving your parcels informed."
+      />
 
       {error && <p className="alert-error">{error}</p>}
       {saved && <p className="alert-success">Saved.</p>}
@@ -116,7 +116,7 @@ export default function PortalNotifications() {
 
       <section className="panel">
         <h2 className="panel-head section-title">What we have sent</h2>
-        <ul className="divide-y divide-[#EDEDF0] text-sm">
+        <ul className="divide-y divide-black/[0.06] text-sm">
           {history.data?.map((n) => (
             <li key={n.id} className="px-6 py-3">
               <div className="flex flex-wrap items-center gap-2">

@@ -18,7 +18,7 @@ export function Breakdown({
   return (
     <div className="text-sm">
       {!compact && (
-        <ul className="divide-y divide-[#EDEDF0]">
+        <ul className="divide-y divide-black/[0.06]">
           {b.lines.map((l) => (
             <li key={l.code} className="flex justify-between py-1.5">
               <span className="text-[#3A3A3C]">{l.label}</span>
@@ -28,12 +28,12 @@ export function Breakdown({
         </ul>
       )}
       <div className={`${compact ? "" : "mt-2 border-t border-line pt-2"} space-y-1`}>
-        <div className="flex justify-between text-[#6E6E73]">
+        <div className="flex justify-between text-subtle">
           <span>Subtotal</span>
           <span className="font-mono">{rands(b.subtotalCents)}</span>
         </div>
         {b.vatBps > 0 && (
-          <div className="flex justify-between text-[#6E6E73]">
+          <div className="flex justify-between text-subtle">
             <span>VAT {b.vatBps / 100}%</span>
             <span className="font-mono">{rands(b.vatCents)}</span>
           </div>

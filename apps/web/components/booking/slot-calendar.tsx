@@ -130,7 +130,7 @@ export function SlotCalendar({
                   disabled={!s.bookable}
                   onClick={() => onChange({ date: s.date, windowKey: s.windowKey })}
                   className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition-colors disabled:opacity-40 ${
-                    selected ? "border-ink bg-[#F5F5F7]" : "border-line"
+                    selected ? "border-ink bg-canvas" : "border-line"
                   }`}
                 >
                   <span>{s.label}</span>

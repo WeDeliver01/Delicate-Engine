@@ -136,7 +136,7 @@ export function ChangeRequestForm({
                   type="button"
                   onClick={() => setSlot({ date: s.date, windowKey: s.windowKey })}
                   className={`flex w-full items-center justify-between rounded-xl border p-2.5 text-left text-sm transition-colors ${
-                    on ? "border-ink bg-[#F5F5F7]" : "border-line hover:border-[#D2D2D7]"
+                    on ? "border-ink bg-canvas" : "border-line hover:border-[#D2D2D7]"
                   }`}
                 >
                   <span>

@@ -302,7 +302,7 @@ export function InfoHint({ label, children }: { label: string; children: ReactNo
       </button>
       <span
         role="tooltip"
-        className={`pointer-events-none absolute left-1/2 top-6 z-20 w-56 -translate-x-1/2 rounded-xl border border-line bg-white p-3 text-left text-xs font-normal leading-snug text-[#6E6E73] shadow-lg transition-opacity group-hover:opacity-100 ${
+        className={`pointer-events-none absolute left-1/2 top-6 z-20 w-56 -translate-x-1/2 rounded-xl border border-line bg-white p-3 text-left text-xs font-normal leading-snug text-subtle shadow-ambient-hover transition-opacity group-hover:opacity-100 ${
           open ? "opacity-100" : "opacity-0"
         }`}
       >

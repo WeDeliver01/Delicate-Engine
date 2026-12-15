@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Invoice, Statement } from "@delicate/contracts";
 import { api } from "@/lib/api";
+import { PageHeader } from "@/components/ui";
 import { dateOnly, dateTime, rands } from "@/lib/money";
 import { InvoiceDocument } from "@/components/billing/invoice-document";
 
@@ -25,14 +26,12 @@ export default function PortalInvoices() {
   const st = statement.data;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-10">
-      <header>
-        <h1 className="page-title">Invoices &amp; statements</h1>
-        <p className="mt-1 text-sm text-[#6E6E73]">
-          Every delivery you are charged for appears here, with the VAT shown separately for your
-          bookkeeping.
-        </p>
-      </header>
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow="Money"
+        title="Invoices & statements"
+        lede="Every delivery you are charged for appears here, with the VAT shown separately for your bookkeeping."
+      />
 
       <section className="panel">
         <div className="panel-head">
@@ -60,20 +59,20 @@ export default function PortalInvoices() {
               <Stat label="Charged" value={rands(st.chargedCents)} />
               <Stat label="Closing balance" value={rands(st.closingBalanceCents)} />
             </div>
-            <table className="w-full text-left text-sm">
-              <thead className="label-mini">
+            <table className="table-base">
+              <thead>
                 <tr>
-                  <th className="px-5 py-2">When</th>
-                  <th className="px-5 py-2">Description</th>
-                  <th className="px-5 py-2 text-right">Amount</th>
-                  <th className="px-5 py-2 text-right">Balance</th>
+                  <th>When</th>
+                  <th>Description</th>
+                  <th className="text-right">Amount</th>
+                  <th className="text-right">Balance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDEDF0]">
+              <tbody className="divide-y divide-black/[0.06]">
                 {st.lines.map((l, i) => (
                   <tr key={i}>
-                    <td className="px-5 py-2 text-muted">{dateTime(l.at)}</td>
-                    <td className="px-5 py-2">
+                    <td className="text-muted">{dateTime(l.at)}</td>
+                    <td>
                       {l.description}
                       {l.reference && (
                         <span className="ml-2 font-mono text-xs text-muted">{l.reference}</span>
@@ -84,7 +83,7 @@ export default function PortalInvoices() {
                     >
                       {rands(l.amountCents)}
                     </td>
-                    <td className="px-5 py-2 text-right font-mono text-muted">
+                    <td className="text-right font-mono text-muted">
                       {rands(l.balanceAfterCents)}
                     </td>
                   </tr>
@@ -155,7 +154,7 @@ export default function PortalInvoices() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-[#F5F5F7] p-3">
+    <div className="rounded-xl bg-canvas p-3">
       <div className="label-mini">{label}</div>
       <div className="mt-1 font-mono">{value}</div>
     </div>

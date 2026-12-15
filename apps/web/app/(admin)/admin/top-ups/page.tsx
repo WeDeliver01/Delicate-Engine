@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TopUp } from "@delicate/contracts";
 import { api, ApiRequestError } from "@/lib/api";
 import { dateTime, rands } from "@/lib/money";
+import { PageHeader } from "@/components/ui";
 
 /**
  * Finance: match a pending top-up on the bank statement and confirm it, or cancel a stale
@@ -42,67 +43,70 @@ export default function AdminTopUps() {
   });
 
   return (
-    <section className="panel">
-      <div className="border-b border-line px-5 py-4">
-        <h2 className="section-title">Pending top-ups</h2>
-        <p className="text-sm text-muted">
-          Confirming credits the customer wallet immediately and is audited. Only confirm what you
-          have matched on the bank statement.
-        </p>
-      </div>
-      {error && <p className="px-5 py-2 text-sm text-[#C13B73]">{error}</p>}
-      <table className="w-full text-left text-sm">
-        <thead className="label-mini">
-          <tr>
-            <th className="px-5 py-2">Reference</th>
-            <th className="px-5 py-2">Method</th>
-            <th className="px-5 py-2">Amount</th>
-            <th className="px-5 py-2">Requested</th>
-            <th className="px-5 py-2">Bank ref</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-[#EDEDF0]">
-          {pending.data?.items.map((t) => (
-            <tr key={t.id}>
-              <td className="px-5 py-2 font-mono">{t.reference}</td>
-              <td className="px-5 py-2">{t.provider}</td>
-              <td className="px-5 py-2 font-mono">{rands(t.amountCents)}</td>
-              <td className="px-5 py-2">{dateTime(t.createdAt)}</td>
-              <td className="px-5 py-2">
-                <input
-                  value={refs[t.id] ?? ""}
-                  onChange={(e) => setRefs({ ...refs, [t.id]: e.target.value })}
-                  placeholder="statement ref"
-                  className="w-36 input px-2 py-1"
-                />
-              </td>
-              <td className="px-5 py-2 text-right">
-                <button
-                  onClick={() => confirm.mutate(t)}
-                  disabled={confirm.isPending}
-                  className="rounded-full bg-ink px-3 py-1 text-xs text-white disabled:opacity-30"
-                >
-                  Confirm
-                </button>
-                <button
-                  onClick={() => cancel.mutate(t)}
-                  className="ml-2 rounded-full border border-[#D2D2D7] px-3 py-1 text-xs"
-                >
-                  Cancel
-                </button>
-              </td>
-            </tr>
-          ))}
-          {pending.data?.items.length === 0 && (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Money"
+        title="Top-ups"
+        lede="Confirming a top-up credits the customer wallet immediately and is audited. Only confirm what you have matched on the bank statement."
+      />
+      <section className="panel">
+        <div className="border-b border-line px-5 py-4">
+          <h2 className="section-title">Waiting for confirmation</h2>
+        </div>
+        {error && <p className="px-5 py-2 text-sm text-[#C13B73]">{error}</p>}
+        <table className="table-base">
+          <thead>
             <tr>
-              <td colSpan={6} className="table-empty">
-                Nothing pending.
-              </td>
+              <th>Reference</th>
+              <th>Method</th>
+              <th>Amount</th>
+              <th>Requested</th>
+              <th>Bank ref</th>
+              <th />
             </tr>
-          )}
-        </tbody>
-      </table>
-    </section>
+          </thead>
+          <tbody className="divide-y divide-black/[0.06]">
+            {pending.data?.items.map((t) => (
+              <tr key={t.id}>
+                <td className="font-mono">{t.reference}</td>
+                <td>{t.provider}</td>
+                <td className="font-mono">{rands(t.amountCents)}</td>
+                <td>{dateTime(t.createdAt)}</td>
+                <td>
+                  <input
+                    value={refs[t.id] ?? ""}
+                    onChange={(e) => setRefs({ ...refs, [t.id]: e.target.value })}
+                    placeholder="statement ref"
+                    className="w-36 input px-2 py-1"
+                  />
+                </td>
+                <td className="text-right">
+                  <button
+                    onClick={() => confirm.mutate(t)}
+                    disabled={confirm.isPending}
+                    className="rounded-full bg-ink px-3 py-1 text-xs text-white disabled:opacity-30"
+                  >
+                    Confirm
+                  </button>
+                  <button
+                    onClick={() => cancel.mutate(t)}
+                    className="ml-2 rounded-full border border-[#D2D2D7] px-3 py-1 text-xs"
+                  >
+                    Cancel
+                  </button>
+                </td>
+              </tr>
+            ))}
+            {pending.data?.items.length === 0 && (
+              <tr>
+                <td colSpan={6} className="table-empty">
+                  Nothing pending.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </section>
+    </div>
   );
 }

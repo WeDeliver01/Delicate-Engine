@@ -12,6 +12,7 @@ import type {
 } from "@delicate/contracts";
 import { api, ApiRequestError } from "@/lib/api";
 import { minutesToClock } from "@/lib/money";
+import { PageHeader } from "@/components/ui";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -65,115 +66,122 @@ export default function AdminCapacity() {
 
   return (
     <div className="space-y-6">
-      {error && <p className="alert-error">{error}</p>}
-      {policy.data && (
-        <PolicyForm
-          policy={policy.data}
-          serviceLevels={slotServiceLevels}
-          onSaved={invalidate}
-          onError={onError}
-        />
-      )}
+      <PageHeader
+        eyebrow="Today"
+        title="Capacity"
+        lede="How many bookings each slot can take, the rules that open and close them, and the days you are closed."
+      />
+      <div className="space-y-6">
+        {error && <p className="alert-error">{error}</p>}
+        {policy.data && (
+          <PolicyForm
+            policy={policy.data}
+            serviceLevels={slotServiceLevels}
+            onSaved={invalidate}
+            onError={onError}
+          />
+        )}
 
-      <section className="panel p-5">
-        <h2 className="section-title">Next {days.length} operating days</h2>
-        <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-          {days.map((d) => (
-            <div key={d} className="panel p-3 text-sm">
-              <p className="font-semibold">
-                {new Date(`${d}T00:00:00`).toLocaleDateString("en-ZA", {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "short",
-                })}
-              </p>
-              {slots.data
-                ?.filter((s) => s.date === d)
-                .map((s) => (
-                  <div key={s.windowKey} className="mt-2 flex items-center justify-between gap-2">
-                    <span>{s.label}</span>
-                    <span className={`font-mono text-xs ${s.bookable ? "" : "text-[#C13B73]"}`}>
-                      {s.booked}/{s.capacity}
-                      {!s.bookable && ` · ${s.closedReason?.replace("_", " ")}`}
-                    </span>
-                    <div className="flex gap-1">
-                      <button
-                        onClick={() =>
-                          setSlot.mutate({
-                            date: d,
-                            windowKey: s.windowKey,
-                            closed: s.closedReason !== "closed",
-                          })
-                        }
-                        className="chip chip-outline"
-                      >
-                        {s.closedReason === "closed" ? "open" : "close"}
-                      </button>
-                      <button
-                        onClick={() => {
-                          const v = prompt("Capacity for this slot", String(s.capacity));
-                          if (v !== null)
+        <section className="panel p-5">
+          <h2 className="section-title">Next {days.length} operating days</h2>
+          <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+            {days.map((d) => (
+              <div key={d} className="panel p-3 text-sm">
+                <p className="font-semibold">
+                  {new Date(`${d}T00:00:00`).toLocaleDateString("en-ZA", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "short",
+                  })}
+                </p>
+                {slots.data
+                  ?.filter((s) => s.date === d)
+                  .map((s) => (
+                    <div key={s.windowKey} className="mt-2 flex items-center justify-between gap-2">
+                      <span>{s.label}</span>
+                      <span className={`font-mono text-xs ${s.bookable ? "" : "text-[#C13B73]"}`}>
+                        {s.booked}/{s.capacity}
+                        {!s.bookable && ` · ${s.closedReason?.replace("_", " ")}`}
+                      </span>
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() =>
                             setSlot.mutate({
                               date: d,
                               windowKey: s.windowKey,
-                              capacity: Number(v),
-                            });
-                        }}
-                        className="chip chip-outline"
-                      >
-                        cap
-                      </button>
+                              closed: s.closedReason !== "closed",
+                            })
+                          }
+                          className="chip chip-outline"
+                        >
+                          {s.closedReason === "closed" ? "open" : "close"}
+                        </button>
+                        <button
+                          onClick={() => {
+                            const v = prompt("Capacity for this slot", String(s.capacity));
+                            if (v !== null)
+                              setSlot.mutate({
+                                date: d,
+                                windowKey: s.windowKey,
+                                capacity: Number(v),
+                              });
+                          }}
+                          className="chip chip-outline"
+                        >
+                          cap
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
-            </div>
-          ))}
-        </div>
-      </section>
+                  ))}
+              </div>
+            ))}
+          </div>
+        </section>
 
-      {policy.data?.timedWindow.enabled && <WindowBands onError={onError} />}
+        {policy.data?.timedWindow.enabled && <WindowBands onError={onError} />}
 
-      <section className="panel p-5 text-sm">
-        <h2 className="section-title">Blackout dates</h2>
-        <ul className="mt-2 divide-y divide-[#EDEDF0]">
-          {blackouts.data?.map((b) => (
-            <li key={b.date} className="flex items-center justify-between py-2">
-              <span>
-                {b.date} <span className="text-muted">{b.reason}</span>
-              </span>
-              <button
-                onClick={() => removeBlackout.mutate(b.date)}
-                className="text-xs text-[#C13B73] hover:underline"
-              >
-                remove
-              </button>
-            </li>
-          ))}
-        </ul>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            addBlackout.mutate({ date: bo.date, reason: bo.reason || null });
-            setBo({ date: "", reason: "" });
-          }}
-          className="mt-3 flex gap-2"
-        >
-          <input
-            type="date"
-            required
-            value={bo.date}
-            onChange={(e) => setBo({ ...bo, date: e.target.value })}
-            className="input px-2 py-1"
-          />
-          <input
-            value={bo.reason}
-            onChange={(e) => setBo({ ...bo, reason: e.target.value })}
-            placeholder="Reason"
-            className="flex-1 input px-2 py-1"
-          />
-          <button className="rounded-full bg-ink px-3 py-1 text-xs text-white">Add</button>
-        </form>
-      </section>
+        <section className="panel p-5 text-sm">
+          <h2 className="section-title">Blackout dates</h2>
+          <ul className="mt-2 divide-y divide-black/[0.06]">
+            {blackouts.data?.map((b) => (
+              <li key={b.date} className="flex items-center justify-between py-2">
+                <span>
+                  {b.date} <span className="text-muted">{b.reason}</span>
+                </span>
+                <button
+                  onClick={() => removeBlackout.mutate(b.date)}
+                  className="text-xs text-[#C13B73] hover:underline"
+                >
+                  remove
+                </button>
+              </li>
+            ))}
+          </ul>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              addBlackout.mutate({ date: bo.date, reason: bo.reason || null });
+              setBo({ date: "", reason: "" });
+            }}
+            className="mt-3 flex gap-2"
+          >
+            <input
+              type="date"
+              required
+              value={bo.date}
+              onChange={(e) => setBo({ ...bo, date: e.target.value })}
+              className="input px-2 py-1"
+            />
+            <input
+              value={bo.reason}
+              onChange={(e) => setBo({ ...bo, reason: e.target.value })}
+              placeholder="Reason"
+              className="flex-1 input px-2 py-1"
+            />
+            <button className="rounded-full bg-ink px-3 py-1 text-xs text-white">Add</button>
+          </form>
+        </section>
+      </div>
     </div>
   );
 }
@@ -199,7 +207,7 @@ function PolicyForm({
   });
   const num = (k: "defaultCapacity" | "minLeadDays" | "cutoffMinutesBefore" | "horizonDays") => (
     <label className="block text-sm">
-      <span className="text-[#6E6E73]">
+      <span className="text-subtle">
         {
           {
             defaultCapacity: "Default capacity per window",
@@ -262,7 +270,7 @@ function PolicyForm({
         as today. This is the only number that decides which word they see.
       */}
       <label className="mt-4 block max-w-xs text-sm">
-        <span className="text-[#6E6E73]">Reads as &ldquo;limited&rdquo; below (%)</span>
+        <span className="text-subtle">Reads as &ldquo;limited&rdquo; below (%)</span>
         <input
           type="number"
           step="1"
@@ -316,7 +324,7 @@ function PolicyForm({
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="block text-sm">
-                <span className="text-[#6E6E73]">{label}</span>
+                <span className="text-subtle">{label}</span>
                 <input
                   type="number"
                   value={p.timedWindow[key]}
@@ -343,7 +351,7 @@ function PolicyForm({
         <div key={i} className="mt-3 rounded-xl border border-line p-3">
           <div className="grid items-end gap-2 sm:grid-cols-5 text-sm">
             <label>
-              <span className="text-xs text-[#6E6E73]">Key</span>
+              <span className="text-xs text-subtle">Key</span>
               <input
                 value={w.key}
                 onChange={(e) =>
@@ -356,7 +364,7 @@ function PolicyForm({
               />
             </label>
             <label>
-              <span className="text-xs text-[#6E6E73]">Label</span>
+              <span className="text-xs text-subtle">Label</span>
               <input
                 value={w.label}
                 onChange={(e) =>
@@ -371,7 +379,7 @@ function PolicyForm({
               />
             </label>
             <label>
-              <span className="text-xs text-[#6E6E73]">Start</span>
+              <span className="text-xs text-subtle">Start</span>
               <input
                 type="time"
                 value={minutesToClock(w.startMinutes)}
@@ -387,7 +395,7 @@ function PolicyForm({
               />
             </label>
             <label>
-              <span className="text-xs text-[#6E6E73]">End</span>
+              <span className="text-xs text-subtle">End</span>
               <input
                 type="time"
                 value={minutesToClock(w.endMinutes)}
@@ -404,7 +412,7 @@ function PolicyForm({
             </label>
             <div className="flex gap-2">
               <label className="flex-1">
-                <span className="text-xs text-[#6E6E73]">Capacity</span>
+                <span className="text-xs text-subtle">Capacity</span>
                 <input
                   type="number"
                   placeholder="default"
@@ -434,7 +442,7 @@ function PolicyForm({
               </button>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap gap-3 border-t border-[#EDEDF0] pt-3">
+          <div className="mt-3 flex flex-wrap gap-3 border-t border-black/[0.06] pt-3">
             {serviceLevels.length === 0 ? (
               <span className="text-xs text-muted">
                 No pre-scheduled service levels yet — add one under Pricing first.

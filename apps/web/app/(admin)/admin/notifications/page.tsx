@@ -79,7 +79,7 @@ export default function AdminNotifications() {
                 {c.configured ? c.provider : "not configured"}
               </span>
             </div>
-            {c.detail && <p className="mt-2 text-xs text-[#6E6E73]">{c.detail}</p>}
+            {c.detail && <p className="mt-2 text-xs text-subtle">{c.detail}</p>}
             <dl className="mt-3 grid grid-cols-4 gap-1 text-center text-xs">
               <Metric label="queued" value={c.queued} />
               <Metric label="sent" value={c.sent24h} />
@@ -111,23 +111,23 @@ export default function AdminNotifications() {
             ))}
           </select>
         </div>
-        <table className="w-full text-left text-sm">
-          <thead className="label-mini">
+        <table className="table-base">
+          <thead>
             <tr>
-              <th className="px-5 py-2">When</th>
-              <th className="px-5 py-2">Kind</th>
-              <th className="px-5 py-2">To</th>
-              <th className="px-5 py-2">Channel</th>
-              <th className="px-5 py-2">Status</th>
-              <th className="px-5 py-2"></th>
+              <th>When</th>
+              <th>Kind</th>
+              <th>To</th>
+              <th>Channel</th>
+              <th>Status</th>
+              <th></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EDEDF0]">
+          <tbody className="divide-y divide-black/[0.06]">
             {list.data?.map((n) => (
               <Fragment key={n.id}>
                 <tr>
-                  <td className="px-5 py-2 text-muted">{dateTime(n.createdAt)}</td>
-                  <td className="px-5 py-2">
+                  <td className="text-muted">{dateTime(n.createdAt)}</td>
+                  <td>
                     <button
                       onClick={() => setOpen(open === n.id ? null : n.id)}
                       className="hover:underline"
@@ -136,12 +136,12 @@ export default function AdminNotifications() {
                     </button>
                     <div className="text-xs text-muted">{n.audience}</div>
                   </td>
-                  <td className="px-5 py-2 font-mono text-xs">{n.to || "—"}</td>
-                  <td className="px-5 py-2">{n.channel}</td>
-                  <td className="px-5 py-2">
+                  <td className="font-mono text-xs">{n.to || "—"}</td>
+                  <td>{n.channel}</td>
+                  <td>
                     <StatusPill status={n.status} />
                   </td>
-                  <td className="px-5 py-2 text-right">
+                  <td className="text-right">
                     {(n.status === "failed" || n.status === "dead") && (
                       <button
                         onClick={() => requeue.mutate(n.id)}
@@ -154,7 +154,7 @@ export default function AdminNotifications() {
                 </tr>
                 {open === n.id && (
                   <tr>
-                    <td colSpan={6} className="bg-[#F5F5F7] px-5 py-4 text-sm">
+                    <td colSpan={6} className="bg-canvas px-5 py-4 text-sm">
                       {n.subject && <p className="font-medium">{n.subject}</p>}
                       <pre className="mt-2 whitespace-pre-wrap font-sans text-[#3A3A3C]">
                         {n.body}
@@ -219,7 +219,7 @@ function Templates({
           filled per message; an unknown one renders empty rather than showing braces to a customer.
         </p>
       </div>
-      <ul className="divide-y divide-[#EDEDF0]">
+      <ul className="divide-y divide-black/[0.06]">
         {templates.map((t) => (
           <li key={t.id} className="px-5 py-3">
             <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -265,7 +265,7 @@ function TemplateForm({
   });
 
   return (
-    <div className="mt-3 space-y-3 rounded-xl bg-[#F5F5F7] p-4 text-sm">
+    <div className="mt-3 space-y-3 rounded-xl bg-canvas p-4 text-sm">
       {template.subject !== null && (
         <label className="block">
           <span className="label-mini">Subject</span>
@@ -323,7 +323,7 @@ function StatusPill({ status }: { status: NotificationStatus }) {
     sent: "bg-[#E7F5EC] text-[#1B7F4B]",
     failed: "bg-[#FDF3E3] text-[#8A5A12]",
     dead: "bg-[#FCEEF4] text-[#C13B73]",
-    suppressed: "bg-[#EDEDF0] text-[#6E6E73]",
+    suppressed: "bg-[#EDEDF0] text-subtle",
   };
   return <span className={`rounded-full px-2 py-0.5 text-xs ${tone[status]}`}>{status}</span>;
 }
