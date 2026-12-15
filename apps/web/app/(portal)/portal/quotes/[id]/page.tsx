@@ -63,8 +63,8 @@ export default function QuoteDocumentPage({ params }: { params: Promise<{ id: st
             </div>
             {company.data && (
               <>
-                <div className="mt-1 text-[#6B6661]">{company.data.address.formatted}</div>
-                <div className="text-[#6B6661]">
+                <div className="mt-1 text-[#6E6E73]">{company.data.address.formatted}</div>
+                <div className="text-[#6E6E73]">
                   {company.data.email} · {company.data.phone}
                 </div>
                 {company.data.vatNumber && (
@@ -92,7 +92,7 @@ export default function QuoteDocumentPage({ params }: { params: Promise<{ id: st
             <p className="label-mini">Collect from</p>
             <p className="mt-1">{q.request.collection.address.formatted}</p>
             {q.request.collection.contact && (
-              <p className="mt-0.5 text-[#6B6661]">
+              <p className="mt-0.5 text-[#6E6E73]">
                 {q.request.collection.contact.name} · {q.request.collection.contact.phone}
               </p>
             )}
@@ -100,17 +100,17 @@ export default function QuoteDocumentPage({ params }: { params: Promise<{ id: st
           <div className="rounded-xl border border-line p-3 print:rounded-none">
             <p className="label-mini">Service</p>
             <p className="mt-1 font-medium">{q.serviceLevelCode}</p>
-            <p className="text-[#6B6661]">
+            <p className="text-[#6E6E73]">
               {q.request.drops.length} {q.request.drops.length === 1 ? "delivery" : "deliveries"}
             </p>
           </div>
           {company.data?.bank.accountNumber && (
             <div className="rounded-xl border border-line p-3 sm:col-span-2 print:rounded-none">
               <p className="label-mini">Banking details</p>
-              <p className="mt-1 text-[#6B6661]">
+              <p className="mt-1 text-[#6E6E73]">
                 {company.data.bank.bankName} · {company.data.bank.accountName}
               </p>
-              <p className="figure text-[#6B6661]">
+              <p className="figure text-[#6E6E73]">
                 {company.data.bank.accountNumber} · branch {company.data.bank.branchCode}
               </p>
               {q.paymentReference && (
@@ -136,7 +136,7 @@ export default function QuoteDocumentPage({ params }: { params: Promise<{ id: st
             </thead>
             <tbody>
               {q.request.drops.map((d, i) => (
-                <tr key={i} className="border-b border-[#F0EDE9]">
+                <tr key={i} className="border-b border-[#EDEDF0]">
                   <td className="py-1.5 pr-2 text-muted">{i + 1}</td>
                   <td className="py-1.5 pr-2">{d.address.formatted}</td>
                   <td className="py-1.5 pr-2">

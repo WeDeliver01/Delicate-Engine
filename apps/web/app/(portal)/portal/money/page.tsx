@@ -155,8 +155,8 @@ export default function MoneyPage() {
             </thead>
             <tbody>
               {shown.map((e) => (
-                <tr key={`${e.kind}-${e.id}`} className="transition-colors hover:bg-[#FAFAF9]">
-                  <td className="whitespace-nowrap text-[#6B6661]">
+                <tr key={`${e.kind}-${e.id}`} className="transition-colors hover:bg-[#F5F5F7]">
+                  <td className="whitespace-nowrap text-[#6E6E73]">
                     {new Date(e.at).toLocaleDateString("en-ZA", {
                       day: "numeric",
                       month: "short",
@@ -175,7 +175,7 @@ export default function MoneyPage() {
                       {e.status === "unpaid" && <span className="chip chip-warn">Unpaid</span>}
                     </span>
                   </td>
-                  <td className="font-mono text-xs text-[#6B6661]">{e.reference ?? "—"}</td>
+                  <td className="font-mono text-xs text-[#6E6E73]">{e.reference ?? "—"}</td>
                   <td className="text-right">
                     {e.amountCents === 0 ? (
                       <span className="text-muted">—</span>
@@ -190,7 +190,7 @@ export default function MoneyPage() {
                       </span>
                     )}
                   </td>
-                  <td className="figure text-right text-[#6B6661]">
+                  <td className="figure text-right text-[#6E6E73]">
                     {e.balanceAfterCents != null ? rands(e.balanceAfterCents) : "—"}
                   </td>
                 </tr>

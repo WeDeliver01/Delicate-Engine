@@ -139,7 +139,7 @@ function ServiceLevelForm({
       />
       <div className="mt-2 grid grid-cols-2 gap-2">
         <label>
-          <span className="text-xs text-[#6B6661]">Multiplier (%)</span>
+          <span className="text-xs text-[#6E6E73]">Multiplier (%)</span>
           <input
             type="number"
             value={f.multiplier}
@@ -148,7 +148,7 @@ function ServiceLevelForm({
           />
         </label>
         <label>
-          <span className="text-xs text-[#6B6661]">Surcharge (R)</span>
+          <span className="text-xs text-[#6E6E73]">Surcharge (R)</span>
           <input
             type="number"
             step="0.01"
@@ -229,7 +229,7 @@ function PackageTypeForm({
         className="mt-2 w-full input px-2 py-1 font-semibold"
       />
       <label className="mt-2 block">
-        <span className="text-xs text-[#6B6661]">Category</span>
+        <span className="text-xs text-[#6E6E73]">Category</span>
         <select
           value={f.category}
           onChange={(e) => setF({ ...f, category: e.target.value })}
@@ -252,7 +252,7 @@ function PackageTypeForm({
       <div className="mt-2 grid grid-cols-3 gap-2">
         {(["lengthCm", "widthCm", "heightCm"] as const).map((k) => (
           <label key={k}>
-            <span className="text-xs text-[#6B6661]">
+            <span className="text-xs text-[#6E6E73]">
               {{ lengthCm: "Length", widthCm: "Width", heightCm: "Height" }[k]} cm
             </span>
             <input
@@ -266,7 +266,7 @@ function PackageTypeForm({
       </div>
       <div className="mt-2 grid grid-cols-2 gap-2">
         <label>
-          <span className="text-xs text-[#6B6661]">Max kg</span>
+          <span className="text-xs text-[#6E6E73]">Max kg</span>
           <input
             type="number"
             step="0.5"
@@ -276,7 +276,7 @@ function PackageTypeForm({
           />
         </label>
         <label>
-          <span className="text-xs text-[#6B6661]">Handling (R)</span>
+          <span className="text-xs text-[#6E6E73]">Handling (R)</span>
           <input
             type="number"
             step="0.01"

@@ -35,13 +35,13 @@ export function AccountAddresses({ accountId }: { accountId: string }) {
         </p>
       </div>
 
-      <h3 className="label-mini border-b border-line bg-[#FAF8F5] px-5 py-2">Saved</h3>
+      <h3 className="label-mini border-b border-line bg-[#FAFAFC] px-5 py-2">Saved</h3>
       {saved.length === 0 ? (
         <p className="px-5 py-3 text-sm text-muted">
           Nothing saved yet — this account books by typing the address.
         </p>
       ) : (
-        <ul className="divide-y divide-[#F0EDE9]">
+        <ul className="divide-y divide-[#EDEDF0]">
           {saved.map((a) => (
             <li key={a.id} className="px-5 py-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -60,13 +60,13 @@ export function AccountAddresses({ accountId }: { accountId: string }) {
         </ul>
       )}
 
-      <h3 className="label-mini border-b border-line bg-[#FAF8F5] px-5 py-2">Collected from</h3>
+      <h3 className="label-mini border-b border-line bg-[#FAFAFC] px-5 py-2">Collected from</h3>
       {collectionPoints.length === 0 ? (
         <p className="px-5 py-3 text-sm text-muted">
           No bookings yet, so nowhere has been collected from.
         </p>
       ) : (
-        <ul className="divide-y divide-[#F0EDE9]">
+        <ul className="divide-y divide-[#EDEDF0]">
           {collectionPoints.map((c) => (
             <li key={c.address.formatted} className="px-5 py-3">
               <p className="text-sm">{c.address.formatted}</p>

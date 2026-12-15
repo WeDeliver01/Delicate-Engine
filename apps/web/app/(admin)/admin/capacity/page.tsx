@@ -135,7 +135,7 @@ export default function AdminCapacity() {
 
       <section className="panel p-5 text-sm">
         <h2 className="section-title">Blackout dates</h2>
-        <ul className="mt-2 divide-y divide-[#F0EDE9]">
+        <ul className="mt-2 divide-y divide-[#EDEDF0]">
           {blackouts.data?.map((b) => (
             <li key={b.date} className="flex items-center justify-between py-2">
               <span>
@@ -199,7 +199,7 @@ function PolicyForm({
   });
   const num = (k: "defaultCapacity" | "minLeadDays" | "cutoffMinutesBefore" | "horizonDays") => (
     <label className="block text-sm">
-      <span className="text-[#6B6661]">
+      <span className="text-[#6E6E73]">
         {
           {
             defaultCapacity: "Default capacity per window",
@@ -229,7 +229,7 @@ function PolicyForm({
         {DAYS.map((d, i) => (
           <label
             key={d}
-            className={`cursor-pointer rounded-full border px-3 py-1 text-sm ${p.operatingDays.includes(i) ? "border-[#0A0A0A] bg-ink text-white" : "border-[#DAD6CF]"}`}
+            className={`cursor-pointer rounded-full border px-3 py-1 text-sm ${p.operatingDays.includes(i) ? "border-[#0A0A0A] bg-ink text-white" : "border-[#D2D2D7]"}`}
           >
             <input
               type="checkbox"
@@ -262,7 +262,7 @@ function PolicyForm({
         as today. This is the only number that decides which word they see.
       */}
       <label className="mt-4 block max-w-xs text-sm">
-        <span className="text-[#6B6661]">Reads as &ldquo;limited&rdquo; below (%)</span>
+        <span className="text-[#6E6E73]">Reads as &ldquo;limited&rdquo; below (%)</span>
         <input
           type="number"
           step="1"
@@ -316,7 +316,7 @@ function PolicyForm({
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="block text-sm">
-                <span className="text-[#6B6661]">{label}</span>
+                <span className="text-[#6E6E73]">{label}</span>
                 <input
                   type="number"
                   value={p.timedWindow[key]}
@@ -343,7 +343,7 @@ function PolicyForm({
         <div key={i} className="mt-3 rounded-xl border border-line p-3">
           <div className="grid items-end gap-2 sm:grid-cols-5 text-sm">
             <label>
-              <span className="text-xs text-[#6B6661]">Key</span>
+              <span className="text-xs text-[#6E6E73]">Key</span>
               <input
                 value={w.key}
                 onChange={(e) =>
@@ -356,7 +356,7 @@ function PolicyForm({
               />
             </label>
             <label>
-              <span className="text-xs text-[#6B6661]">Label</span>
+              <span className="text-xs text-[#6E6E73]">Label</span>
               <input
                 value={w.label}
                 onChange={(e) =>
@@ -371,7 +371,7 @@ function PolicyForm({
               />
             </label>
             <label>
-              <span className="text-xs text-[#6B6661]">Start</span>
+              <span className="text-xs text-[#6E6E73]">Start</span>
               <input
                 type="time"
                 value={minutesToClock(w.startMinutes)}
@@ -387,7 +387,7 @@ function PolicyForm({
               />
             </label>
             <label>
-              <span className="text-xs text-[#6B6661]">End</span>
+              <span className="text-xs text-[#6E6E73]">End</span>
               <input
                 type="time"
                 value={minutesToClock(w.endMinutes)}
@@ -404,7 +404,7 @@ function PolicyForm({
             </label>
             <div className="flex gap-2">
               <label className="flex-1">
-                <span className="text-xs text-[#6B6661]">Capacity</span>
+                <span className="text-xs text-[#6E6E73]">Capacity</span>
                 <input
                   type="number"
                   placeholder="default"
@@ -434,7 +434,7 @@ function PolicyForm({
               </button>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap gap-3 border-t border-[#F0EDE9] pt-3">
+          <div className="mt-3 flex flex-wrap gap-3 border-t border-[#EDEDF0] pt-3">
             {serviceLevels.length === 0 ? (
               <span className="text-xs text-muted">
                 No pre-scheduled service levels yet — add one under Pricing first.
@@ -545,7 +545,7 @@ function WindowBands({ onError }: { onError: (e: unknown) => void }) {
             <div
               key={b.startMinute}
               className={`rounded border px-3 py-2 text-sm ${
-                b.remaining === 0 ? "border-[#C13B73] bg-[#FDF2F6]" : "border-[#DAD6CF]"
+                b.remaining === 0 ? "border-[#C13B73] bg-[#FDF2F6]" : "border-[#D2D2D7]"
               }`}
             >
               <div className="font-mono text-xs">

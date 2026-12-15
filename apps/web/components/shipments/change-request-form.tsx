@@ -136,7 +136,7 @@ export function ChangeRequestForm({
                   type="button"
                   onClick={() => setSlot({ date: s.date, windowKey: s.windowKey })}
                   className={`flex w-full items-center justify-between rounded-xl border p-2.5 text-left text-sm transition-colors ${
-                    on ? "border-ink bg-[#FAFAF9]" : "border-line hover:border-[#DAD6CF]"
+                    on ? "border-ink bg-[#F5F5F7]" : "border-line hover:border-[#D2D2D7]"
                   }`}
                 >
                   <span>
@@ -156,7 +156,7 @@ export function ChangeRequestForm({
 
       <label className="block">
         <span className="field-label">
-          Why<span className="ml-1 normal-case text-[#B5AFA7]">optional</span>
+          Why<span className="ml-1 normal-case text-[#AEAEB2]">optional</span>
         </span>
         <input
           value={reason}
@@ -201,7 +201,7 @@ function Field(props: {
     <label className="block">
       <span className="field-label">
         {props.label}
-        {props.optional && <span className="ml-1 normal-case text-[#B5AFA7]">optional</span>}
+        {props.optional && <span className="ml-1 normal-case text-[#AEAEB2]">optional</span>}
       </span>
       <input
         type={props.type ?? "text"}

@@ -68,7 +68,7 @@ export function AccountPicker({
                     onPick(a);
                     setSearch("");
                   }}
-                  className="flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-[#FAF7F3] disabled:opacity-40"
+                  className="flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-[#FAFAFC] disabled:opacity-40"
                 >
                   <span>
                     {a.name}

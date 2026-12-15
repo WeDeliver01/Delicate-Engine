@@ -192,7 +192,7 @@ function NewHouseCard({
   });
 
   return (
-    <div className="border-b border-line bg-[#FBFAF8] px-5 py-4 sm:px-6">
+    <div className="border-b border-line bg-[#FAFAFC] px-5 py-4 sm:px-6">
       <div className="max-w-md">
         <Field label="Card name">
           <input

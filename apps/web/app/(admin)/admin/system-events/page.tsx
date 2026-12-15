@@ -177,12 +177,12 @@ export default function AdminSystemEventsPage() {
               <tr
                 key={e.id}
                 onClick={() => setOpen(e)}
-                className="cursor-pointer hover:bg-[#FAFAF9]"
+                className="cursor-pointer hover:bg-[#F5F5F7]"
               >
                 {/* First seen, which is also what the feed is ordered by. Showing last-seen
                     here instead would let a folded row display a time newer than the row
                     above it; the detail view carries both. */}
-                <td className="whitespace-nowrap text-xs text-[#6B6661]">
+                <td className="whitespace-nowrap text-xs text-[#6E6E73]">
                   {dateTime(e.createdAt)}
                 </td>
                 <td>
@@ -222,7 +222,7 @@ export default function AdminSystemEventsPage() {
               <div>
                 <span className={chipFor(open.level)}>{open.level}</span>
                 <h2 className="section-title mt-2">{open.message}</h2>
-                <p className="mt-1 font-mono text-xs text-[#6B6661]">{open.category}</p>
+                <p className="mt-1 font-mono text-xs text-[#6E6E73]">{open.category}</p>
               </div>
               <button onClick={() => setOpen(null)} className="link-quiet text-xs">
                 Close
@@ -267,7 +267,7 @@ export default function AdminSystemEventsPage() {
             {open.context !== null && open.context !== undefined && (
               <div className="mt-4">
                 <p className="label-mini">Context</p>
-                <pre className="mt-1 max-h-96 overflow-auto rounded-xl bg-[#FAFAF9] p-3 text-xs">
+                <pre className="mt-1 max-h-96 overflow-auto rounded-xl bg-[#F5F5F7] p-3 text-xs">
                   {JSON.stringify(open.context, null, 2)}
                 </pre>
                 <p className="mt-2 text-xs text-muted">

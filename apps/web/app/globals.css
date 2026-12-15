@@ -1,53 +1,267 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Material+Symbols+Outlined&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..700&family=Inter:opsz,wght@14..32,400..700&family=Manrope:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,200..500,0..1,0&display=swap");
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-/* ─── Brand design tokens (premium white · black/white · pink/purple/yellow) ─── */
+/* ─── Brand design tokens ─────────────────────────────────────────────────────────
+   Ink black, Delicate pink as the lead accent, purple second, yellow for the dots. The
+   neutrals are cool and quiet so the brand colours are the only warm thing on the screen. */
 @theme {
   --color-ink: #0A0A0A;
   --color-brand-pink: #E84A8A;
   --color-brand-pink-soft: #F7A8CE;
   --color-brand-purple: #7C5CFF;
   --color-brand-yellow: #F4C430;
-  --color-surface: #F8F6F3;
-  --color-line: #ECEAE6;
-  --color-muted: #86817A;
-  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --color-canvas: #F5F5F7;
+  --color-surface: #F5F5F7;
+  --color-line: #E5E5EA;
+  --color-subtle: #6E6E73;
+  --color-muted: #86868B;
+  --font-sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Geist", "Inter", ui-sans-serif, -apple-system, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+  --shadow-ambient: 0 1px 2px rgb(10 10 10 / 0.04), 0 4px 16px rgb(10 10 10 / 0.04);
+  --shadow-ambient-hover: 0 1px 2px rgb(10 10 10 / 0.06), 0 8px 28px rgb(10 10 10 / 0.08);
+  --animate-fade-in: fade-in 0.25s ease-out;
+  @keyframes fade-in {
+    0% { opacity: 0; transform: translateY(4px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
 }
 
-/* ─── Scroll offset for fixed header ───────────────────────────── */
 html {
   scroll-padding-top: 80px;
 }
 
-/* ─── Premium white base ───────────────────────────────────────── */
 body {
   background: #ffffff;
   color: #0A0A0A;
-  font-family: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11" 1, "ss03" 1;
 }
 
-/* ─── Display typography (Manrope for all headings) ────────────── */
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -0.018em;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
-/* ─── Tabular figures for data (prices, quoted amounts, codes) ──── */
-/* Family is owned by Tailwind's font-mono utility (--font-mono token). */
+::selection {
+  background: rgba(232, 74, 138, 0.16);
+}
+
+/* Tabular figures for data (prices, quoted amounts, codes). */
 .font-mono {
-  font-feature-settings: 'tnum' 1;
+  font-feature-settings: "tnum" 1;
 }
 
-/* ─── Material Symbols (outlined icons) ────────────────────────── */
 .material-symbols-outlined {
-  /* opsz matches the size we actually render at, so strokes stay even instead of looking
-     like a 24px icon squeezed down. */
-  font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 20;
+  font-variation-settings: "FILL" 0, "wght" 350, "GRAD" 0, "opsz" 20;
   line-height: 1;
   vertical-align: middle;
+}
+.icon-fill {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 20;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in {
+    animation: none !important;
+  }
+}
+
+/* ─── App design system (portal, ops console, sign-in) ────────────────────────────
+   Business-tool restraint with the Delicate brand on top:
+
+     surfaces     white cards on a cool #F5F5F7 canvas, hairline border, ambient shadow
+     sidebar      the canvas colour; the active page lifts out as a white card with a pink bar
+     type         Geist display, Inter for reading, small caps labels for structure
+     buttons      compact (40px), 8px radius; ink that turns pink, or white with a hairline
+     figures      tabular, in the display face
+
+   Every rule below stops at .marketing: the public site keeps its own styles, further down. */
+@layer components {
+  /* Layout */
+  .container-page:where(:not(.marketing *)) {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Typography */
+  .eyebrow:where(:not(.marketing *)) {
+    @apply text-[11px] font-semibold uppercase tracking-[0.1em] text-brand-pink;
+  }
+  .label-mini:where(:not(.marketing *)) {
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted;
+  }
+  .page-title:where(:not(.marketing *)) {
+    @apply font-display text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink md:text-[28px];
+  }
+  .section-title:where(:not(.marketing *)) {
+    @apply font-display text-[15px] font-semibold tracking-[-0.01em] text-ink;
+  }
+  .lede:where(:not(.marketing *)) {
+    @apply text-sm leading-relaxed text-subtle;
+  }
+
+  /* Buttons */
+  .btn:where(:not(.marketing *)) {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg
+           px-4 py-2 text-[13.5px] font-semibold tracking-[-0.005em] transition-colors
+           disabled:pointer-events-none disabled:opacity-45;
+  }
+  .btn-primary:where(:not(.marketing *)) {
+    @apply bg-ink text-white shadow-[0_1px_2px_rgb(10_10_10/0.18)] hover:bg-brand-pink;
+  }
+  .btn-secondary:where(:not(.marketing *)) {
+    @apply border border-black/[0.12] bg-white text-ink shadow-[0_1px_2px_rgb(10_10_10/0.04)]
+           hover:border-black/20 hover:bg-[#FAFAFC];
+  }
+  .btn-ghost:where(:not(.marketing *)) {
+    @apply text-ink hover:bg-black/[0.05];
+  }
+  .btn-danger:where(:not(.marketing *)) {
+    @apply border border-[#F3C6D9] bg-white text-[#C13B73] hover:border-[#C13B73] hover:bg-[#FCEEF4];
+  }
+  .btn-sm:where(:not(.marketing *)) {
+    @apply min-h-8 rounded-md px-3 py-1 text-[13px];
+  }
+  .btn-lg:where(:not(.marketing *)) {
+    @apply min-h-11 px-6 text-[15px];
+  }
+  .link-quiet:where(:not(.marketing *)) {
+    @apply text-muted transition-colors hover:text-ink;
+  }
+  .link-accent:where(:not(.marketing *)) {
+    @apply font-medium text-brand-pink transition-colors hover:text-ink hover:underline;
+  }
+
+  /* Surfaces */
+  .panel:where(:not(.marketing *)) {
+    @apply min-w-0 rounded-xl border border-black/[0.07] bg-white shadow-ambient;
+  }
+  .panel-head:where(:not(.marketing *)) {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-5 py-4 sm:px-6;
+  }
+  .panel-body:where(:not(.marketing *)) {
+    @apply px-5 py-5 sm:px-6;
+  }
+  .panel-note:where(:not(.marketing *)) {
+    @apply rounded-b-xl border-t border-black/[0.06] bg-[#FAFAFC] px-5 py-3 text-xs text-muted sm:px-6;
+  }
+  /* A panel that is also a link: it lifts a little on hover. */
+  .card:where(:not(.marketing *)) {
+    @apply transition-shadow hover:shadow-ambient-hover;
+  }
+
+  /* Data tables */
+  .table-base:where(:not(.marketing *)) {
+    @apply w-full border-collapse text-left text-[13.5px];
+  }
+  .table-base:where(:not(.marketing *)) thead {
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted;
+  }
+  .table-base:where(:not(.marketing *)) th {
+    @apply h-10 border-b border-black/[0.07] px-5 font-semibold sm:px-6;
+  }
+  .table-base:where(:not(.marketing *)) td {
+    @apply px-5 py-3 align-top sm:px-6;
+  }
+  .table-base:where(:not(.marketing *)) tbody tr {
+    @apply border-b border-black/[0.05] transition-colors last:border-0 hover:bg-[#FAFAFC];
+  }
+  .table-empty:where(:not(.marketing *)) {
+    @apply px-5 py-12 text-center text-sm text-muted;
+  }
+
+  /* Chips */
+  .chip:where(:not(.marketing *)) {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold;
+  }
+  .chip-neutral:where(:not(.marketing *)) {
+    @apply bg-[#F2F2F5] text-subtle;
+  }
+  .chip-good:where(:not(.marketing *)) {
+    @apply bg-[#E7F5EC] text-[#1B7F4B];
+  }
+  .chip-warn:where(:not(.marketing *)) {
+    @apply bg-[#FDF3E3] text-[#8A5A12];
+  }
+  .chip-bad:where(:not(.marketing *)) {
+    @apply bg-[#FCEEF4] text-[#C13B73];
+  }
+  .chip-info:where(:not(.marketing *)) {
+    @apply bg-[#EFE9FF] text-[#5B43C9];
+  }
+  .chip-outline:where(:not(.marketing *)) {
+    @apply border border-black/[0.12] bg-white text-subtle;
+  }
+  .chip-accent:where(:not(.marketing *)) {
+    @apply bg-brand-pink text-[10px] font-bold uppercase tracking-[0.06em] text-white;
+  }
+
+  /* Forms */
+  .field-label:where(:not(.marketing *)) {
+    @apply block text-[13px] font-medium text-ink;
+  }
+  .field-hint:where(:not(.marketing *)) {
+    @apply mt-1.5 block text-xs text-muted;
+  }
+  .field-error:where(:not(.marketing *)) {
+    @apply mt-1.5 block text-xs font-medium text-[#C13B73];
+  }
+  .input-invalid:where(:not(.marketing *)) {
+    @apply border-[#C13B73] focus:border-[#C13B73] focus:ring-[#C13B73]/15;
+  }
+  .input:where(:not(.marketing *)) {
+    @apply min-h-10 w-full rounded-lg border border-[#D2D2D7] bg-white px-3 py-2 text-sm text-ink
+           transition-[border-color,box-shadow] placeholder:text-[#AEAEB2]
+           hover:border-[#AEAEB2] focus:border-ink focus:outline-none focus:ring-[3px] focus:ring-brand-pink/20
+           disabled:bg-canvas disabled:text-muted;
+  }
+  .checkbox:where(:not(.marketing *)) {
+    @apply h-4 w-4 accent-[#E84A8A];
+  }
+
+  /* Feedback */
+  .alert-error:where(:not(.marketing *)) {
+    @apply rounded-lg border border-[#F3C6D9] bg-[#FCEEF4] px-4 py-3 text-sm text-[#C13B73];
+  }
+  .alert-success:where(:not(.marketing *)) {
+    @apply rounded-lg border border-[#BEE3CD] bg-[#E7F5EC] px-4 py-3 text-sm text-[#1B7F4B];
+  }
+  .alert-info:where(:not(.marketing *)) {
+    @apply rounded-lg border border-[#EADFC4] bg-[#FDF3E3] px-4 py-3 text-sm text-[#8A5A12];
+  }
+
+  /* Money and counts: the display face with tabular figures, so columns line up. Geist Mono
+     stays for identifiers (.font-mono): a waybill is compared character by character. */
+  .figure:where(:not(.marketing *)) {
+    @apply font-display tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    letter-spacing: -0.02em;
+  }
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════════════
+   The public site (app/(marketing), wrapped in .marketing) keeps the look it shipped with:
+   its own fonts, warm neutrals and component shapes, exactly as before the app redesign.
+   ════════════════════════════════════════════════════════════════════════════════ */
+.marketing {
+  --color-surface: #F8F6F3;
+  --color-line: #ECEAE6;
+  --color-muted: #86817A;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+  font-family: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: normal;
+}
+.marketing h1, .marketing h2, .marketing h3, .marketing h4, .marketing h5, .marketing h6 {
+  font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.018em;
+}
+/* The site was built against the static icon font, which draws at weight 400, opsz 24. */
+.marketing .material-symbols-outlined {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
 }
 
 /* ─── Subtle alternating section tint (whisper, not plum) ──────── */
@@ -61,12 +275,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ─── Premium card lift on hover (neutral shadow, no plum glow) ── */
-.card {
+.marketing .card {
   background: #ffffff;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.card:hover {
+.marketing .card:hover {
   transform: translateY(-3px);
   box-shadow: 0 16px 30px -18px rgba(20, 16, 12, 0.18);
 }
@@ -140,161 +354,149 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* ─── App shell design system ───────────────────────────────────────────────────
-   The portal and the ops console are the same product as the marketing site, so they
-   use its exact vocabulary, taken from app/(marketing)/page.tsx:
-
-     eyebrow      13px semibold pink, uppercase, tracking-wider
-     h1           text-4xl/5xl extrabold, tracking-tight, leading-[1.08]
-     h2           text-3xl/[32px] bold
-     buttons      rounded-2xl px-8 py-3, black → pink on hover, active:scale-95
-     cards        rounded-xl, hairline #ECEAE6 border on white
-     figures      JetBrains Mono, tabular
-
-   Defined once here so a colour changes in one place rather than in forty files. */
 @layer components {
   /* Layout */
-  .container-page {
+  .marketing .container-page {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
   }
 
   /* Typography */
-  .eyebrow {
+  .marketing .eyebrow {
     @apply text-[13px] font-semibold uppercase tracking-wider text-brand-pink;
   }
   /* The quiet grey label used on table headers, stat tiles and field captions. */
-  .label-mini {
+  .marketing .label-mini {
     @apply text-[11px] uppercase tracking-wide text-muted;
   }
-  .page-title {
+  .marketing .page-title {
     @apply font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-ink;
   }
-  .section-title {
+  .marketing .section-title {
     @apply font-display text-lg font-bold tracking-tight text-ink;
   }
-  .lede {
+  .marketing .lede {
     @apply text-sm leading-relaxed text-[#6B6661];
   }
 
   /* Buttons */
-  .btn {
+  .marketing .btn {
     @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl
            px-8 py-3 text-[14px] font-medium transition-colors active:scale-95
            disabled:pointer-events-none disabled:opacity-40;
   }
-  .btn-primary {
+  .marketing .btn-primary {
     @apply bg-ink text-white hover:bg-brand-pink;
   }
-  .btn-secondary {
+  .marketing .btn-secondary {
     @apply border border-[#DAD6CF] text-ink hover:border-ink hover:bg-[#FAFAF9];
   }
-  .btn-danger {
+  .marketing .btn-danger {
     @apply border border-[#F3C6D9] text-[#C13B73] hover:border-[#C13B73] hover:bg-[#FCEEF4];
   }
-  .btn-sm {
+  .marketing .btn-sm {
     @apply rounded-xl px-5 py-2 text-[13px];
   }
-  .link-quiet {
+  .marketing .link-quiet {
     @apply text-muted transition-colors hover:text-ink hover:underline;
   }
-  .link-accent {
+  .marketing .link-accent {
     @apply text-brand-pink transition-colors hover:underline;
   }
 
   /* Surfaces */
-  .panel {
+  .marketing .panel {
     @apply rounded-xl border border-line bg-white;
   }
-  .panel-head {
+  .marketing .panel-head {
     @apply flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6;
   }
-  .panel-body {
+  .marketing .panel-body {
     @apply px-5 py-4 sm:px-6;
   }
-  .panel-note {
+  .marketing .panel-note {
     @apply border-t border-line px-5 py-3 text-xs text-muted sm:px-6;
   }
 
   /* Data tables */
-  .table-base {
+  .marketing .table-base {
     @apply w-full text-left text-sm;
   }
-  .table-base thead {
+  .marketing .table-base thead {
     @apply text-[11px] uppercase tracking-wide text-muted;
   }
-  .table-base th {
+  .marketing .table-base th {
     @apply px-5 py-2.5 font-medium sm:px-6;
   }
-  .table-base td {
+  .marketing .table-base td {
     @apply px-5 py-3 align-top sm:px-6;
   }
-  .table-base tbody {
+  .marketing .table-base tbody {
     @apply divide-y divide-[#F0EDE9];
   }
-  .table-empty {
+  .marketing .table-empty {
     @apply px-5 py-10 text-center text-sm text-muted;
   }
 
   /* Chips */
-  .chip {
+  .marketing .chip {
     @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
   }
-  .chip-neutral {
+  .marketing .chip-neutral {
     @apply bg-[#F0EDE9] text-[#6B6661];
   }
-  .chip-good {
+  .marketing .chip-good {
     @apply bg-[#E7F5EC] text-[#1B7F4B];
   }
-  .chip-warn {
+  .marketing .chip-warn {
     @apply bg-[#FDF3E3] text-[#8A5A12];
   }
-  .chip-bad {
+  .marketing .chip-bad {
     @apply bg-[#FCEEF4] text-[#C13B73];
   }
-  .chip-info {
+  .marketing .chip-info {
     @apply bg-[#EAF1FB] text-[#1F4E8C];
   }
-  .chip-outline {
+  .marketing .chip-outline {
     @apply border border-[#DAD6CF] bg-white text-[#6B6661];
   }
   /* The pink "most popular" flag from the pricing cards. */
-  .chip-accent {
+  .marketing .chip-accent {
     @apply bg-brand-pink text-[10px] font-bold uppercase tracking-wide text-white;
   }
 
   /* Forms */
-  .field-label {
+  .marketing .field-label {
     @apply block text-[11px] font-medium uppercase tracking-wide text-muted;
   }
-  .field-hint {
+  .marketing .field-hint {
     @apply mt-1 block text-xs text-muted;
   }
   /* Takes the hint's place rather than sitting under it: two lines of small print below a
      box is how the one that matters gets skipped. */
-  .field-error {
+  .marketing .field-error {
     @apply mt-1 block text-xs text-[#C13B73];
   }
-  .input-invalid {
+  .marketing .input-invalid {
     @apply border-[#C13B73] focus:border-[#C13B73] focus:ring-[#C13B73]/20;
   }
-  .input {
+  .marketing .input {
     @apply w-full rounded-xl border border-[#DAD6CF] bg-white px-3 py-2 text-sm text-ink
            transition-colors placeholder:text-[#B5AFA7]
            focus:border-ink focus:outline-none focus:ring-2 focus:ring-[#E84A8A]/20
            disabled:bg-[#F5F3F0] disabled:text-muted;
   }
-  .checkbox {
+  .marketing .checkbox {
     @apply h-4 w-4 accent-[#E84A8A];
   }
 
   /* Feedback */
-  .alert-error {
+  .marketing .alert-error {
     @apply rounded-xl border border-[#F3C6D9] bg-[#FCEEF4] p-3 text-sm text-[#C13B73];
   }
-  .alert-success {
+  .marketing .alert-success {
     @apply rounded-xl border border-[#BEE3CD] bg-[#E7F5EC] p-3 text-sm text-[#1B7F4B];
   }
-  .alert-info {
+  .marketing .alert-info {
     @apply rounded-xl border border-[#EADFC4] bg-[#FDF3E3] p-3 text-sm text-[#8A5A12];
   }
 
@@ -305,15 +507,14 @@ h1, h2, h3, h4, h5, h6 {
      JetBrains Mono stays for identifiers (.font-mono): a waybill is compared character by
      character, and that is the one place a code face earns its keep.
   */
-  .figure {
+  .marketing .figure {
     @apply font-display tabular-nums;
     font-feature-settings: 'tnum' 1, 'lnum' 1;
     letter-spacing: -0.01em;
   }
 }
 
-/* A waybill, a reference or an amount must never break across lines — "DC-260924-00006"
-   split over three rows is unreadable, and hyphens invite exactly that inside a table cell. */
+/* A waybill, a reference or an amount must never break across lines. */
 table .font-mono,
 table .figure {
   white-space: nowrap;

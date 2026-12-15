@@ -53,7 +53,7 @@ function BookingDetail({ params }: { params: Promise<{ id: string }> }) {
         {isNew && (
           <div className="rounded-xl border border-[#7C5CFF] bg-[#EFE9FF] p-5">
             <p className="font-semibold">Booking confirmed</p>
-            <p className="mt-1 text-sm text-[#3A3631]">
+            <p className="mt-1 text-sm text-[#3A3A3C]">
               Your waybill numbers are below. Share them with your recipients so they can track
               their delivery.
             </p>
@@ -64,7 +64,7 @@ function BookingDetail({ params }: { params: Promise<{ id: string }> }) {
             <div>
               <p className="text-xs text-muted">Booking</p>
               <h1 className="page-title">{b.reference}</h1>
-              <p className="mt-1 text-sm text-[#6B6661]">
+              <p className="mt-1 text-sm text-[#6E6E73]">
                 {b.serviceLevelCode.replace("_", " ")}
                 {b.slotDate && ` · ${b.slotDate} · ${b.slotWindowKey}`} · placed{" "}
                 {dateTime(b.createdAt)}
@@ -76,19 +76,19 @@ function BookingDetail({ params }: { params: Promise<{ id: string }> }) {
             <p className="text-muted">Collection</p>
             <p>{b.collection.address.formatted}</p>
             {b.collection.contact && (
-              <p className="text-[#6B6661]">
+              <p className="text-[#6E6E73]">
                 {b.collection.contact.name} · {b.collection.contact.phone}
               </p>
             )}
             {b.collection.instructions && (
-              <p className="text-[#6B6661]">{b.collection.instructions}</p>
+              <p className="text-[#6E6E73]">{b.collection.instructions}</p>
             )}
           </div>
         </section>
 
         <section className="panel">
           <h2 className="panel-head section-title">Shipments</h2>
-          <ul className="divide-y divide-[#F0EDE9] text-sm">
+          <ul className="divide-y divide-[#EDEDF0] text-sm">
             {b.shipments.map((s) => (
               <li key={s.id} className="px-6 py-4">
                 <div className="flex items-center justify-between gap-4">
@@ -101,7 +101,7 @@ function BookingDetail({ params }: { params: Promise<{ id: string }> }) {
                   <StatusBadge status={s.status} />
                 </div>
                 <p className="mt-1">{s.deliveryAddress.formatted}</p>
-                <p className="text-[#6B6661]">
+                <p className="text-[#6E6E73]">
                   {s.recipient.name} · {s.recipient.phone}
                   {s.instructions && ` · ${s.instructions}`}
                 </p>
@@ -124,14 +124,14 @@ function BookingDetail({ params }: { params: Promise<{ id: string }> }) {
         {cancellable && (
           <section className="panel p-6 text-sm">
             <h2 className="section-title">Cancel booking</h2>
-            <p className="mt-1 text-[#6B6661]">
+            <p className="mt-1 text-[#6E6E73]">
               Free until we collect. The reserved amount returns to your wallet immediately.
             </p>
             <input
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Reason"
-              className="mt-3 w-full rounded-xl border border-[#DAD6CF] p-3"
+              className="mt-3 w-full rounded-xl border border-[#D2D2D7] p-3"
             />
             <button
               disabled={reason.trim().length < 3 || cancel.isPending}

@@ -130,7 +130,7 @@ export function SlotCalendar({
                   disabled={!s.bookable}
                   onClick={() => onChange({ date: s.date, windowKey: s.windowKey })}
                   className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition-colors disabled:opacity-40 ${
-                    selected ? "border-ink bg-[#FAFAF9]" : "border-line"
+                    selected ? "border-ink bg-[#F5F5F7]" : "border-line"
                   }`}
                 >
                   <span>{s.label}</span>
@@ -178,8 +178,8 @@ function DayCell({
         selected
           ? "bg-ink font-medium text-white"
           : open
-            ? "text-ink hover:bg-[#F4F1EC]"
-            : "cursor-not-allowed text-[#C9C4BC]"
+            ? "text-ink hover:bg-[#F2F2F5]"
+            : "cursor-not-allowed text-[#C7C7CC]"
       }`}
     >
       {Number(date.slice(8, 10))}
@@ -214,7 +214,7 @@ function MonthStep({
       disabled={!allowed}
       onClick={() => onPick(to)}
       aria-label={label}
-      className="rounded-lg p-1 text-muted transition-colors hover:bg-[#F4F1EC] hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent"
+      className="rounded-lg p-1 text-muted transition-colors hover:bg-[#F2F2F5] hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent"
     >
       <span className="material-symbols-outlined block text-[20px]" aria-hidden="true">
         {glyph}

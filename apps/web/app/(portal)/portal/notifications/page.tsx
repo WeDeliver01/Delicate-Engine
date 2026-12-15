@@ -50,7 +50,7 @@ export default function PortalNotifications() {
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-10">
       <header>
         <h1 className="page-title">Notifications</h1>
-        <p className="mt-1 text-sm text-[#6B6661]">
+        <p className="mt-1 text-sm text-[#6E6E73]">
           How we keep you and the people receiving your parcels informed.
         </p>
       </header>
@@ -116,7 +116,7 @@ export default function PortalNotifications() {
 
       <section className="panel">
         <h2 className="panel-head section-title">What we have sent</h2>
-        <ul className="divide-y divide-[#F0EDE9] text-sm">
+        <ul className="divide-y divide-[#EDEDF0] text-sm">
           {history.data?.map((n) => (
             <li key={n.id} className="px-6 py-3">
               <div className="flex flex-wrap items-center gap-2">

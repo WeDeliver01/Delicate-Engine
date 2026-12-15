@@ -5,7 +5,13 @@ import { useEffect } from "react";
 import { useMe } from "@/components/use-me";
 import { ActingAsBanner } from "@/components/shell/acting-as-banner";
 import { signOut } from "@/lib/session";
-import { AppShell, IdentityFooter, type NavSection } from "@/components/shell/app-shell";
+import Link from "next/link";
+import {
+  AppShell,
+  IdentityFooter,
+  WORKSPACES,
+  type NavSection,
+} from "@/components/shell/app-shell";
 
 /**
  * Grouped by what the customer came to do, not by which module owns the page. "Book" is first
@@ -88,12 +94,18 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       title="Delicate Courier"
       subtitle={active ? active.name : "Customer portal"}
       nav={NAV}
-      aside={
-        user.platformRole ? (
-          <a href="/admin" className="link-quiet block text-xs">
-            Ops console →
-          </a>
-        ) : null
+      workspaces={user.platformRole ? WORKSPACES : undefined}
+      topAction={
+        // The dashboard and the booking page already lead with this action.
+        pathname === "/portal" || pathname.startsWith("/portal/book") ? null : (
+          <Link href="/portal/book" className="btn btn-primary btn-sm">
+            <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+              add
+            </span>
+            <span className="hidden sm:inline">Book a delivery</span>
+            <span className="sm:hidden">Book</span>
+          </Link>
+        )
       }
       footer={
         <IdentityFooter
@@ -124,7 +136,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center text-sm text-[#6B6661]">
+    <div className="flex min-h-screen items-center justify-center text-sm text-subtle">
       {children}
     </div>
   );

@@ -35,7 +35,7 @@ export default function PortalAddresses() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="page-title">Address book</h1>
-          <p className="mt-1 text-sm text-[#6B6661]">
+          <p className="mt-1 text-sm text-[#6E6E73]">
             The places you send to. Saved addresses are offered when you book, most-used first.
           </p>
         </div>
@@ -103,7 +103,7 @@ export default function PortalAddresses() {
                   <span className="chip chip-warn">needs a map pin</span>
                 )}
               </div>
-              <div className="text-[#6B6661]">{a.address.formatted}</div>
+              <div className="text-[#6E6E73]">{a.address.formatted}</div>
               <div className="text-xs text-muted">
                 {a.contact.name} · {a.contact.phone}
                 {a.contact.email ? ` · ${a.contact.email}` : ""}
@@ -168,7 +168,7 @@ function Importer({ onDone, onError }: { onDone: () => void; onError: (e: unknow
     <section className="space-y-4 panel p-6 text-sm">
       <div>
         <h2 className="section-title">Import from a spreadsheet</h2>
-        <p className="mt-1 text-[#6B6661]">
+        <p className="mt-1 text-[#6E6E73]">
           Save your list as CSV. It needs a <span className="font-mono">label</span> and{" "}
           <span className="font-mono">address</span> column;{" "}
           <span className="font-mono">contact_name</span>,{" "}
@@ -235,7 +235,7 @@ function Importer({ onDone, onError }: { onDone: () => void; onError: (e: unknow
       </div>
 
       {result && (
-        <div className="rounded-xl bg-[#FAFAF9] p-4">
+        <div className="rounded-xl bg-[#F5F5F7] p-4">
           <p className="font-medium">
             {result.dryRun ? "Nothing written yet." : "Imported."} {result.created} to add,{" "}
             {result.updated} to update, {result.skipped} skipped, {result.errors} with problems.
@@ -249,7 +249,7 @@ function Importer({ onDone, onError }: { onDone: () => void; onError: (e: unknow
                   <th className="py-1">What happens</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0EDE9]">
+              <tbody className="divide-y divide-[#EDEDF0]">
                 {result.rows
                   .filter((r) => r.outcome !== "create" || r.needsLocation)
                   .map((r) => (
@@ -257,7 +257,7 @@ function Importer({ onDone, onError }: { onDone: () => void; onError: (e: unknow
                       <td className="py-1 font-mono">{r.line}</td>
                       <td className="py-1">{r.label || "—"}</td>
                       <td
-                        className={`py-1 ${r.outcome === "error" ? "text-[#C13B73]" : "text-[#6B6661]"}`}
+                        className={`py-1 ${r.outcome === "error" ? "text-[#C13B73]" : "text-[#6E6E73]"}`}
                       >
                         {r.message ?? r.outcome}
                       </td>

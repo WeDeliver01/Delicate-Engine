@@ -130,7 +130,7 @@ export default function DispatchBoardPage() {
                     <span className="figure text-xs">{b?.laneCounts[lane] ?? 0}</span>
                   </header>
                   {mine.length === 0 ? (
-                    <p className="rounded border border-dashed border-[#E6E1DA] p-3 text-center text-xs text-muted">
+                    <p className="rounded border border-dashed border-[#E5E5EA] p-3 text-center text-xs text-muted">
                       —
                     </p>
                   ) : (
@@ -154,7 +154,7 @@ export default function DispatchBoardPage() {
             {(b?.drivers ?? []).length === 0 ? (
               <Empty>No active drivers.</Empty>
             ) : (
-              <ul className="divide-y divide-[#F0EDE9]">
+              <ul className="divide-y divide-[#EDEDF0]">
                 {(b?.drivers ?? []).map((d) => (
                   <Rail key={d.driverId} d={d} />
                 ))}
@@ -266,7 +266,7 @@ function Rail({ d }: { d: BoardDriver }) {
               {d.progress.done}/{d.progress.total}
             </span>
           </div>
-          <div className="mt-1 h-1 rounded bg-[#F0EDE9]">
+          <div className="mt-1 h-1 rounded bg-[#EDEDF0]">
             <div
               className="h-1 rounded bg-[#1B7F4B]"
               style={{
@@ -413,7 +413,7 @@ function CardDialog({
         {recs.isSuccess && recs.data.length > 0 && (
           <div className="mt-5">
             <h3 className="label-mini">Suggested driver</h3>
-            <ul className="mt-2 divide-y divide-[#F0EDE9]">
+            <ul className="mt-2 divide-y divide-[#EDEDF0]">
               {recs.data.map((r, i) => (
                 <li key={r.driverId} className="flex items-center justify-between gap-3 py-2">
                   <div className="min-w-0">
@@ -509,7 +509,7 @@ function StatusControl({
 
   const needsNote = picked ? NOTE_REQUIRED.includes(picked) : false;
   return (
-    <div className="mt-5 border-t border-[#F0EDE9] pt-4">
+    <div className="mt-5 border-t border-[#EDEDF0] pt-4">
       <h3 className="label-mini">Move this shipment</h3>
       <div className="mt-2 flex flex-wrap gap-2">
         {next.map((status) => (

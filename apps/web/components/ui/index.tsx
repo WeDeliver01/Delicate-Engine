@@ -6,18 +6,26 @@ import { useState, type ReactNode } from "react";
 /**
  * The shared vocabulary for the portal and the ops console.
  *
- * These are the same shapes the marketing site uses — hairline cards on warm white, Manrope
- * headings, pill buttons that turn pink — expressed once so a screen is assembled from the
- * design system rather than from hex codes. The classes themselves live in `globals.css`.
+ * White cards on a cool canvas, Geist headings, compact buttons that turn pink, expressed
+ * once so a screen is assembled from the design system rather than from hex codes. The classes themselves live in `globals.css`.
  */
 
 /** The three dots that end the wordmark: pink, yellow, purple. */
-export function BrandDots({ className = "" }: { className?: string }) {
+export function BrandDots({
+  className = "",
+  size = "md",
+}: {
+  className?: string;
+  size?: "sm" | "md" | "lg";
+}) {
+  const dot =
+    size === "sm" ? "h-[6px] w-[6px]" : size === "lg" ? "h-[10px] w-[10px]" : "h-[7px] w-[7px]";
+  const gap = size === "lg" ? "gap-1.5" : "gap-1";
   return (
-    <span className={`flex gap-1 ${className}`}>
-      <span className="h-[7px] w-[7px] rounded-full bg-brand-pink" />
-      <span className="h-[7px] w-[7px] rounded-full bg-brand-yellow" />
-      <span className="h-[7px] w-[7px] rounded-full bg-brand-purple" />
+    <span aria-hidden="true" className={`flex ${gap} ${className}`}>
+      <span className={`${dot} rounded-full bg-brand-pink`} />
+      <span className={`${dot} rounded-full bg-brand-yellow`} />
+      <span className={`${dot} rounded-full bg-brand-purple`} />
     </span>
   );
 }
@@ -25,10 +33,10 @@ export function BrandDots({ className = "" }: { className?: string }) {
 export function Wordmark({ href = "/", subtitle }: { href?: string; subtitle?: string }) {
   return (
     <Link href={href} className="flex shrink-0 items-center gap-2.5">
-      <span className="whitespace-nowrap font-display text-[17px] font-bold tracking-tight text-ink">
+      <span className="whitespace-nowrap font-display text-[16px] font-semibold tracking-[-0.03em] text-ink">
         Delicate Courier
       </span>
-      <BrandDots />
+      <BrandDots size="sm" />
       {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
     </Link>
   );
@@ -49,9 +57,9 @@ export function PageHeader({
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
-        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
+        {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
         <h1 className="page-title">{title}</h1>
-        {lede && <p className="lede mt-2">{lede}</p>}
+        {lede && <p className="lede mt-1.5">{lede}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -111,9 +119,13 @@ export function Stat({
           ? "text-[#C13B73]"
           : "text-ink";
   return (
-    <div className="panel p-4">
-      <div className="label-mini">{label}</div>
-      <div className={`figure mt-1.5 text-lg ${colour}`}>{value}</div>
+    <div className="panel p-5">
+      <div className="text-[13px] font-medium text-muted">{label}</div>
+      <div
+        className={`figure mt-1.5 text-[26px] font-semibold leading-tight tracking-[-0.03em] ${colour}`}
+      >
+        {value}
+      </div>
       {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
     </div>
   );
@@ -139,8 +151,17 @@ export function Chip({
 }
 
 /** Said in the same voice everywhere: what is missing, and what to do about it. */
-export function Empty({ children }: { children: ReactNode }) {
-  return <div className="panel p-10 text-center text-sm text-muted">{children}</div>;
+export function Empty({ children, icon = "inbox" }: { children: ReactNode; icon?: string }) {
+  return (
+    <div className="panel flex flex-col items-center justify-center px-6 py-14 text-center">
+      <span className="mb-3 grid h-11 w-11 place-items-center rounded-full bg-canvas">
+        <span className="material-symbols-outlined text-[22px] text-muted" aria-hidden="true">
+          {icon}
+        </span>
+      </span>
+      <div className="max-w-sm text-sm text-subtle">{children}</div>
+    </div>
+  );
 }
 
 export function Field({
@@ -238,7 +259,7 @@ export function CopyField({
     <div className="block">
       <span className="field-label">{label}</span>
       <div className="mt-1.5 flex items-center gap-2">
-        <code className="font-mono flex-1 truncate rounded-lg border border-line bg-[#FAF8F5] px-3 py-2 text-sm text-ink">
+        <code className="font-mono flex-1 truncate rounded-lg border border-black/[0.08] bg-canvas px-3 py-2 text-[13px] text-ink">
           {value}
         </code>
         <button type="button" onClick={copy} className="btn btn-secondary btn-sm shrink-0">
@@ -281,7 +302,7 @@ export function InfoHint({ label, children }: { label: string; children: ReactNo
       </button>
       <span
         role="tooltip"
-        className={`pointer-events-none absolute left-1/2 top-6 z-20 w-56 -translate-x-1/2 rounded-xl border border-line bg-white p-3 text-left text-xs font-normal leading-snug text-[#6B6661] shadow-lg transition-opacity group-hover:opacity-100 ${
+        className={`pointer-events-none absolute left-1/2 top-6 z-20 w-56 -translate-x-1/2 rounded-xl border border-line bg-white p-3 text-left text-xs font-normal leading-snug text-[#6E6E73] shadow-lg transition-opacity group-hover:opacity-100 ${
           open ? "opacity-100" : "opacity-0"
         }`}
       >

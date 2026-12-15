@@ -46,7 +46,7 @@ export default function AdminLedger() {
               <th className="py-2 text-right">Balance</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F0EDE9]">
+          <tbody className="divide-y divide-[#EDEDF0]">
             {[...byAccount.entries()].map(([account, cents]) => (
               <tr key={account}>
                 <td className="py-2">{account.replace(/_/g, " ").toLowerCase()}</td>
@@ -63,7 +63,7 @@ export default function AdminLedger() {
 
       <section className="panel">
         <h2 className="panel-head section-title">Journals</h2>
-        <ul className="divide-y divide-[#F0EDE9] text-sm">
+        <ul className="divide-y divide-[#EDEDF0] text-sm">
           {journals.data?.items.map((j) => (
             <li key={j.id} className="px-5 py-3">
               <div className="flex items-center justify-between">
@@ -76,7 +76,7 @@ export default function AdminLedger() {
                 <tbody>
                   {j.lines.map((l, i) => (
                     <tr key={i}>
-                      <td className="py-0.5 text-[#6B6661]">
+                      <td className="py-0.5 text-[#6E6E73]">
                         {l.account.replace(/_/g, " ").toLowerCase()}
                       </td>
                       <td className="py-0.5 text-muted">

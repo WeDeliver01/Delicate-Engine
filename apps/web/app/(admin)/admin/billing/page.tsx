@@ -84,7 +84,7 @@ export default function AdminBilling() {
               <th className="px-5 py-2">Limit</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F0EDE9]">
+          <tbody className="divide-y divide-[#EDEDF0]">
             {ageing.data?.map((r) => (
               <tr key={r.accountId}>
                 <td className="px-5 py-2">{r.accountName}</td>
@@ -131,7 +131,7 @@ export default function AdminBilling() {
               <th className="px-5 py-2">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F0EDE9]">
+          <tbody className="divide-y divide-[#EDEDF0]">
             {invoices.data?.map((inv) => (
               <Fragment key={inv.id}>
                 <tr>
@@ -154,7 +154,7 @@ export default function AdminBilling() {
                 </tr>
                 {open === inv.id && (
                   <tr>
-                    <td colSpan={7} className="bg-[#FAFAF9] px-5 py-4">
+                    <td colSpan={7} className="bg-[#F5F5F7] px-5 py-4">
                       <Detail invoice={inv} onDone={invalidate} onError={onError} />
                     </td>
                   </tr>

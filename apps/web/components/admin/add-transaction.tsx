@@ -108,7 +108,7 @@ export function AddTransaction({
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="field-label">
-            Amount <span className="normal-case text-[#B5AFA7]">incl. VAT</span>
+            Amount <span className="normal-case text-[#AEAEB2]">incl. VAT</span>
           </span>
           <input
             type="number"
@@ -122,7 +122,7 @@ export function AddTransaction({
         </label>
         <label className="block">
           <span className="field-label">
-            Waybill <span className="normal-case text-[#B5AFA7]">optional</span>
+            Waybill <span className="normal-case text-[#AEAEB2]">optional</span>
           </span>
           <input
             value={waybill}
@@ -135,7 +135,7 @@ export function AddTransaction({
 
       <label className="mt-3 block">
         <span className="field-label">
-          Description <span className="normal-case text-[#B5AFA7]">optional</span>
+          Description <span className="normal-case text-[#AEAEB2]">optional</span>
         </span>
         <input
           value={description}

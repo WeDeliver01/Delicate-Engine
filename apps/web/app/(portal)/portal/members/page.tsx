@@ -47,7 +47,7 @@ export default function MembersPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <section className="panel p-6">
         <h1 className="page-title">Members of {account.name}</h1>
-        <ul className="mt-4 divide-y divide-[#F0EDE9] text-sm">
+        <ul className="mt-4 divide-y divide-[#EDEDF0] text-sm">
           {members.data?.map((m) => (
             <li key={m.userId} className="flex items-center justify-between py-2">
               <div>
@@ -90,13 +90,13 @@ export default function MembersPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="email@company.co.za"
-              className="flex-1 rounded-xl border border-[#DAD6CF] p-2"
+              className="flex-1 rounded-xl border border-[#D2D2D7] p-2"
               required
             />
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as AccountRole)}
-              className="rounded-xl border border-[#DAD6CF] p-2"
+              className="rounded-xl border border-[#D2D2D7] p-2"
             >
               <option value="customer_staff">Staff</option>
               <option value="customer_owner">Owner</option>

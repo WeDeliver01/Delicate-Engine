@@ -92,7 +92,7 @@ export default function AdminTreasury() {
                 <th className="px-5 py-2">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0EDE9]">
+            <tbody className="divide-y divide-[#EDEDF0]">
               {d.upcomingDebitOrders.map((o) => (
                 <tr key={o.slug}>
                   <td className="px-5 py-2">{o.name}</td>
@@ -138,7 +138,7 @@ export default function AdminTreasury() {
                 <th className="px-5 py-2 text-right">Balance after</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0EDE9]">
+            <tbody className="divide-y divide-[#EDEDF0]">
               {d.recent.map((t) => (
                 <tr key={t.id}>
                   <td className="px-5 py-2 text-muted">{dateTime(t.createdAt)}</td>
@@ -227,7 +227,7 @@ function WalletGroup({ title, rows }: { title: string; rows: WalletForecast[] })
               </span>
             </div>
             {f.targetCents > 0 && (
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#F0EDE9]">
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#EDEDF0]">
                 <div
                   className={`h-full rounded-full ${f.atRisk ? "bg-brand-pink" : "bg-[#1B7F4B]"}`}
                   style={{ width: `${Math.min(100, f.progressBps / 100)}%` }}
@@ -356,7 +356,7 @@ function WalletEditor({
       </div>
 
       {adding && (
-        <div className="border-b border-line bg-[#FAFAF9] p-5">
+        <div className="border-b border-line bg-[#F5F5F7] p-5">
           <WalletForm
             onDone={() => {
               setAdding(false);
@@ -417,7 +417,7 @@ function WalletGroupRows({
             <th className="px-5 py-2"></th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#F0EDE9]">
+        <tbody className="divide-y divide-[#EDEDF0]">
           {rows.map((w) => (
             <Fragment key={w.id}>
               <tr className={w.active ? "" : "opacity-50"}>
@@ -458,7 +458,7 @@ function WalletGroupRows({
               </tr>
               {editing === w.id && (
                 <tr>
-                  <td colSpan={6} className="bg-[#FAFAF9] p-5">
+                  <td colSpan={6} className="bg-[#F5F5F7] p-5">
                     <WalletForm
                       wallet={w}
                       onDone={() => {
@@ -552,7 +552,7 @@ function WalletForm({
             disabled={!!wallet}
             onChange={(e) => setSlug(slugify(e.target.value))}
             placeholder="premises"
-            className="w-full input font-mono disabled:bg-[#F0EDE9]"
+            className="w-full input font-mono disabled:bg-[#EDEDF0]"
           />
         </Labelled>
         <Labelled label="Kind">

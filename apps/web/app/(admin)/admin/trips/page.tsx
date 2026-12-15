@@ -113,7 +113,7 @@ export default function AdminTripsPage() {
                 <th className="px-5 py-2">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0EDE9]">
+            <tbody className="divide-y divide-[#EDEDF0]">
               {rows.map((t) => (
                 <tr key={t.id}>
                   <td className="px-5 py-2">

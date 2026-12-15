@@ -572,7 +572,7 @@ function Book() {
               <label
                 key={s.code}
                 className={`cursor-pointer rounded-xl border p-4 transition-colors ${
-                  chosen ? "border-ink bg-[#FAFAF9]" : "border-line hover:border-[#DAD6CF]"
+                  chosen ? "border-ink bg-[#F5F5F7]" : "border-line hover:border-[#D2D2D7]"
                 }`}
               >
                 <input
@@ -935,7 +935,7 @@ function Book() {
                     clearQuote();
                   }}
                   className={`rounded-full border px-3 py-1 text-xs transition-colors ${
-                    windowEnd === end ? "border-ink bg-ink text-white" : "border-[#DAD6CF]"
+                    windowEnd === end ? "border-ink bg-ink text-white" : "border-[#D2D2D7]"
                   }`}
                 >
                   {label}
@@ -1112,7 +1112,7 @@ function Field(props: {
       <span className="field-label">
         {props.label}
         {props.optional ? (
-          <span className="ml-1 normal-case text-[#B5AFA7]">optional</span>
+          <span className="ml-1 normal-case text-[#AEAEB2]">optional</span>
         ) : (
           <RequiredMark />
         )}

@@ -29,12 +29,12 @@ export default function BookingsPage() {
           New booking
         </Link>
       </div>
-      <ul className="divide-y divide-[#F0EDE9] text-sm">
+      <ul className="divide-y divide-[#EDEDF0] text-sm">
         {items.map((b) => (
           <li key={b.id}>
             <Link
               href={`/portal/bookings/${b.id}`}
-              className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-[#FAFAF9]"
+              className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-[#F5F5F7]"
             >
               <div>
                 <p className="font-mono font-semibold">{b.reference}</p>

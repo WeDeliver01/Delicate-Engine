@@ -182,7 +182,7 @@ function ValueBox({
   return (
     <div
       className={`rounded-xl border p-3 ${
-        tone === "wants" ? "border-[#F3C6D9] bg-[#FCEEF4]" : "border-line bg-[#FAFAF9]"
+        tone === "wants" ? "border-[#F3C6D9] bg-[#FCEEF4]" : "border-line bg-[#F5F5F7]"
       }`}
     >
       <p className="label-mini">{label}</p>

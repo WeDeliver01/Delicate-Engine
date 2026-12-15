@@ -94,7 +94,7 @@ export default function AdminBookingDetailPage({ params }: { params: Promise<{ i
                 <p className="label-mini">Collect from</p>
                 <p className="mt-1">{b.collection.address.formatted}</p>
                 {b.collection.contact ? (
-                  <p className="mt-1 text-[#6B6661]">
+                  <p className="mt-1 text-[#6E6E73]">
                     {b.collection.contact.name} ·{" "}
                     <a href={`tel:${b.collection.contact.phone}`} className="link-accent">
                       {b.collection.contact.phone}
@@ -136,7 +136,7 @@ export default function AdminBookingDetailPage({ params }: { params: Promise<{ i
             {b.shipments.length === 0 ? (
               <p className="table-empty">No shipments on this booking.</p>
             ) : (
-              <ul className="divide-y divide-[#F0EDE9] text-sm">
+              <ul className="divide-y divide-[#EDEDF0] text-sm">
                 {b.shipments.map((s) => (
                   <li key={s.id} className="px-5 py-4 sm:px-6">
                     <div className="flex items-center justify-between gap-4">
@@ -149,7 +149,7 @@ export default function AdminBookingDetailPage({ params }: { params: Promise<{ i
                       <StatusBadge status={s.status} />
                     </div>
                     <p className="mt-1">{s.deliveryAddress.formatted}</p>
-                    <p className="text-[#6B6661]">
+                    <p className="text-[#6E6E73]">
                       {s.recipient.name} ·{" "}
                       <a href={`tel:${s.recipient.phone}`} className="link-accent">
                         {s.recipient.phone}
@@ -183,7 +183,7 @@ export default function AdminBookingDetailPage({ params }: { params: Promise<{ i
           {cancellable && (
             <section className="panel p-6 text-sm">
               <h2 className="section-title">Cancel booking</h2>
-              <p className="mt-1 text-[#6B6661]">
+              <p className="mt-1 text-[#6E6E73]">
                 Nothing has been collected yet. The hold returns to the customer's wallet.
               </p>
               <input

@@ -420,7 +420,7 @@ function GroupCardEditor({
   });
 
   return (
-    <div className="border-b border-line bg-[#FBFAF8] px-4 py-4 last:border-b-0">
+    <div className="border-b border-line bg-[#FAFAFC] px-4 py-4 last:border-b-0">
       <p className="text-sm font-semibold text-ink">{title}</p>
       <div className="mt-3 max-w-md">
         <Field label="Card name" hint="Left blank, it is named after the group.">

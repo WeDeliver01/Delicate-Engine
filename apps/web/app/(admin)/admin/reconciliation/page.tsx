@@ -86,7 +86,7 @@ export default function AdminReconciliation() {
                   </span>
                 )}
               </div>
-              <p className={`mt-2 text-sm ${c.ok ? "text-[#6B6661]" : "text-[#C13B73]"}`}>
+              <p className={`mt-2 text-sm ${c.ok ? "text-[#6E6E73]" : "text-[#C13B73]"}`}>
                 {c.detail}
               </p>
 
@@ -100,7 +100,7 @@ export default function AdminReconciliation() {
                       <th className="py-1 text-right">Out by</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F0EDE9]">
+                  <tbody className="divide-y divide-[#EDEDF0]">
                     {c.offenders.map((o) => (
                       <tr key={o.id}>
                         <td className="py-1">{o.label}</td>

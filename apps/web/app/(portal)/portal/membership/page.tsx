@@ -50,7 +50,7 @@ export default function PortalMembershipPage() {
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-10">
       <header>
         <h1 className="page-title">Membership</h1>
-        <p className="mt-1 text-sm text-[#6B6661]">
+        <p className="mt-1 text-sm text-[#6E6E73]">
           Pay monthly, pay less on every delivery. The discount comes off automatically when you
           book — there is nothing to remember.
         </p>
@@ -64,12 +64,12 @@ export default function PortalMembershipPage() {
             <div>
               <p className="label-mini">Your plan</p>
               <h2 className="section-title">{mine.plan.name}</h2>
-              <p className="mt-1 text-sm text-[#6B6661]">
+              <p className="mt-1 text-sm text-[#6E6E73]">
                 {rands(mine.priceCents)} a month · {(mine.discountBps / 100).toFixed(0)}% off every
                 delivery
               </p>
               {mine.freeShipmentsLeft !== null && (
-                <p className="text-sm text-[#6B6661]">
+                <p className="text-sm text-[#6E6E73]">
                   {mine.freeShipmentsLeft} free shipment
                   {mine.freeShipmentsLeft === 1 ? "" : "s"} left this month
                 </p>
@@ -80,9 +80,9 @@ export default function PortalMembershipPage() {
                 <p className="chip chip-bad">We could not collect your last payment</p>
               )}
               {mine.cancelAtPeriodEnd ? (
-                <p className="text-[#6B6661]">Ends {dateTime(mine.currentPeriodEnd)}</p>
+                <p className="text-[#6E6E73]">Ends {dateTime(mine.currentPeriodEnd)}</p>
               ) : (
-                <p className="text-[#6B6661]">Renews {dateTime(mine.currentPeriodEnd)}</p>
+                <p className="text-[#6E6E73]">Renews {dateTime(mine.currentPeriodEnd)}</p>
               )}
               {!mine.cancelAtPeriodEnd &&
                 (confirming ? (
@@ -106,7 +106,7 @@ export default function PortalMembershipPage() {
             </div>
           </div>
           {confirming && (
-            <p className="mt-3 rounded-xl bg-[#FAFAF9] p-3 text-xs text-[#6B6661]">
+            <p className="mt-3 rounded-xl bg-[#F5F5F7] p-3 text-xs text-[#6E6E73]">
               You keep your discount until {dateTime(mine.currentPeriodEnd)}, which you have already
               paid for. Nothing is taken after that.
             </p>
@@ -126,7 +126,7 @@ export default function PortalMembershipPage() {
               <p className="mt-2 font-mono text-3xl">{rands(p.priceCents)}</p>
               <p className="text-xs text-muted">per month</p>
               {p.suitedFromDeliveries > 0 && (
-                <p className="mt-2 text-sm text-[#6B6661]">
+                <p className="mt-2 text-sm text-[#6E6E73]">
                   Worth it from about {p.suitedFromDeliveries} deliveries a month.
                 </p>
               )}
