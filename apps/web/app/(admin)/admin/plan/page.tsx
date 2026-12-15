@@ -50,7 +50,7 @@ export default function DayPlanPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Today"
+        eyebrow="Operations"
         title="Plan the day"
         lede="A proposal from who is on shift, what their vehicles take, and the windows each drop is working to. Nothing moves until you apply it."
         actions={

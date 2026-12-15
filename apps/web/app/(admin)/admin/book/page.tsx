@@ -83,7 +83,7 @@ export default function AdminBook() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Operations"
+        eyebrow="Bookings"
         title="Book a delivery"
         lede="Choose whose account the delivery is charged to. The booking form opens inside that account, and every step is recorded against your name."
       />

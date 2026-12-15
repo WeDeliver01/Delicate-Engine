@@ -44,6 +44,7 @@ export default function AdminBilling() {
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
+          <p className="eyebrow mb-1.5">Finance</p>
           <h1 className="page-title">Billing</h1>
           <p className="text-sm text-muted">
             Prepaid bookings invoice themselves as they settle. Postpaid accounts are billed here,
@@ -70,7 +71,7 @@ export default function AdminBilling() {
       <section className="panel">
         <div className="panel-head">
           <h2 className="section-title">Ageing</h2>
-          <span className="font-mono text-sm">{rands(owed)} outstanding</span>
+          <span className="figure text-sm">{rands(owed)} outstanding</span>
         </div>
         <table className="table-base">
           <thead>
@@ -88,11 +89,11 @@ export default function AdminBilling() {
             {ageing.data?.map((r) => (
               <tr key={r.accountId}>
                 <td>{r.accountName}</td>
-                <td className="text-right font-mono">{rands(r.currentCents)}</td>
-                <td className="text-right font-mono">{rands(r.days30Cents)}</td>
-                <td className="text-right font-mono">{rands(r.days60Cents)}</td>
-                <td className="text-right font-mono text-[#C13B73]">{rands(r.days90PlusCents)}</td>
-                <td className="text-right font-mono font-semibold">{rands(r.totalCents)}</td>
+                <td className="text-right figure">{rands(r.currentCents)}</td>
+                <td className="text-right figure">{rands(r.days30Cents)}</td>
+                <td className="text-right figure">{rands(r.days60Cents)}</td>
+                <td className="text-right figure text-[#C13B73]">{rands(r.days90PlusCents)}</td>
+                <td className="text-right figure font-semibold">{rands(r.totalCents)}</td>
                 <td>
                   {r.overLimit ? (
                     <span className="chip chip-bad">over {rands(r.creditLimitCents)}</span>
@@ -142,7 +143,7 @@ export default function AdminBilling() {
                   <td className="text-muted">{inv.kind.replace(/_/g, " ")}</td>
                   <td>{inv.issuedAt ? dateOnly(inv.issuedAt) : "—"}</td>
                   <td>{inv.dueAt ? dateOnly(inv.dueAt) : "—"}</td>
-                  <td className="text-right font-mono">{rands(inv.totalCents)}</td>
+                  <td className="text-right figure">{rands(inv.totalCents)}</td>
                   <td className="text-right font-mono">
                     {inv.outstandingCents > 0 ? rands(inv.outstandingCents) : "—"}
                   </td>

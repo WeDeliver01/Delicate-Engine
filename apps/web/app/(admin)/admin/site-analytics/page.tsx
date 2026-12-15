@@ -74,6 +74,7 @@ export default function AdminSiteAnalytics() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Reports"
         title="Site analytics"
         lede="Visitors, pages and product moments, measured by our own beacon — not Google's."
         actions={

@@ -67,7 +67,7 @@ export default function LiveOpsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Today"
+        eyebrow="Operations"
         title="Live operations"
         lede="Where everyone is, when they will actually arrive, and what to do about it. Refreshes itself."
         actions={

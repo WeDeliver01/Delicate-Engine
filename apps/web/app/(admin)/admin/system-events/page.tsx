@@ -59,6 +59,7 @@ export default function AdminSystemEventsPage() {
     <div className="space-y-6">
       <header>
         <p className="label-mini text-[#E84A8A]">Engine</p>
+        <p className="eyebrow mb-1.5">System</p>
         <h1 className="page-title">System events</h1>
         <p className="mt-1 text-sm text-muted">
           Operational failures and notable refusals — why a webhook was turned away, why a booking
@@ -117,7 +118,7 @@ export default function AdminSystemEventsPage() {
           <select
             value={level}
             onChange={(e) => setLevel(e.target.value as SystemEventLevel | "")}
-            className="input px-2 py-1 text-sm"
+            className="input w-auto"
           >
             {LEVELS.map((l) => (
               <option key={l.value} value={l.value}>
@@ -129,18 +130,18 @@ export default function AdminSystemEventsPage() {
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             placeholder="Category, e.g. webhook.bobpay"
-            className="input px-2 py-1 text-sm"
+            className="input w-auto"
           />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search the message"
-            className="input px-2 py-1 text-sm"
+            className="input w-auto"
           />
           <select
             value={days}
             onChange={(e) => setDays(Number(e.target.value))}
-            className="input px-2 py-1 text-sm"
+            className="input w-auto"
           >
             {[1, 7, 30, 90].map((d) => (
               <option key={d} value={d}>

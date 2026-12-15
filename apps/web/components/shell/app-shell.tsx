@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CommandPalette } from "./command-palette";
+import { CommandPalette, useShortcutLabel, type PaletteGroup } from "./command-palette";
 import { BrandDots } from "@/components/ui";
 
 export interface NavItem {
@@ -15,6 +15,18 @@ export interface NavItem {
   badge?: number;
   /** Matched exactly rather than by prefix, for a section's own index route. */
   exact?: boolean;
+  /**
+   * The pages that live inside this entry. The sidebar shows the entry once; its pages appear
+   * as a row of tabs above the content, so a section of six screens costs one line of
+   * navigation instead of six.
+   */
+  tabs?: NavTab[];
+}
+
+export interface NavTab {
+  href: string;
+  label: string;
+  badge?: number;
 }
 
 export interface NavSection {
@@ -56,6 +68,7 @@ export function AppShell({
   aside,
   workspaces,
   topAction,
+  searchRecords,
   children,
 }: {
   home: string;
@@ -69,11 +82,14 @@ export function AppShell({
   workspaces?: Workspace[];
   /** The action in the top bar, e.g. "Book a delivery". */
   topAction?: ReactNode;
+  /** Record search for the jump-to box; pages are always searched. */
+  searchRecords?: (q: string) => Promise<PaletteGroup[]>;
   children: ReactNode;
 }) {
   const pathname = usePathname() ?? "";
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
+  const shortcut = useShortcutLabel();
 
   // A tap inside the mobile drawer should close it; without this it stays open over the page
   // it just navigated to.
@@ -90,10 +106,11 @@ export function AppShell({
     };
   }, [open]);
 
+  const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const matches = (item: NavItem) =>
     item.exact
       ? pathname === item.href
-      : pathname === item.href || pathname.startsWith(`${item.href}/`);
+      : under(item.href) || !!item.tabs?.some((t) => under(t.href));
 
   // The most specific match wins, so a detail page lights its own entry and not its parent's.
   const all = nav.flatMap((s) => s.items.map((item) => ({ item, group: s.group })));
@@ -101,6 +118,11 @@ export function AppShell({
     .filter((x) => matches(x.item))
     .sort((a, b) => b.item.href.length - a.item.href.length)[0];
   const isActive = (item: NavItem) => current?.item.href === item.href;
+  // The tab you are on is the longest one that matches, for the same reason as above.
+  const tabs = current?.item.tabs;
+  const currentTab = tabs
+    ?.filter((t) => under(t.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
 
   const alerts = all.find((x) => x.item.href.endsWith("/notifications"))?.item;
 
@@ -246,7 +268,17 @@ export function AppShell({
               <span className="text-black/20" aria-hidden="true">
                 /
               </span>
-              <span className="truncate font-medium text-ink">{current.item.label}</span>
+              {currentTab && currentTab.label !== current.item.label ? (
+                <>
+                  <span className="truncate text-subtle">{current.item.label}</span>
+                  <span className="text-black/20" aria-hidden="true">
+                    /
+                  </span>
+                  <span className="truncate font-medium text-ink">{currentTab.label}</span>
+                </>
+              ) : (
+                <span className="truncate font-medium text-ink">{current.item.label}</span>
+              )}
             </p>
           )}
           <div className="flex-1" />
@@ -263,9 +295,9 @@ export function AppShell({
               search
             </span>
             <span className="hidden flex-1 text-left text-[13px] text-muted md:block">
-              Jump to…
+              {searchRecords ? "Search…" : "Jump to…"}
             </span>
-            <kbd className="kbd hidden md:inline-flex">⌘K</kbd>
+            <kbd className="kbd hidden md:inline-flex">{shortcut}</kbd>
           </button>
           {alerts && (
             <Link
@@ -284,7 +316,44 @@ export function AppShell({
           {topAction}
         </header>
 
-        <CommandPalette nav={nav} open={searching} onOpenChange={setSearching} />
+        <CommandPalette
+          nav={nav}
+          open={searching}
+          onOpenChange={setSearching}
+          searchRecords={searchRecords}
+        />
+        {current && tabs && tabs.length > 1 && (
+          <nav
+            aria-label={current.item.label}
+            className="border-b border-black/[0.06] bg-canvas print:hidden"
+          >
+            <ul className="mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-4 [scrollbar-width:none] md:px-8">
+              {tabs.map((t) => {
+                const on = currentTab?.href === t.href;
+                return (
+                  <li key={t.href} className="shrink-0">
+                    <Link
+                      href={t.href}
+                      aria-current={on ? "page" : undefined}
+                      className={`relative flex items-center gap-2 px-3 py-3 text-[13.5px] font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-px after:h-[2px] after:rounded-full ${
+                        on
+                          ? "text-ink after:bg-brand-pink"
+                          : "text-subtle after:bg-transparent hover:text-ink"
+                      }`}
+                    >
+                      {t.label}
+                      {t.badge ? (
+                        <span className="figure grid min-w-5 place-items-center rounded-full bg-brand-pink px-1.5 text-[10px] font-semibold leading-[18px] text-white">
+                          {t.badge > 99 ? "99+" : t.badge}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )}
         <main className="mx-auto max-w-[1400px] px-4 py-6 sm:py-8 md:px-8 md:py-10">
           {children}
         </main>

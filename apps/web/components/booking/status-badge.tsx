@@ -22,7 +22,9 @@ const STYLES: Record<string, string> = {
 export function StatusBadge({ status }: { status: BookingStatus | ShipmentStatus }) {
   const cls = STYLES[status] ?? "bg-[#FCEEF4] text-[#C13B73]";
   return (
-    <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
+    <span
+      className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}
+    >
       {SHIPMENT_STATUS_LABELS[status as ShipmentStatus] ?? status.replace(/_/g, " ")}
     </span>
   );

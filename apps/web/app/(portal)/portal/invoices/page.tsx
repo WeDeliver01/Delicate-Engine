@@ -40,14 +40,14 @@ export default function PortalInvoices() {
             type="date"
             value={range.from}
             onChange={(e) => setRange({ ...range, from: e.target.value })}
-            className="input px-2 py-1 text-sm"
+            className="input w-auto"
           />
           <span className="text-sm text-muted">to</span>
           <input
             type="date"
             value={range.to}
             onChange={(e) => setRange({ ...range, to: e.target.value })}
-            className="input px-2 py-1 text-sm"
+            className="input w-auto"
           />
         </div>
 
@@ -125,7 +125,7 @@ export default function PortalInvoices() {
               </button>
               <span className="text-muted">{inv.kind.replace(/_/g, " ")}</span>
               <span className="text-muted">{inv.issuedAt ? dateOnly(inv.issuedAt) : "—"}</span>
-              <span className="ml-auto font-mono">{rands(inv.totalCents)}</span>
+              <span className="ml-auto figure">{rands(inv.totalCents)}</span>
               {inv.outstandingCents > 0 ? (
                 <span className="chip chip-warn">{rands(inv.outstandingCents)} due</span>
               ) : (

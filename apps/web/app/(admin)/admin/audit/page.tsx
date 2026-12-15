@@ -5,7 +5,7 @@ import { DataTable } from "@/components/data-table";
 export default function AdminAudit() {
   return (
     <DataTable
-      eyebrow="Engine"
+      eyebrow="System"
       title="Audit log"
       lede="Every privileged action, who took it and when."
       path="/v1/admin/audit"

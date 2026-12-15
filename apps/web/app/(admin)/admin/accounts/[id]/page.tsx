@@ -99,7 +99,7 @@ export default function AdminAccountPage({ params }: { params: Promise<{ id: str
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Accounts"
+        eyebrow="Customers"
         title={account.data?.account.name ?? "Account"}
         lede="Details, wallet, rates, members and integration for this customer."
       />
@@ -145,15 +145,15 @@ export default function AdminAccountPage({ params }: { params: Promise<{ id: str
               <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                 <div>
                   <dt className="text-muted">Balance</dt>
-                  <dd className="font-mono text-lg">{rands(wallet.data.balanceCents)}</dd>
+                  <dd className="figure text-lg">{rands(wallet.data.balanceCents)}</dd>
                 </div>
                 <div>
                   <dt className="text-muted">Reserved</dt>
-                  <dd className="font-mono text-lg">{rands(wallet.data.heldCents)}</dd>
+                  <dd className="figure text-lg">{rands(wallet.data.heldCents)}</dd>
                 </div>
                 <div>
                   <dt className="text-muted">Credit</dt>
-                  <dd className="font-mono text-lg">{rands(wallet.data.creditLimitCents)}</dd>
+                  <dd className="figure text-lg">{rands(wallet.data.creditLimitCents)}</dd>
                 </div>
                 <div>
                   <dt className="text-muted">Available</dt>

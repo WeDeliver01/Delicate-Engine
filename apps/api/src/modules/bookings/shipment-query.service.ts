@@ -33,6 +33,7 @@ import {
 } from "@delicate/db";
 import { DbService } from "../../infra/db.module.js";
 import { Clock } from "../../infra/clock.js";
+import { escapeLike } from "../../common/like.js";
 import { toShipment } from "./booking.service.js";
 
 /**
@@ -83,7 +84,7 @@ export class ShipmentQueryService {
     if (q.search) {
       // One box across the identifiers a person is likely to be holding. Recipient name,
       // phone and address live inside jsonb, so they are compared as text.
-      const like = `%${q.search}%`;
+      const like = `%${escapeLike(q.search)}%`;
       parts.push(
         or(
           ilike(shipments.waybill, like),
@@ -195,19 +196,53 @@ export class ShipmentQueryService {
                          AND e.occurred_at >= ${from} AND e.occurred_at < ${toExclusive})`;
   }
 
+  /*
+    Every ordering ends on the id, so two rows that tie on everything else (the drops of one
+    booking share a creation time and a slot) still come out in the same order on every page.
+    Without it the database may swap them between two requests and a page boundary shows one
+    twice and the other never.
+  */
   private ordering(sort: ShipmentFilterQuery["sort"]) {
     switch (sort) {
       case "oldest":
-        return [asc(shipments.createdAt)];
+        return [asc(shipments.createdAt), asc(shipments.id)];
       // A null slot date is an unscheduled job; it sorts last either way rather than jumping
       // to the top of an ascending list.
       case "slot_asc":
-        return [sql`${shipments.slotDate} ASC NULLS LAST`, asc(shipments.sequence)];
+        return [
+          sql`${shipments.slotDate} ASC NULLS LAST`,
+          asc(shipments.sequence),
+          asc(shipments.id),
+        ];
       case "slot_desc":
-        return [sql`${shipments.slotDate} DESC NULLS LAST`, asc(shipments.sequence)];
+        return [
+          sql`${shipments.slotDate} DESC NULLS LAST`,
+          asc(shipments.sequence),
+          asc(shipments.id),
+        ];
       default:
-        return [desc(shipments.createdAt)];
+        return [desc(shipments.createdAt), desc(shipments.id)];
     }
+  }
+
+  /*
+    The cursor is "offset:<n>": how many rows of this ordering came before the page.
+
+    It used to be the last row's creation time, read as "older than this". That only holds for
+    the newest-first ordering, and the list opens sorted by scheduled date, so the second page
+    of the list most people see skipped or repeated rows. A position works for every ordering.
+    A bare timestamp from an older client is still honoured, for newest-first, as it was.
+  */
+  private static readonly OFFSET_CURSOR = /^offset:(\d{1,7})$/;
+
+  private pageStart(q: ShipmentFilterQuery): { offset: number; olderThan: Date | null } {
+    const m = q.cursor ? ShipmentQueryService.OFFSET_CURSOR.exec(q.cursor) : null;
+    if (m) return { offset: Number(m[1]), olderThan: null };
+    const legacy = q.cursor && q.sort === "newest" ? new Date(q.cursor) : null;
+    return {
+      offset: 0,
+      olderThan: legacy && !Number.isNaN(legacy.getTime()) ? legacy : null,
+    };
   }
 
   /**
@@ -217,7 +252,7 @@ export class ShipmentQueryService {
    */
   async list(accountId: string | null, q: ShipmentFilterQuery) {
     const where = this.conditions(accountId, q);
-    const cursorDate = q.cursor ? new Date(q.cursor) : null;
+    const { offset, olderThan } = this.pageStart(q);
 
     // The booking reference rides along: with Bookings gone from the navigation, this is how
     // a customer gets from the parcel they are looking at to the order they paid for.
@@ -236,9 +271,10 @@ export class ShipmentQueryService {
       .from(shipments)
       .innerJoin(bookings, eq(bookings.id, shipments.bookingId))
       .innerJoin(accountsTable, eq(accountsTable.id, shipments.accountId))
-      .where(and(where, cursorDate ? lt(shipments.createdAt, cursorDate) : undefined))
+      .where(and(where, olderThan ? lt(shipments.createdAt, olderThan) : undefined))
       .orderBy(...this.ordering(q.sort))
-      .limit(q.limit + 1);
+      .limit(q.limit + 1)
+      .offset(offset);
 
     const page = rows.slice(0, q.limit).map((r) => ({
       ...r.shipment,
@@ -308,11 +344,30 @@ export class ShipmentQueryService {
 
     return {
       items,
-      nextCursor:
-        rows.length > q.limit && page.length
-          ? page[page.length - 1]!.createdAt.toISOString()
-          : null,
+      nextCursor: rows.length > q.limit ? `offset:${offset + q.limit}` : null,
     };
+  }
+
+  /**
+   * Bookings whose reference, ours or the customer's, contains the term: the console search
+   * box's answer for "BK-2612" or a purchase-order number. Newest first, a handful at most.
+   */
+  async findBookings(term: string, limit: number) {
+    const like = `%${escapeLike(term)}%`;
+    return this.dbs.db
+      .select({
+        id: bookings.id,
+        reference: bookings.reference,
+        customerReference: bookings.customerReference,
+        status: bookings.status,
+        slotDate: bookings.slotDate,
+        accountName: accountsTable.name,
+      })
+      .from(bookings)
+      .innerJoin(accountsTable, eq(accountsTable.id, bookings.accountId))
+      .where(or(ilike(bookings.reference, like), ilike(bookings.customerReference, like)))
+      .orderBy(desc(bookings.createdAt), desc(bookings.id))
+      .limit(limit);
   }
 
   /** How many shipments sit in each status for a filter, for the tabs above the table. */

@@ -69,6 +69,7 @@ export default function AdminPayments() {
       {error && <p className="alert-error">{error}</p>}
 
       <header>
+        <p className="eyebrow mb-1.5">Finance</p>
         <h1 className="page-title">Payments</h1>
         <p className="text-sm text-muted">
           The engine proposes; you execute. A journal is posted only when you record that the money
@@ -142,12 +143,12 @@ export default function AdminPayments() {
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value as ProposalStatus | "")}
-            className="input px-2 py-1 text-sm"
+            className="input w-auto"
           >
-            <option value="">all</option>
+            <option value="">All statuses</option>
             {["proposed", "approved", "executed", "failed", "rejected", "cancelled"].map((s) => (
               <option key={s} value={s}>
-                {s}
+                {s[0]!.toUpperCase() + s.slice(1)}
               </option>
             ))}
           </select>
@@ -181,8 +182,8 @@ export default function AdminPayments() {
                     <span className="ml-2 text-xs text-muted">{v.vendor}</span>
                   </td>
                   <td>day {v.dueDay}</td>
-                  <td className="text-right font-mono">{rands(v.amountCents)}</td>
-                  <td className="text-right font-mono">{rands(v.fundedCents)}</td>
+                  <td className="text-right figure">{rands(v.amountCents)}</td>
+                  <td className="text-right figure">{rands(v.fundedCents)}</td>
                   <td>
                     {v.payable ? (
                       <span className="text-[#1B7F4B]">fully funded</span>
@@ -236,7 +237,7 @@ function ProposalRow({
         </button>
         <span className="text-sm">{KIND_LABEL[row.kind]}</span>
         <span className="text-sm text-muted">{row.driverName ?? row.vendorName ?? "—"}</span>
-        <span className="font-mono text-sm">{rands(row.amountCents)}</span>
+        <span className="figure text-sm">{rands(row.amountCents)}</span>
         <StatusPill status={row.status} />
         <span className="ml-auto text-xs text-muted">{dateTime(row.createdAt)}</span>
       </div>
@@ -259,7 +260,7 @@ function ProposalRow({
                       <td className="py-0.5 text-muted">
                         {i.settledAt ? dateTime(i.settledAt) : ""}
                       </td>
-                      <td className="py-0.5 text-right font-mono">{rands(i.amountCents)}</td>
+                      <td className="py-0.5 text-right figure">{rands(i.amountCents)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -417,7 +418,7 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: "wa
   return (
     <div className="panel p-4">
       <div className="label-mini">{label}</div>
-      <div className={`mt-1 font-mono text-lg ${tone === "warn" ? "text-[#C13B73]" : ""}`}>
+      <div className={`figure mt-1 text-lg font-medium ${tone === "warn" ? "text-[#C13B73]" : ""}`}>
         {value}
       </div>
     </div>

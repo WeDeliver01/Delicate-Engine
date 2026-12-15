@@ -238,7 +238,7 @@ function Wallet() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-mono">{rands(t.amountCents)}</p>
+                    <p className="figure">{rands(t.amountCents)}</p>
                     <p
                       className={`text-xs ${t.status === "confirmed" ? "text-[#1B7F4B]" : t.status === "pending" ? "text-[#B7791F]" : "text-muted"}`}
                     >

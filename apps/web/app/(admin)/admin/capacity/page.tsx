@@ -67,7 +67,7 @@ export default function AdminCapacity() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Today"
+        eyebrow="Operations"
         title="Capacity"
         lede="How many bookings each slot can take, the rules that open and close them, and the days you are closed."
       />

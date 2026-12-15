@@ -122,7 +122,7 @@ export default function PortalMembershipPage() {
               className={`panel flex flex-col p-6 ${isMine ? "ring-2 ring-[#E84A8A]" : ""}`}
             >
               <h2 className="section-title">{p.name}</h2>
-              <p className="mt-2 font-mono text-3xl">{rands(p.priceCents)}</p>
+              <p className="mt-2 figure text-3xl">{rands(p.priceCents)}</p>
               <p className="text-xs text-muted">per month</p>
               {p.suitedFromDeliveries > 0 && (
                 <p className="mt-2 text-sm text-subtle">

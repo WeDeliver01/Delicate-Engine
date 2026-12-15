@@ -6,6 +6,7 @@ import { OutboxStatus, Pagination, Uuid } from "@delicate/contracts";
 import { accounts, auditLog, organizations, outboxMessages, wallets } from "@delicate/db";
 import { PlatformRoles } from "../../auth/decorators.js";
 import { AppError } from "../../common/errors.js";
+import { escapeLike } from "../../common/like.js";
 import { Params, Query } from "../../common/zod.js";
 import { AuditService } from "../../infra/audit.service.js";
 import { DbService } from "../../infra/db.module.js";
@@ -154,11 +155,6 @@ export class AdminController {
       return row;
     });
   }
-}
-
-/** `%` and `_` are wildcards to ILIKE. A customer with one in their name did not mean that. */
-function escapeLike(text: string): string {
-  return text.replace(/[\\%_]/g, (c) => "\\" + c);
 }
 
 function page<T extends { createdAt: Date }>(rows: T[], limit: number) {

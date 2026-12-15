@@ -58,6 +58,7 @@ export default function AdminNotifications() {
       {error && <p className="alert-error">{error}</p>}
 
       <header>
+        <p className="eyebrow mb-1.5">Management</p>
         <h1 className="page-title">Notifications</h1>
         <p className="text-sm text-muted">
           Every message is written down before it is sent, and nothing is ever discarded — a channel
@@ -101,9 +102,9 @@ export default function AdminNotifications() {
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as NotificationStatus | "")}
-            className="input px-2 py-1 text-sm"
+            className="input w-auto"
           >
-            <option value="">all</option>
+            <option value="">All</option>
             {["queued", "sent", "failed", "suppressed", "dead"].map((s) => (
               <option key={s} value={s}>
                 {s}

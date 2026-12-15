@@ -101,6 +101,7 @@ export default function AdminSettings() {
   return (
     <div className="max-w-3xl space-y-6">
       <header>
+        <p className="eyebrow mb-1.5">Management</p>
         <h1 className="page-title">Settings</h1>
         <p className="text-sm text-muted">
           Who the company is on a tax invoice, whether it charges VAT, and what a delivery costs to
@@ -596,7 +597,7 @@ function CostModelCard({
         />
       </div>
       <p className="mt-4 rounded-xl bg-canvas p-3 text-xs text-subtle">
-        Variable cost right now: <span className="font-mono">{rands(perKm)} per kilometre</span>,
+        Variable cost right now: <span className="figure">{rands(perKm)} per kilometre</span>,
         before driver time — fuel and wear, derived from the numbers above, not entered separately.{" "}
         {on
           ? "This is live: any quote priced below cost is raised to clear the margin target."

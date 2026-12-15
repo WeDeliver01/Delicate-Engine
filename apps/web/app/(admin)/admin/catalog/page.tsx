@@ -40,7 +40,7 @@ export default function AdminCatalog() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Setup"
+        eyebrow="Pricing"
         title="Pricing"
         lede="Service levels, parcel categories and the packaging customers can choose when they book."
       />

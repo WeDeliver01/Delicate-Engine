@@ -45,7 +45,7 @@ export default function AdminTopUps() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Money"
+        eyebrow="Finance"
         title="Top-ups"
         lede="Confirming a top-up credits the customer wallet immediately and is audited. Only confirm what you have matched on the bank statement."
       />
@@ -70,7 +70,7 @@ export default function AdminTopUps() {
               <tr key={t.id}>
                 <td className="font-mono">{t.reference}</td>
                 <td>{t.provider}</td>
-                <td className="font-mono">{rands(t.amountCents)}</td>
+                <td className="figure">{rands(t.amountCents)}</td>
                 <td>{dateTime(t.createdAt)}</td>
                 <td>
                   <input
