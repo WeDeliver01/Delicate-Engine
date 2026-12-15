@@ -8,6 +8,19 @@ import { dateOnly, rands } from "@/lib/money";
 import { InvoiceDocument } from "@/components/billing/invoice-document";
 
 /** Finance view of billing: run the month, credit mistakes, take payments, watch the ageing. */
+const INVOICE_TONE = {
+  draft: "chip-outline",
+  issued: "chip-info",
+  paid: "chip-good",
+  void: "chip-neutral",
+} as const;
+
+const KIND_LABEL = {
+  tax_invoice: "Tax invoice",
+  invoice: "Invoice",
+  credit_note: "Credit note",
+} as const;
+
 export default function AdminBilling() {
   const qc = useQueryClient();
   const [error, setError] = useState<string | null>(null);
@@ -151,14 +164,18 @@ export default function AdminBilling() {
                       {inv.number}
                     </button>
                   </td>
-                  <td className="text-muted">{inv.kind.replace(/_/g, " ")}</td>
+                  <td className="text-muted">{KIND_LABEL[inv.kind]}</td>
                   <td>{inv.issuedAt ? dateOnly(inv.issuedAt) : "—"}</td>
                   <td>{inv.dueAt ? dateOnly(inv.dueAt) : "—"}</td>
                   <td className="text-right figure">{rands(inv.totalCents)}</td>
-                  <td className="text-right font-mono">
+                  <td className="text-right figure">
                     {inv.outstandingCents > 0 ? rands(inv.outstandingCents) : "—"}
                   </td>
-                  <td>{inv.status}</td>
+                  <td>
+                    <span className={`chip ${INVOICE_TONE[inv.status]}`}>
+                      {inv.status[0]!.toUpperCase() + inv.status.slice(1)}
+                    </span>
+                  </td>
                 </tr>
                 {open === inv.id && (
                   <tr>

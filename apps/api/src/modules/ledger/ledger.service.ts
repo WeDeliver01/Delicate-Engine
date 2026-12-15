@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, lt, sql } from "drizzle-orm";
 import type {
   AccountBalance,
   Journal,
@@ -135,6 +135,35 @@ export class LedgerService {
       }))
       .filter((r) => r.balanceCents !== 0);
     return { rows: out, totalCents: out.reduce((s, r) => s + r.balanceCents, 0) };
+  }
+
+  /** Every account's balance across all owners. Debits positive, credits negative. */
+  async accountTotals(): Promise<Partial<Record<LedgerAccount, number>>> {
+    const rows = await this.dbs.db
+      .select({
+        account: journalLines.account,
+        total: sql<number>`sum(${journalLines.amountCents})::bigint`,
+      })
+      .from(journalLines)
+      .groupBy(journalLines.account);
+    return Object.fromEntries(rows.map((r) => [r.account, Number(r.total)]));
+  }
+
+  /**
+   * Movement on each account for journals that occurred in [from, to): what was earned and
+   * spent in a period, rather than what is left. Same sign convention as balances.
+   */
+  async movementBetween(from: Date, to: Date): Promise<Partial<Record<LedgerAccount, number>>> {
+    const rows = await this.dbs.db
+      .select({
+        account: journalLines.account,
+        total: sql<number>`sum(${journalLines.amountCents})::bigint`,
+      })
+      .from(journalLines)
+      .innerJoin(journals, eq(journals.id, journalLines.journalId))
+      .where(and(gte(journals.occurredAt, from), lt(journals.occurredAt, to)))
+      .groupBy(journalLines.account);
+    return Object.fromEntries(rows.map((r) => [r.account, Number(r.total)]));
   }
 
   async listJournals(opts: { limit: number; cursor?: string; kind?: JournalKind; refId?: string }) {
