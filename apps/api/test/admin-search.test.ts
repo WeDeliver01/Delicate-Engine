@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { AdminSearchResult, Booking, CatalogResponse, Quote } from "@delicate/contracts";
-import { users } from "@delicate/db";
+import { invoices, paymentProposals, users } from "@delicate/db";
 import { createHarness, USERS, type Harness } from "./harness.js";
 import { WalletService } from "../src/modules/wallet/wallet.service.js";
 import { Clock } from "../src/infra/clock.js";
@@ -9,8 +9,8 @@ import { Clock } from "../src/infra/clock.js";
  * The console's search box.
  *
  * One query, answered by kind. The checks are that each kind finds what its own page would,
- * and that the box is no wider a door than those pages: customers are refused, and finance,
- * who cannot open the roster, gets no drivers back.
+ * and that the box is no wider a door than those pages: customers are refused, finance, who
+ * cannot open the roster, gets no drivers back, and dispatch gets no money records.
  */
 
 const MENLYN = { lat: -25.7826, lng: 28.2755 };
@@ -35,6 +35,10 @@ describe("console search", () => {
   let cakeId: string;
 
   beforeAll(async () => {
+    // Manual EFT needs bank details before a top-up can be requested.
+    process.env["EFT_BANK_NAME"] = "Test Bank";
+    process.env["EFT_ACCOUNT_NUMBER"] = "1234567890";
+    process.env["EFT_BRANCH_CODE"] = "250655";
     h = await createHarness();
     h.app.get(Clock).now = () => new Date("2026-09-23T07:00:00Z");
     owner = await h.tokenFor(USERS.alice);
@@ -139,6 +143,65 @@ describe("console search", () => {
     const res = await search("kagiso", { Authorization: `Bearer ${finance}` });
     expect(res.status).toBe(200);
     expect((res.body as AdminSearchResult).drivers).toEqual([]);
+  });
+
+  it("finds invoices, top-ups and payouts by the number on them, for finance but not dispatch", async () => {
+    await h.db.db.insert(users).values({ ...USERS.carol, platformRole: "dispatcher" });
+    const dispatcher = await h.tokenFor(USERS.carol);
+    // Fixture rows: the documents' own lifecycles are covered by the billing and payments tests.
+    await h.db.db.insert(invoices).values({
+      number: "INV-2609-0042",
+      kind: "invoice",
+      status: "issued",
+      accountId,
+      netCents: 12_000,
+      vatCents: 0,
+      totalCents: 12_000,
+      supplier: {},
+      billTo: {},
+      idempotencyKey: "search-test-invoice",
+    });
+    await h.db.db.insert(paymentProposals).values({
+      reference: "PAY-2609-0007",
+      kind: "vendor_payment",
+      amountCents: 80_000,
+      method: "eft",
+      period: "2026-09",
+      basis: {},
+      vendorName: "Fuel Co",
+      externalReference: "BANK-778899",
+      idempotencyKey: "search-test-payout",
+    });
+    const topUp = await h
+      .http()
+      .post("/v1/account/wallet/top-ups")
+      .set(asOwner())
+      .send({ provider: "manual_eft", amountCents: 50_000 });
+    const topUpRef = (topUp.body as { topUp: { reference: string } }).topUp.reference;
+
+    const asFinance = { Authorization: `Bearer ${finance}` };
+    const inv = (await search("2609-0042", asFinance)).body as AdminSearchResult;
+    expect(inv.invoices).toEqual([
+      expect.objectContaining({
+        number: "INV-2609-0042",
+        accountName: "Honey Bee",
+        totalCents: 12_000,
+      }),
+    ]);
+    const pay = (await search("bank-7788", asFinance)).body as AdminSearchResult;
+    expect(pay.payouts.map((x) => x.reference)).toEqual(["PAY-2609-0007"]);
+    const top = (await search(topUpRef, asStaff())).body as AdminSearchResult;
+    expect(top.topUps).toEqual([
+      expect.objectContaining({ reference: topUpRef, accountId, amountCents: 50_000 }),
+    ]);
+
+    const asDispatch = (await search("2609", { Authorization: `Bearer ${dispatcher}` }))
+      .body as AdminSearchResult;
+    expect(asDispatch.invoices).toEqual([]);
+    expect(asDispatch.payouts).toEqual([]);
+    const dispatchTopUp = (await search(topUpRef, { Authorization: `Bearer ${dispatcher}` }))
+      .body as AdminSearchResult;
+    expect(dispatchTopUp.topUps).toEqual([]);
   });
 
   it("treats wildcards as text and refuses customers and one-letter queries", async () => {

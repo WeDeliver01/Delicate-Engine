@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AgeingBucket, Invoice } from "@delicate/contracts";
 import { api, ApiRequestError } from "@/lib/api";
@@ -13,6 +13,11 @@ export default function AdminBilling() {
   const [error, setError] = useState<string | null>(null);
   const [period, setPeriod] = useState(lastMonth());
   const [open, setOpen] = useState<string | null>(null);
+  // The search box links here with ?invoice=<id>; open that one.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("invoice");
+    if (id) setOpen(id);
+  }, []);
   const onError = (e: unknown) => setError(e instanceof ApiRequestError ? e.message : String(e));
   const invalidate = () => void qc.invalidateQueries({ queryKey: ["admin"] });
 
@@ -21,6 +26,12 @@ export default function AdminBilling() {
     queryFn: () => api<Invoice[]>("/v1/admin/billing/invoices?limit=100"),
     refetchInterval: 60_000,
   });
+  const loaded = invoices.data !== undefined;
+  useEffect(() => {
+    // Once the list arrives, bring a linked invoice into view (not on every toggle).
+    if (loaded && open)
+      document.getElementById(`invoice-${open}`)?.scrollIntoView({ block: "center" });
+  }, [loaded]);
   const ageing = useQuery({
     queryKey: ["admin", "billing", "ageing"],
     queryFn: () => api<AgeingBucket[]>("/v1/admin/billing/ageing"),
@@ -131,7 +142,7 @@ export default function AdminBilling() {
           <tbody className="divide-y divide-black/[0.06]">
             {invoices.data?.map((inv) => (
               <Fragment key={inv.id}>
-                <tr>
+                <tr id={`invoice-${inv.id}`}>
                   <td>
                     <button
                       onClick={() => setOpen(open === inv.id ? null : inv.id)}

@@ -6,6 +6,8 @@ import { WalletModule } from "../wallet/wallet.module.js";
 import { NotificationModule } from "../notifications/notification.module.js";
 import { GeoModule } from "../../infra/geo/geo.module.js";
 import { BookingModule } from "../bookings/booking.module.js";
+import { BillingModule } from "../billing/billing.module.js";
+import { PaymentsModule } from "../payments/payments.module.js";
 import { FleetModule } from "../fleet/fleet.module.js";
 import { AdminSearchController } from "./search.controller.js";
 
@@ -14,7 +16,15 @@ import { AdminSearchController } from "./search.controller.js";
  * console's search box, which asks the bookings and fleet modules rather than their tables.
  */
 @Module({
-  imports: [WalletModule, NotificationModule, GeoModule, BookingModule, FleetModule],
+  imports: [
+    WalletModule,
+    NotificationModule,
+    GeoModule,
+    BookingModule,
+    FleetModule,
+    BillingModule,
+    PaymentsModule,
+  ],
   controllers: [
     AdminController,
     AdminSettingsController,

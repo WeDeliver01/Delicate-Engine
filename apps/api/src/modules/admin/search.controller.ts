@@ -10,6 +10,9 @@ import { Query } from "../../common/zod.js";
 import { DbService } from "../../infra/db.module.js";
 import { ShipmentQueryService } from "../bookings/shipment-query.service.js";
 import { FleetService } from "../fleet/fleet.service.js";
+import { InvoiceService } from "../billing/invoice.service.js";
+import { PaymentsService } from "../payments/payments.service.js";
+import { TopUpService } from "../wallet/topup.service.js";
 
 /** A handful of each kind: enough to pick from, few enough to read without scrolling. */
 const PER_KIND = 5;
@@ -20,7 +23,8 @@ const PER_KIND = 5;
  * Each kind of record is answered by the module that owns it (the shipment search the list
  * page uses, the bookings module's reference lookup, the fleet's roster), so the box finds
  * exactly what those pages would and nothing they would not. The roster is left out for
- * finance, who cannot open the drivers page either.
+ * finance, who cannot open the drivers page either, and the money records (invoices, top-ups,
+ * payouts) are left out for dispatch, who cannot open the finance pages.
  */
 @ApiTags("admin")
 @ApiBearerAuth()
@@ -31,6 +35,9 @@ export class AdminSearchController {
     private readonly dbs: DbService,
     private readonly shipments: ShipmentQueryService,
     private readonly fleet: FleetService,
+    private readonly invoices: InvoiceService,
+    private readonly topUps: TopUpService,
+    private readonly payments: PaymentsService,
   ) {}
 
   @Get()
@@ -40,8 +47,9 @@ export class AdminSearchController {
   ): Promise<AdminSearchResult> {
     const term = q.q;
     const like = `%${escapeLike(term)}%`;
-    const seesRoster =
-      p.user?.platformRole === "super_admin" || p.user?.platformRole === "dispatcher";
+    const role = p.user?.platformRole;
+    const seesRoster = role === "super_admin" || role === "dispatcher";
+    const seesMoney = role === "super_admin" || role === "finance";
 
     const [shipmentPage, bookingRows, accountRows, driverRows] = await Promise.all([
       this.shipments.list(
@@ -69,6 +77,13 @@ export class AdminSearchController {
         .limit(PER_KIND),
       seesRoster ? this.findDrivers(term) : Promise.resolve([]),
     ]);
+    const [invoiceRows, topUpRows, payoutRows] = seesMoney
+      ? await Promise.all([
+          this.invoices.findByNumber(term, PER_KIND),
+          this.topUps.findByReference(term, PER_KIND),
+          this.payments.findByReference(term, PER_KIND),
+        ])
+      : [[], [], []];
 
     return {
       q: term,
@@ -83,6 +98,9 @@ export class AdminSearchController {
       bookings: bookingRows,
       accounts: accountRows,
       drivers: driverRows,
+      invoices: invoiceRows,
+      topUps: topUpRows,
+      payouts: payoutRows,
     };
   }
 

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, lte, sql } from "drizzle-orm";
 import type {
   AgeingBucket,
   CompanyTaxProfile,
@@ -27,6 +27,7 @@ import {
   type DbExecutor,
 } from "@delicate/db";
 import { DbService } from "../../infra/db.module.js";
+import { escapeLike } from "../../common/like.js";
 import { AuditService } from "../../infra/audit.service.js";
 import { SettingsService } from "../../infra/settings.service.js";
 import { Clock } from "../../infra/clock.js";
@@ -127,6 +128,24 @@ export class InvoiceService {
         note: `Booking ${booking.reference}`,
       });
     });
+  }
+  /** Documents whose number contains the term, for the console's search box. */
+  async findByNumber(term: string, limit: number) {
+    return this.dbs.db
+      .select({
+        id: invoices.id,
+        number: invoices.number,
+        kind: invoices.kind,
+        status: invoices.status,
+        totalCents: invoices.totalCents,
+        accountId: invoices.accountId,
+        accountName: accounts.name,
+      })
+      .from(invoices)
+      .innerJoin(accounts, eq(accounts.id, invoices.accountId))
+      .where(ilike(invoices.number, `%${escapeLike(term)}%`))
+      .orderBy(desc(invoices.createdAt), desc(invoices.id))
+      .limit(limit);
   }
 
   /**

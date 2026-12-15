@@ -56,14 +56,20 @@ export default function DispatchBoardPage() {
   const qc = useQueryClient();
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [only, setOnly] = useState<BoardExceptionKind | null>(null);
-  // Links can open the board on a day (?date=) or narrowed to one kind of exception (?only=),
-  // as the Command Centre's "needs attention" rows do.
+  const [search, setSearch] = useState("");
+  /** "" is everyone, NO_DRIVER is cards nobody has yet, anything else is a driver id. */
+  const [driver, setDriver] = useState("");
+  const [showFinished, setShowFinished] = useState(false);
+  // Links can open the board on a day (?date=), narrowed to one kind of exception (?only=) or
+  // to one driver (?driver=), as the Command Centre's rows do.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const kind = params.get("only");
     if (kind && kind in BOARD_EXCEPTION_LABELS) setOnly(kind as BoardExceptionKind);
     const day = params.get("date");
     if (day && /^\d{4}-\d{2}-\d{2}$/.test(day)) setDate(day);
+    const who = params.get("driver");
+    if (who) setDriver(who);
   }, []);
   const [open, setOpen] = useState<BoardCard | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -76,26 +82,44 @@ export default function DispatchBoardPage() {
   });
 
   const b = board.data;
-  const cards = (b?.cards ?? []).filter((c) => !only || c.exceptions.includes(only));
+  const all = b?.cards ?? [];
+  const needle = search.trim().toLowerCase();
+  const cards = all.filter(
+    (c) =>
+      (!only || c.exceptions.includes(only)) &&
+      (driver === "" || (driver === NO_DRIVER ? c.driverId === null : c.driverId === driver)) &&
+      (!needle || haystack(c).includes(needle)),
+  );
+  const narrowed = cards.length !== all.length;
   const exceptions = Object.entries(b?.exceptionCounts ?? {}).filter(([, n]) => n > 0) as [
     BoardExceptionKind,
     number,
   ][];
+  const lanes = LANES.filter((l) => showFinished || !FINISHED.includes(l));
+  const finishedCount = FINISHED.reduce((n, l) => n + (b?.laneCounts[l] ?? 0), 0);
+  const drivers = b?.drivers ?? [];
+  const isToday = date === new Date().toISOString().slice(0, 10);
+
+  const clearFilters = () => {
+    setOnly(null);
+    setSearch("");
+    setDriver("");
+  };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         eyebrow="Operations"
         title="Dispatch board"
         lede={`${
-          date === new Date().toISOString().slice(0, 10)
+          isToday
             ? "Today"
             : new Date(`${date}T12:00:00`).toLocaleDateString("en-ZA", {
                 weekday: "long",
                 day: "numeric",
                 month: "long",
               })
-        }, by where it has got to. Cards carry what needs a person; nothing is hidden in a bin.`}
+        }, by where each delivery has got to. Cards carry what needs a person; nothing is hidden in a bin.`}
         actions={
           <>
             <input
@@ -114,6 +138,59 @@ export default function DispatchBoardPage() {
 
       {error && <p className="alert-error">{error}</p>}
 
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="relative min-w-[16rem] flex-1 sm:max-w-sm">
+          <span className="sr-only">Find a card</span>
+          <span
+            className="material-symbols-outlined pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted"
+            aria-hidden="true"
+          >
+            search
+          </span>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Waybill, booking, customer, suburb or recipient"
+            className="input pl-8"
+          />
+        </label>
+        <select
+          value={driver}
+          onChange={(e) => setDriver(e.target.value)}
+          className="input w-auto"
+          aria-label="Driver"
+        >
+          <option value="">All drivers</option>
+          <option value={NO_DRIVER}>No driver yet</option>
+          {drivers.map((d) => (
+            <option key={d.driverId} value={d.driverId}>
+              {d.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={() => setShowFinished(!showFinished)}
+          aria-pressed={showFinished}
+          className={`btn btn-sm ${showFinished ? "btn-primary" : "btn-secondary"}`}
+        >
+          {showFinished ? "Hide finished" : `Show finished · ${finishedCount}`}
+        </button>
+        <span className="ml-auto text-xs text-muted">
+          {narrowed ? (
+            <>
+              {cards.length} of {all.length} cards ·{" "}
+              <button type="button" onClick={clearFilters} className="link-quiet">
+                clear filters
+              </button>
+            </>
+          ) : (
+            `${all.length} card${all.length === 1 ? "" : "s"}`
+          )}
+          {b && <> · as of {minutesToClock(b.nowMinute)}</>}
+        </span>
+      </div>
+
       {exceptions.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="label-mini">Needs a person</span>
@@ -121,59 +198,107 @@ export default function DispatchBoardPage() {
             <button
               key={kind}
               type="button"
+              aria-pressed={only === kind}
               onClick={() => setOnly(only === kind ? null : kind)}
               className={`chip ${only === kind ? "chip-bad" : "chip-outline"}`}
             >
+              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                {EXCEPTION_ICON[kind]}
+              </span>
               {BOARD_EXCEPTION_LABELS[kind]} · {n}
             </button>
           ))}
-          {only && (
-            <button type="button" onClick={() => setOnly(null)} className="link-quiet text-xs">
-              clear
-            </button>
-          )}
         </div>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_20rem]">
-        <div className="min-w-0 overflow-x-auto">
-          <div className="flex gap-3" style={{ minWidth: `${LANES.length * 15}rem` }}>
-            {LANES.map((lane) => {
+      <div className="grid items-start gap-4 xl:grid-cols-[1fr_18rem]">
+        <div className="min-w-0 overflow-x-auto pb-2">
+          <div className="flex gap-3">
+            {lanes.map((lane) => {
               const mine = cards.filter((c) => c.lane === lane);
+              const total = b?.laneCounts[lane] ?? 0;
+              // An empty lane keeps its place, so the board's shape never changes, but gives
+              // its width to the lanes that have work in them.
+              if (!board.isPending && mine.length === 0) {
+                return (
+                  <section
+                    key={lane}
+                    aria-label={`${BOARD_LANE_LABELS[lane]}, empty`}
+                    className="flex w-10 flex-none flex-col items-center gap-3 rounded-xl bg-black/[0.03] py-3"
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${LANE_DOT[lane]}`}
+                      aria-hidden="true"
+                    />
+                    <span className="text-xs font-medium text-muted [writing-mode:vertical-rl]">
+                      {BOARD_LANE_LABELS[lane]}
+                    </span>
+                    <span className="figure text-xs text-muted">{total}</span>
+                  </section>
+                );
+              }
               return (
-                <section key={lane} className="flex-1 space-y-2">
-                  <header className="flex items-baseline justify-between px-1">
-                    <h2 className="label-mini">{BOARD_LANE_LABELS[lane]}</h2>
-                    <span className="figure text-xs">{b?.laneCounts[lane] ?? 0}</span>
-                  </header>
-                  {mine.length === 0 ? (
-                    <p className="rounded border border-dashed border-[#E5E5EA] p-3 text-center text-xs text-muted">
-                      —
-                    </p>
-                  ) : (
-                    mine.map((c) => (
-                      <Card
-                        key={c.shipmentId}
-                        card={c}
-                        nowMinute={b?.nowMinute ?? 0}
-                        onOpen={() => setOpen(c)}
+                <section
+                  key={lane}
+                  aria-label={BOARD_LANE_LABELS[lane]}
+                  className="flex min-w-[14rem] flex-1 flex-col rounded-xl bg-black/[0.03] p-2"
+                >
+                  <header className="flex items-center justify-between gap-2 px-1.5 pb-2 pt-1">
+                    <h2 className="flex items-center gap-1.5 text-xs font-medium">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${LANE_DOT[lane]}`}
+                        aria-hidden="true"
                       />
-                    ))
-                  )}
+                      {BOARD_LANE_LABELS[lane]}
+                    </h2>
+                    <span className="figure text-xs text-muted">
+                      {narrowed && mine.length !== total ? `${mine.length}/${total}` : total}
+                    </span>
+                  </header>
+                  <div className="space-y-2">
+                    {board.isPending ? (
+                      <div className="skeleton h-24 rounded-lg" />
+                    ) : (
+                      mine.map((c) => (
+                        <Card
+                          key={c.shipmentId}
+                          card={c}
+                          nowMinute={b?.nowMinute ?? 0}
+                          onOpen={() => setOpen(c)}
+                        />
+                      ))
+                    )}
+                  </div>
                 </section>
               );
             })}
           </div>
         </div>
 
-        <aside className="space-y-3">
-          <Panel title="Drivers" description={`${b?.drivers.length ?? 0} active`}>
-            {(b?.drivers ?? []).length === 0 ? (
-              <Empty>No active drivers.</Empty>
+        <aside className="xl:sticky xl:top-20">
+          <Panel
+            title="Drivers"
+            description={
+              drivers.length === 0 ? "Nobody on the roster for this day" : railSummary(drivers)
+            }
+          >
+            {drivers.length === 0 ? (
+              <p className="px-5 pb-5 text-sm text-muted">
+                Schedule a shift on the{" "}
+                <Link href="/admin/drivers" className="link-quiet">
+                  fleet desk
+                </Link>{" "}
+                to put someone on the board.
+              </p>
             ) : (
               <ul className="divide-y divide-black/[0.06]">
-                {(b?.drivers ?? []).map((d) => (
-                  <Rail key={d.driverId} d={d} />
+                {drivers.map((d) => (
+                  <Rail
+                    key={d.driverId}
+                    d={d}
+                    selected={driver === d.driverId}
+                    onSelect={() => setDriver(driver === d.driverId ? "" : d.driverId)}
+                  />
                 ))}
               </ul>
             )}
@@ -198,6 +323,80 @@ export default function DispatchBoardPage() {
   );
 }
 
+const NO_DRIVER = "none";
+
+/** Done for the day. Kept off the board unless asked for, so the live lanes get the width. */
+const FINISHED: BoardLane[] = ["delivered", "returned_to_sender"];
+
+const LANE_DOT: Record<BoardLane, string> = {
+  unassigned: "bg-[#C13B73]",
+  awaiting_driver: "bg-[#8E8E93]",
+  en_route_collection: "bg-[#2563EB]",
+  collected: "bg-[#2563EB]",
+  in_transit: "bg-[#2563EB]",
+  out_for_delivery: "bg-[#7C5CFF]",
+  on_hold: "bg-[#B26B00]",
+  delivered: "bg-[#1B7F4B]",
+  failed: "bg-[#C13B73]",
+  returned_to_sender: "bg-[#8E8E93]",
+};
+
+const EXCEPTION_ICON: Record<BoardExceptionKind, string> = {
+  behind_schedule: "schedule",
+  overdue: "event_busy",
+  failed_attempt: "error",
+  no_driver: "person_off",
+  changed_after_assignment: "edit_note",
+  change_awaiting_decision: "pending_actions",
+};
+
+/** Everything the search box is allowed to match on, lower-cased once. */
+function haystack(c: BoardCard): string {
+  return [
+    c.waybill,
+    c.bookingReference,
+    c.customerReference,
+    c.accountName,
+    c.delivery.address.formatted,
+    c.delivery.address.suburb,
+    c.delivery.contact?.name,
+    c.delivery.contact?.phone,
+    c.collection.address.suburb,
+    c.driverName,
+    c.tripReference,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
+
+function railSummary(drivers: BoardDriver[]): string {
+  const count = (a: BoardDriver["activity"]) => drivers.filter((d) => d.activity === a).length;
+  return (
+    [
+      [count("working"), "on route"],
+      [count("ready") + count("planned"), "getting ready"],
+      [count("available"), "free"],
+    ]
+      .filter(([n]) => (n as number) > 0)
+      .map(([n, w]) => `${n} ${w}`)
+      .join(" · ") || `${drivers.length} on the roster`
+  );
+}
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+/**
+ * One delivery. Read top to bottom in the order a dispatcher asks: where is it going and by
+ * when, whose is it, who has it. What needs a person sits above all of that, in the one colour
+ * the board reserves for it.
+ */
 function Card({
   card,
   nowMinute,
@@ -208,79 +407,174 @@ function Card({
   onOpen: () => void;
 }) {
   const late = card.exceptions.includes("behind_schedule") || card.exceptions.includes("overdue");
+  const flagged = card.exceptions.length > 0;
   const window =
     card.window?.startMinute != null && card.window.endMinute != null
       ? `${minutesToClock(card.window.startMinute)}–${minutesToClock(card.window.endMinute)}`
       : null;
+  const recipient = card.delivery.contact?.name;
+  const parcels = card.parcels.reduce((n, p) => n + p.quantity, 0);
+  const needsDriver = card.status === "booked" || card.status === "assigned";
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className={`panel w-full p-3 text-left transition-shadow hover:shadow-md ${
-        late ? "border-l-2 border-l-[#C13B73]" : ""
+    <article
+      className={`group relative rounded-lg border bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-shadow hover:shadow-md ${
+        flagged ? "border-[#C13B73]/35" : "border-black/[0.06]"
       }`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <span className="font-mono text-xs font-medium">{card.waybill}</span>
-        {card.stopSequence != null && (
-          <span className="chip chip-outline shrink-0">#{card.stopSequence}</span>
-        )}
-      </div>
-      <div className="mt-1 truncate text-sm">
-        {card.delivery.address.suburb ?? card.delivery.address.formatted}
-      </div>
-      <div className="truncate text-xs text-muted">
-        from {card.collection.address.suburb ?? "—"} · {card.accountName}
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-1">
-        {card.driverName && <Chip tone="neutral">{card.driverName.split(" ")[0]}</Chip>}
-        {window && (
-          <Chip tone={late ? "bad" : card.window?.source === "pinned" ? "info" : "outline"}>
-            {window}
-          </Chip>
-        )}
-        {card.serviceLevelCode === "on_demand" && <Chip tone="warn">on demand</Chip>}
-      </div>
-      {card.exceptions.length > 0 && (
-        <div className="mt-2 space-y-0.5">
+      {flagged && (
+        <ul className="mb-2 space-y-0.5">
           {card.exceptions.map((e) => (
-            <div key={e} className="text-[11px] text-[#C13B73]">
+            <li key={e} className="flex items-center gap-1 text-[11px] font-medium text-[#C13B73]">
+              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                {EXCEPTION_ICON[e]}
+              </span>
               {BOARD_EXCEPTION_LABELS[e]}
               {e === "behind_schedule" && card.window?.endMinute != null && (
-                <span className="text-muted"> · {nowMinute - card.window.endMinute} min over</span>
+                <span className="font-normal text-muted">
+                  · {nowMinute - card.window.endMinute} min over
+                </span>
               )}
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </button>
+
+      <div className="flex items-baseline justify-between gap-2">
+        {/* The whole card opens it; this button carries the name for screen readers. */}
+        <button
+          type="button"
+          onClick={onOpen}
+          className="min-w-0 truncate text-left text-sm font-medium after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none"
+          aria-label={`${card.waybill}, ${card.delivery.address.suburb ?? card.delivery.address.formatted}`}
+        >
+          {card.delivery.address.suburb ?? card.delivery.address.formatted}
+        </button>
+        <span
+          className={`figure shrink-0 text-xs ${late ? "font-medium text-[#C13B73]" : "text-muted"}`}
+        >
+          {window ?? (card.serviceLevelCode === "on_demand" ? "On demand" : "Any time")}
+        </span>
+      </div>
+      <div className="mt-0.5 truncate text-xs text-muted">
+        {recipient ? `${recipient} · ` : ""}
+        {card.accountName}
+      </div>
+      <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted">
+        <span className="font-mono">{card.waybill}</span>
+        <span aria-hidden="true">·</span>
+        <span className="truncate">from {card.collection.address.suburb ?? "?"}</span>
+        {parcels > 1 && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className="figure whitespace-nowrap">{parcels} parcels</span>
+          </>
+        )}
+      </div>
+
+      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-black/[0.05] pt-2">
+        <div className="flex min-w-0 items-center gap-1.5 text-xs">
+          {card.driverName ? (
+            <>
+              <span
+                className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink text-[9px] font-medium text-white"
+                aria-hidden="true"
+              >
+                {initials(card.driverName)}
+              </span>
+              <span className="truncate">{card.driverName.split(" ")[0]}</span>
+              {card.stopSequence != null && (
+                <span className="figure whitespace-nowrap text-muted">
+                  · stop {card.stopSequence}
+                </span>
+              )}
+            </>
+          ) : needsDriver ? (
+            <button
+              type="button"
+              onClick={onOpen}
+              className="relative z-10 font-medium text-brand-pink hover:underline"
+            >
+              Assign a driver
+            </button>
+          ) : (
+            <span className="text-muted">No driver</span>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted">
+          {card.etaMinute != null && (
+            <span className="figure">ETA {minutesToClock(card.etaMinute)}</span>
+          )}
+          {/* Quick links sit above the card's own click target. */}
+          <Link
+            href={`/admin/shipments/${card.shipmentId}`}
+            className="relative z-10 grid h-6 w-6 place-items-center rounded hover:bg-black/[0.05] hover:text-ink"
+            title="Open shipment"
+            aria-label={`Open shipment ${card.waybill}`}
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              open_in_new
+            </span>
+          </Link>
+          {card.tripId && (
+            <Link
+              href={`/admin/trips/${card.tripId}`}
+              className="relative z-10 grid h-6 w-6 place-items-center rounded hover:bg-black/[0.05] hover:text-ink"
+              title={`Open trip ${card.tripReference ?? ""}`}
+              aria-label={`Open trip ${card.tripReference ?? ""}`}
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                route
+              </span>
+            </Link>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }
 
-function Rail({ d }: { d: BoardDriver }) {
+function Rail({
+  d,
+  selected,
+  onSelect,
+}: {
+  d: BoardDriver;
+  selected: boolean;
+  onSelect: () => void;
+}) {
   return (
-    <li className="px-5 py-3">
+    <li className={`px-5 py-3 ${selected ? "bg-black/[0.03]" : ""}`}>
       <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="truncate text-sm font-medium">{d.name}</div>
-          <div className="text-xs text-muted">{d.vehicleRegistration ?? "no vehicle"}</div>
-        </div>
+        <button
+          type="button"
+          onClick={onSelect}
+          aria-pressed={selected}
+          title={selected ? "Show every driver's cards" : `Show only ${d.name}'s cards`}
+          className="flex min-w-0 items-center gap-2.5 text-left"
+        >
+          <span
+            className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[11px] font-medium ${
+              selected ? "bg-ink text-white" : "bg-canvas text-ink"
+            }`}
+            aria-hidden="true"
+          >
+            {initials(d.name)}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-medium">{d.name}</span>
+            <span className="block text-xs text-muted">
+              {d.vehicleRegistration ?? "no vehicle"}
+            </span>
+          </span>
+        </button>
         <Chip tone={ACTIVITY_TONE[d.activity]}>{ACTIVITY_LABELS[d.activity]}</Chip>
       </div>
       {d.progress && (
-        <div className="mt-2">
+        <div className="mt-2.5">
           <div className="flex items-baseline justify-between text-xs">
-            <span className="text-muted">
-              {d.tripReference ? (
-                <Link href={`/admin/trips/${d.tripId}`} className="link-quiet">
-                  {d.tripReference}
-                </Link>
-              ) : (
-                "no trip"
-              )}
-            </span>
+            <span className="text-muted">{d.tripReference ?? "no trip"}</span>
             <span className="figure">
-              {d.progress.done}/{d.progress.total}
+              {d.progress.done}/{d.progress.total} stops
             </span>
           </div>
           <div className="mt-1 h-1 rounded bg-[#EDEDF0]">
@@ -296,7 +590,7 @@ function Rail({ d }: { d: BoardDriver }) {
       {d.currentStop && (
         <div className="mt-2 text-xs">
           <span className="text-muted">
-            {d.currentStop.kind === "collection" ? "collecting at" : "delivering to"}{" "}
+            {d.currentStop.kind === "collection" ? "Collecting at" : "Delivering to"}{" "}
           </span>
           {d.currentStop.address}
         </div>
@@ -306,11 +600,21 @@ function Rail({ d }: { d: BoardDriver }) {
           {d.behindCount} stop{d.behindCount === 1 ? "" : "s"} past its window
         </div>
       )}
-      {d.lastSeen && (
-        <div className="mt-1 text-[11px] text-muted">
-          seen {d.lastSeen.ageMinutes === 0 ? "just now" : `${d.lastSeen.ageMinutes} min ago`}
-        </div>
-      )}
+      <div className="mt-2 flex items-center gap-3 text-xs">
+        {d.tripId && (
+          <Link href={`/admin/trips/${d.tripId}`} className="link-quiet">
+            Trip
+          </Link>
+        )}
+        <Link href={`/admin/live?driver=${d.driverId}`} className="link-quiet">
+          Map
+        </Link>
+        {d.lastSeen && (
+          <span className="ml-auto text-[11px] text-muted">
+            seen {d.lastSeen.ageMinutes === 0 ? "just now" : `${d.lastSeen.ageMinutes} min ago`}
+          </span>
+        )}
+      </div>
     </li>
   );
 }

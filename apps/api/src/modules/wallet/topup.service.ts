@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, ilike, lt, or } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import type {
   CreateTopUpRequest,
@@ -7,12 +7,13 @@ import type {
   PaymentProviderName,
   TopUp,
 } from "@delicate/contracts";
-import { inboxMessages, topUps, type DbExecutor } from "@delicate/db";
+import { accounts, inboxMessages, topUps, type DbExecutor } from "@delicate/db";
 import { ENV, type Env } from "../../config/env.js";
 import { DbService } from "../../infra/db.module.js";
 import { AuditService } from "../../infra/audit.service.js";
 import { OutboxService } from "../../infra/outbox.service.js";
 import { AppError } from "../../common/errors.js";
+import { escapeLike } from "../../common/like.js";
 import { requestContext } from "../../common/request-context.js";
 import { WalletService } from "./wallet.service.js";
 import { LedgerService, cr, dr } from "../ledger/ledger.service.js";
@@ -37,6 +38,26 @@ export class TopUpService {
     @Inject(PAYMENT_PROVIDERS) providers: PaymentProvider[],
   ) {
     this.providers = new Map(providers.map((p) => [p.name, p]));
+  }
+
+  /** Top-ups by our reference or the gateway's, for the console's search box. */
+  async findByReference(term: string, limit: number) {
+    const like = `%${escapeLike(term)}%`;
+    return this.dbs.db
+      .select({
+        id: topUps.id,
+        reference: topUps.reference,
+        providerRef: topUps.providerRef,
+        status: topUps.status,
+        amountCents: topUps.amountCents,
+        accountId: topUps.accountId,
+        accountName: accounts.name,
+      })
+      .from(topUps)
+      .innerJoin(accounts, eq(accounts.id, topUps.accountId))
+      .where(or(ilike(topUps.reference, like), ilike(topUps.providerRef, like)))
+      .orderBy(desc(topUps.createdAt), desc(topUps.id))
+      .limit(limit);
   }
 
   async availableProviders(): Promise<PaymentProviderName[]> {

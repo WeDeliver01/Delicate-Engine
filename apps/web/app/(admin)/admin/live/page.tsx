@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { LiveDriver, LiveOperations, LiveStop } from "@delicate/contracts";
 import { api } from "@/lib/api";
@@ -32,6 +32,11 @@ const SEVERITY_TONE = { warning: "bad", tip: "warn", info: "info" } as const;
  */
 export default function LiveOpsPage() {
   const [selected, setSelected] = useState<string | null>(null);
+  // The dispatch board links here with ?driver=<id> to open on that driver.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("driver");
+    if (id) setSelected(id);
+  }, []);
 
   const live = useQuery({
     queryKey: ["admin", "live"],

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { AdminSearchResult } from "@delicate/contracts";
 import { SHIPMENT_STATUS_LABELS } from "@delicate/contracts";
 import { api } from "@/lib/api";
+import { rands } from "@/lib/money";
 import { useMe } from "@/components/use-me";
 import { signOut } from "@/lib/session";
 import {
@@ -191,6 +192,35 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           label: d.name,
           meta: [d.vehicleRegistration, d.phone].filter(Boolean).join(" · "),
           icon: "directions_car",
+        })),
+      },
+      {
+        group: "Invoices",
+        items: r.invoices.map((i) => ({
+          href: `/admin/billing?invoice=${i.id}`,
+          label: `${i.number} · ${rands(i.totalCents)}`,
+          meta: `${i.accountName} · ${i.status}`,
+          icon: "description",
+        })),
+      },
+      {
+        group: "Top-ups",
+        items: r.topUps.map((t) => ({
+          href: `/admin/accounts/${t.accountId}`,
+          label: `${t.reference} · ${rands(t.amountCents)}`,
+          meta: [t.accountName, t.status, t.providerRef].filter(Boolean).join(" · "),
+          icon: "account_balance_wallet",
+        })),
+      },
+      {
+        group: "Payouts",
+        items: r.payouts.map((p) => ({
+          href: `/admin/payments?proposal=${p.id}`,
+          label: `${p.reference} · ${rands(p.amountCents)}`,
+          meta: [p.kind.replace(/_/g, " "), p.status, p.externalReference]
+            .filter(Boolean)
+            .join(" · "),
+          icon: "payments",
         })),
       },
     ];
