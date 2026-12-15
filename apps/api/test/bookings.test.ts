@@ -565,7 +565,7 @@ describe("bookings & shipments", () => {
         .set("Authorization", `Bearer ${dispatcher}`)
         .send({ status: st, note: st === "delivered" ? "left with security" : undefined });
 
-    const bad = await status(s1!.id, "delivered"); // booked -> delivered is not allowed
+    const bad = await status(s1!.id, "failed"); // booked -> failed is not allowed, even for the office
     expect(bad.status).toBe(409);
     expect(bad.body.code).toBe("invalid_transition");
 

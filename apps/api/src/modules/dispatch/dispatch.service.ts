@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { and, asc, eq, inArray, isNotNull, isNull, lte, or } from "drizzle-orm";
 import {
+  OFFICE_TRANSITIONS,
   SHIPMENT_TRANSITIONS,
   type DeliverRequest,
   Driver,
@@ -512,7 +513,10 @@ export class DispatchService {
     });
   }
 
-  /** Dispatcher-driven status change; delivered/failed settle without a driver's earnings. */
+  /**
+   * Dispatcher-driven status change. Delivered and failed settle like the driver's own: the
+   * assigned driver, if there is one, is credited with their share on the planned kilometres.
+   */
   async adminStatus(
     shipmentId: string,
     to: ShipmentStatus,
@@ -541,6 +545,7 @@ export class DispatchService {
       const a = await this.assignment.activeAssignment(shipmentId, tx);
       await this.transition(tx, s, to, note ?? `Marked ${to} by dispatcher`, {
         deliveredAt: to === "delivered" ? new Date() : undefined,
+        office: true,
       });
       const plannedKm = a ? Number(a.plannedKm) : 0;
       await this.settlement.settle(tx, {
@@ -674,14 +679,17 @@ export class DispatchService {
       location?: { lat: number; lng: number } | null;
       deliveredAt?: Date;
       photoFileId?: string | null;
+      /** The office's wider set of moves; a driver's request never sets this. */
+      office?: boolean;
     },
   ) {
-    if (!SHIPMENT_TRANSITIONS[s.status].includes(to)) {
+    const table = meta.office ? OFFICE_TRANSITIONS : SHIPMENT_TRANSITIONS;
+    if (!table[s.status].includes(to)) {
       throw AppError.conflict(
         "invalid_transition",
         `cannot move a shipment from ${s.status} to ${to}`,
         {
-          allowed: SHIPMENT_TRANSITIONS[s.status],
+          allowed: table[s.status],
         },
       );
     }
