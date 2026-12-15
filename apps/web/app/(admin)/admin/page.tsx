@@ -248,7 +248,7 @@ export default function CommandCentre() {
             <QuickAction href="/admin/shipments" icon="search" label="Find a shipment" />
             {runsTheDay && <QuickAction href="/admin/live" icon="my_location" label="Live map" />}
             {seesMoney && (
-              <QuickAction href="/admin/treasury" icon="savings" label="View treasury" />
+              <QuickAction href="/admin/finance" icon="savings" label="Finance overview" />
             )}
             <QuickAction href="/admin/accounts" icon="apartment" label="Customers" />
           </div>

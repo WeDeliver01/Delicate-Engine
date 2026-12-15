@@ -34,6 +34,7 @@ export * from "./dto/waybill.js";
 export * from "./dto/service-access.js";
 export * from "./dto/operations.js";
 export * from "./dto/search.js";
+export * from "./dto/finance.js";
 export * from "./operations.js";
 export * from "./live-ops.js";
 export * from "./dto/live-tracking.js";

@@ -71,10 +71,11 @@ const NAV: NavSection[] = [
         ],
       },
       {
-        href: "/admin/treasury",
+        href: "/admin/finance",
         label: "Finance",
         icon: "account_balance",
         tabs: [
+          { href: "/admin/finance", label: "Overview" },
           { href: "/admin/treasury", label: "Treasury" },
           { href: "/admin/payments", label: "Payments" },
           { href: "/admin/billing", label: "Billing" },

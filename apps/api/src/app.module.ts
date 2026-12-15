@@ -22,6 +22,7 @@ import { OperationsModule } from "./modules/operations/operations.module.js";
 import { TreasuryModule } from "./modules/treasury/treasury.module.js";
 import { PaymentsModule } from "./modules/payments/payments.module.js";
 import { BillingModule } from "./modules/billing/billing.module.js";
+import { FinanceModule } from "./modules/finance/finance.module.js";
 import { NotificationModule } from "./modules/notifications/notification.module.js";
 import { AddressBookModule } from "./modules/address-book/address-book.module.js";
 import { LoyaltyModule } from "./modules/loyalty/loyalty.module.js";
@@ -81,6 +82,7 @@ export class AppModule {
         TreasuryModule,
         PaymentsModule,
         BillingModule,
+        FinanceModule,
         NotificationModule,
         AddressBookModule,
         LoyaltyModule,
