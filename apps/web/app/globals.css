@@ -624,6 +624,30 @@ h6 {
   }
 }
 
+/*
+  Printed documents: estimates and quotations. Read on paper and in PDF viewers at small sizes,
+  so the type is larger and nothing is pale grey. Shared by the public estimate and the portal
+  quotation, so it is deliberately outside the app and marketing scopes.
+*/
+.doc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #1a1a1a;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+/* Under .doc so the public site's own heading styles (.marketing h2) cannot pale them. */
+.doc .doc-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #3a3a3c;
+}
+.doc .doc-quiet {
+  color: #3a3a3c;
+}
+
 /* A waybill, a reference or an amount must never break across lines. */
 table .font-mono,
 table .figure {

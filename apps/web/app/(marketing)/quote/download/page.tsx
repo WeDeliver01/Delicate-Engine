@@ -56,7 +56,7 @@ export default function EstimateDownloadPage() {
         </button>
       </div>
 
-      <article className="rounded-xl border border-line bg-white p-8 text-[13px] print:rounded-none print:border-0 print:p-0">
+      <article className="rounded-xl border border-line bg-white p-8 doc print:rounded-none print:border-0 print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b-2 border-ink pb-4">
           <div>
             <div className="font-display text-xl font-extrabold tracking-tight">
@@ -64,42 +64,42 @@ export default function EstimateDownloadPage() {
             </div>
             {company.data && (
               <>
-                <div className="mt-1 text-[#6B6661]">{company.data.address.formatted}</div>
-                <div className="text-[#6B6661]">
+                <div className="mt-1 doc-quiet">{company.data.address.formatted}</div>
+                <div className="doc-quiet">
                   {company.data.email} · {company.data.phone}
                 </div>
                 {company.data.vatNumber && (
-                  <div className="text-muted">VAT no. {company.data.vatNumber}</div>
+                  <div className="doc-quiet">VAT no. {company.data.vatNumber}</div>
                 )}
               </>
             )}
           </div>
           <div className="text-right">
             <div className="font-display text-lg font-bold tracking-wide">ESTIMATE</div>
-            <div className="mt-1 text-muted">
+            <div className="mt-1 doc-quiet">
               {new Date(pending.createdAt).toLocaleString("en-ZA")}
             </div>
-            <div className="text-muted">Today's standard rates</div>
+            <div className="doc-quiet">Today's standard rates</div>
           </div>
         </header>
 
         <section className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-line p-3 print:rounded-none">
-            <p className="label-mini">Collect from</p>
+          <div className="rounded-xl border border-black/[0.12] p-3.5 print:rounded-none">
+            <p className="doc-label">Collect from</p>
             <p className="mt-1">{pending.collection.formatted}</p>
           </div>
-          <div className="rounded-xl border border-line p-3 print:rounded-none">
-            <p className="label-mini">Service</p>
+          <div className="rounded-xl border border-black/[0.12] p-3.5 print:rounded-none">
+            <p className="doc-label">Service</p>
             <p className="mt-1 font-medium">{pending.serviceLevelName}</p>
-            <p className="text-[#6B6661]">{pending.packageTypeName}</p>
+            <p className="doc-quiet">{pending.packageTypeName}</p>
           </div>
           {company.data?.bank.accountNumber && (
-            <div className="rounded-xl border border-line p-3 sm:col-span-2 print:rounded-none">
-              <p className="label-mini">Banking details</p>
-              <p className="mt-1 text-[#6B6661]">
+            <div className="rounded-xl border border-black/[0.12] p-3.5 sm:col-span-2 print:rounded-none">
+              <p className="doc-label">Banking details</p>
+              <p className="mt-1 doc-quiet">
                 {company.data.bank.bankName} · {company.data.bank.accountName}
               </p>
-              <p className="figure text-[#6B6661]">
+              <p className="figure doc-quiet">
                 {company.data.bank.accountNumber} · branch {company.data.bank.branchCode}
               </p>
             </div>
@@ -107,18 +107,18 @@ export default function EstimateDownloadPage() {
         </section>
 
         <section className="mt-5">
-          <h2 className="label-mini">Deliveries</h2>
+          <h2 className="doc-label">Deliveries</h2>
           <table className="mt-2 w-full border-collapse text-left">
             <thead>
-              <tr className="border-y border-line text-[11px] uppercase tracking-wide text-muted">
-                <th className="py-1.5 pr-2 font-medium">#</th>
-                <th className="py-1.5 font-medium">Deliver to</th>
+              <tr className="doc-label border-y border-black/[0.12]">
+                <th className="py-1.5 pr-2 font-semibold">#</th>
+                <th className="py-1.5 font-semibold">Deliver to</th>
               </tr>
             </thead>
             <tbody>
               {pending.drops.map((d, i) => (
-                <tr key={i} className="border-b border-[#F0EDE9]">
-                  <td className="py-1.5 pr-2 text-muted">{i + 1}</td>
+                <tr key={i} className="border-b border-black/[0.08]">
+                  <td className="py-1.5 pr-2 doc-quiet">{i + 1}</td>
                   <td className="py-1.5">{d.formatted}</td>
                 </tr>
               ))}
@@ -127,16 +127,17 @@ export default function EstimateDownloadPage() {
         </section>
 
         <section className="mt-5 sm:w-1/2 sm:ml-auto">
-          <Breakdown b={pending.breakdown} />
-          <div className="mt-2 flex items-center justify-between border-t-2 border-ink pt-2">
-            <span className="font-semibold">Total</span>
-            <span className="figure text-lg font-extrabold">
+          <Breakdown doc b={pending.breakdown} />
+          <div className="mt-3 flex items-center justify-between border-t-2 border-ink pt-2.5">
+            <span className="text-base font-bold">Total</span>
+            <span className="figure text-xl font-extrabold">
               {rands(pending.breakdown.totalCents)}
             </span>
           </div>
+          <p className="doc-quiet mt-1 text-right text-[12px]">Includes collection and delivery.</p>
         </section>
 
-        <footer className="mt-6 border-t border-line pt-3 text-[10px] leading-relaxed text-muted">
+        <footer className="mt-6 border-t border-line pt-3 text-[11.5px] leading-relaxed doc-quiet">
           This is an unsaved estimate on our standard rates, not a bookable quote: account holders
           may have negotiated pricing, and distances are approximate until the booking is made.
           Prices are in South African Rand.
