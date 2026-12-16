@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import {
+  BOOKINGS_CLOSED_MESSAGE,
   OFFICE_TRANSITIONS,
   SHIPMENT_TRANSITIONS,
   feasibleGapMinutes,
@@ -642,12 +643,6 @@ export class BookingService {
   // ── reads ───────────────────────────────────────────────────────────────────
 
   /**
-   * The booking a previous attempt with this key already created, if there was one.
-   *
-   * `create` does this check too, but a caller that must quote before it can book needs the
-   * answer *before* paying for a routing call it would only throw away.
-   */
-  /**
    * Refuse new work while the operator has bookings switched off.
    *
    * Checked after the idempotency replay on purpose: a booking made before the switch was
@@ -657,9 +652,15 @@ export class BookingService {
    */
   async assertTakingBookings(): Promise<void> {
     const intake = await this.settings.get("booking.intake");
-    if (!intake.open) throw AppError.conflict("bookings_closed", intake.message);
+    if (!intake.open) throw AppError.conflict("bookings_closed", BOOKINGS_CLOSED_MESSAGE);
   }
 
+  /**
+   * The booking a previous attempt with this key already created, if there was one.
+   *
+   * `create` does this check too, but a caller that must quote before it can book needs the
+   * answer *before* paying for a routing call it would only throw away.
+   */
   async findByIdempotencyKey(accountId: string, key: string): Promise<Booking | null> {
     const row = await this.dbs.db.query.bookings.findFirst({
       where: and(eq(bookings.accountId, accountId), eq(bookings.idempotencyKey, key)),

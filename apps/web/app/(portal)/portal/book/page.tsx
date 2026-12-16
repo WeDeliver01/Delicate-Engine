@@ -4,16 +4,17 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type {
-  Address,
-  Booking,
-  CatalogResponse,
-  PackageType,
-  Quote,
-  PublicSlotAvailability,
-  TimedWindow,
-  PublicWindowBandAvailability,
-  WalletSummary,
+import {
+  BOOKINGS_CLOSED_MESSAGE,
+  type Address,
+  type Booking,
+  type CatalogResponse,
+  type PackageType,
+  type Quote,
+  type PublicSlotAvailability,
+  type TimedWindow,
+  type PublicWindowBandAvailability,
+  type WalletSummary,
 } from "@delicate/contracts";
 import { useMe } from "@/components/use-me";
 import { InfoHint } from "@/components/ui";
@@ -551,7 +552,7 @@ function Book() {
         </header>
         <section className="panel p-5">
           <h2 className="section-title">Bookings are closed</h2>
-          <p className="lede mt-1">{catalog.data.bookingIntake.message}</p>
+          <p className="lede mt-1">{BOOKINGS_CLOSED_MESSAGE}</p>
           <Link href="/portal/shipments" className="btn btn-primary mt-4">
             See your deliveries
           </Link>

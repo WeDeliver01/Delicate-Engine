@@ -293,9 +293,7 @@ describe("service access", () => {
 
     it("refuses while bookings are switched off, before pricing anything", async () => {
       const client = await newClient();
-      await h.app
-        .get(SettingsService)
-        .set("booking.intake", { open: false, message: "Closed until further notice." });
+      await h.app.get(SettingsService).set("booking.intake", { open: false });
       const res = await h
         .http()
         .post("/v1/service/bookings")

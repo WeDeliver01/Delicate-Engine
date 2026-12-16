@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  BOOKINGS_CLOSED_MESSAGE,
   driverEarningCents,
   fuelCostCentsPerKm,
   variableCostCentsPerKm,
@@ -13,6 +14,7 @@ import {
   type BookingIntake,
   type BookingLimits,
   type SettlementRules,
+  type SiteMessage,
   type VatSettings,
 } from "@delicate/contracts";
 import { api, ApiRequestError } from "@/lib/api";
@@ -45,11 +47,12 @@ export default function AdminSettings() {
   const canWrite = me.data?.user.platformRole === "super_admin";
 
   // Each group saves separately, so the audit trail says which numbers actually changed.
-  const saved_ = (label: string) => () => {
+  const done = (what: string) => {
     setError(null);
-    setSaved(`${label} saved.`);
+    setSaved(what);
     void qc.invalidateQueries({ queryKey: ["admin"] });
   };
+  const saved_ = (label: string) => () => done(`${label} saved.`);
   const company = useMutation({
     mutationFn: (body: CompanyTaxProfile) =>
       api("/v1/admin/settings/company-profile", { method: "PUT", json: body }),
@@ -82,7 +85,15 @@ export default function AdminSettings() {
   const bookingIntake = useMutation({
     mutationFn: (body: BookingIntake) =>
       api("/v1/admin/settings/booking-intake", { method: "PUT", json: body }),
-    onSuccess: saved_("Taking bookings"),
+    onSuccess: (_, body) =>
+      done(body.open ? "You are online." : "You are offline. New bookings are refused."),
+    onError,
+  });
+  const siteMessage = useMutation({
+    mutationFn: (body: SiteMessage) =>
+      api("/v1/admin/settings/site-message", { method: "PUT", json: body }),
+    onSuccess: (_, body) =>
+      done(body.visible ? "Message saved for every page." : "Message taken down."),
     onError,
   });
   const settlement = useMutation({
@@ -119,13 +130,15 @@ export default function AdminSettings() {
         </p>
       )}
 
-      <Readiness readiness={s.data.readiness} />
-
-      <BookingIntakeCard
-        initial={s.data.bookingIntake}
-        disabled={!canWrite || bookingIntake.isPending}
-        onSave={(v) => bookingIntake.mutate(v)}
+      <SiteStatusCard
+        open={s.data.bookingIntake.open}
+        message={s.data.siteMessage}
+        disabled={!canWrite || bookingIntake.isPending || siteMessage.isPending}
+        onOpen={(open) => bookingIntake.mutate({ open })}
+        onMessage={(v) => siteMessage.mutate(v)}
       />
+
+      <Readiness readiness={s.data.readiness} />
 
       <CompanyCard
         initial={s.data.company}
@@ -414,46 +427,104 @@ function OperationsCard({
 }
 
 /**
- * The doors. First on the page because, while they are shut, nothing else here matters to a
- * customer: every new booking is refused on every channel and the whole site says why.
+ * Whether we are open, and what the whole site is being told. First on the page because, while
+ * we are offline, nothing else here matters to a customer.
+ *
+ * Two controls that never touch each other: going offline needs no wording, and a message can
+ * go up while bookings carry on. Both act when pressed rather than waiting for a Save, since
+ * the state on screen has to be the state customers are in.
  */
-function BookingIntakeCard({
-  initial,
+function SiteStatusCard({
+  open,
+  message,
   disabled,
-  onSave,
+  onOpen,
+  onMessage,
 }: {
-  initial: BookingIntake;
+  open: boolean;
+  message: SiteMessage;
   disabled: boolean;
-  onSave: (v: BookingIntake) => void;
+  onOpen: (open: boolean) => void;
+  onMessage: (v: SiteMessage) => void;
 }) {
-  const [v, setV] = useState(initial);
-  useEffect(() => setV(initial), [initial]);
+  const [text, setText] = useState(message.message);
+  useEffect(() => setText(message.message), [message.message]);
+  const draft = text.trim();
+  const unchanged = message.visible && draft === message.message;
+
   return (
-    <Card
-      title="Taking bookings"
-      hint="Closing refuses every new booking, the portal, the console and integrations, and shows your message across the top of every page within about a minute. Bookings already made carry on as normal."
-      disabled={disabled || v.message.trim().length === 0}
-      onSave={() => onSave({ ...v, message: v.message.trim() })}
-    >
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={v.open}
-          onChange={(e) => setV({ ...v, open: e.target.checked })}
-        />
-        We are taking new bookings
-      </label>
-      <label className="mt-4 block">
-        <span className="label-mini block">Message shown while closed</span>
+    <section className="panel">
+      <div className="panel-head">
+        <div className="min-w-0 flex-1">
+          <h2 className="section-title">{open ? "You are online" : "You are offline"}</h2>
+          <p className="mt-0.5 text-sm text-muted">
+            {open
+              ? "Customers, the console and integrations can all make new bookings."
+              : `Every new booking is refused, and every page says “${BOOKINGS_CLOSED_MESSAGE}” Bookings already made carry on as normal.`}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={open}
+          aria-label="Taking new bookings"
+          disabled={disabled}
+          onClick={() => onOpen(!open)}
+          className={`flex h-10 w-[112px] shrink-0 items-center rounded-full p-1 text-sm font-semibold text-white transition-colors disabled:opacity-45 ${
+            open ? "flex-row-reverse bg-[#1B7F4B]" : "bg-subtle"
+          }`}
+        >
+          <span aria-hidden="true" className="h-8 w-8 shrink-0 rounded-full bg-white shadow" />
+          <span className="flex-1 text-center">{open ? "Online" : "Offline"}</span>
+        </button>
+      </div>
+
+      <div className="panel-body">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-medium" id="site-message-label">
+            Site-wide message
+          </h3>
+          <span className={message.visible ? "chip chip-good" : "chip chip-neutral"}>
+            {message.visible ? "showing" : "not showing"}
+          </span>
+        </div>
+        <p className="mt-1 text-sm text-muted">
+          Shown across the top of every page to everyone: customers, drivers, the office and
+          visitors. Works whether you are online or offline, and can take about a minute to reach
+          people.
+        </p>
         <textarea
-          className="input mt-1 w-full"
+          aria-labelledby="site-message-label"
+          className="input mt-3 w-full"
           rows={2}
-          maxLength={500}
-          value={v.message}
-          onChange={(e) => setV({ ...v, message: e.target.value })}
+          maxLength={300}
+          placeholder="We are closed on 25 and 26 December. Deliveries resume on the 27th."
+          value={text}
+          disabled={disabled}
+          onChange={(e) => setText(e.target.value)}
         />
-      </label>
-    </Card>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={disabled || draft.length === 0 || unchanged}
+            onClick={() => onMessage({ visible: true, message: draft })}
+          >
+            {message.visible ? "Update message" : "Show on every page"}
+          </button>
+          {message.visible && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={disabled}
+              onClick={() => onMessage({ ...message, visible: false })}
+            >
+              Take it down
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
