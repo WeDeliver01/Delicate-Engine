@@ -12,8 +12,8 @@ driver earning and treasury allocation begins here and is accounted for here.
 
 ```
 apps/api        NestJS engine — HTTP API (dist/main.js) and worker (dist/worker.js)
-apps/web        Next.js — marketing site, customer portal, ops console
-apps/driver     Expo (React Native) driver app for iOS and Android
+apps/web        Next.js — marketing site, customer portal, ops console, driver web app (/driver)
+apps/driver     Expo (React Native) driver app, not in the stores yet; drivers use /driver on the web
 packages/contracts  Zod schemas shared by every app: DTOs, enums, domain events
 packages/db     Drizzle schema, SQL migrations, seed
 packages/config shared tsconfig presets

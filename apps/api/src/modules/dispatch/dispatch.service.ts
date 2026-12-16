@@ -432,7 +432,8 @@ export class DispatchService {
       });
 
       const plannedKm = Number(a.plannedKm);
-      const actualKm = input.actualKm ?? (await this.measuredKm(driver.id, s.id, plannedKm));
+      const actualKm =
+        input.actualKm ?? (await this.measuredKm(driver.id, s.id, plannedKm, input.location));
       await this.outbox.emit(
         tx,
         "delivery.completed",
@@ -487,7 +488,7 @@ export class DispatchService {
         { location: input.location, photoFileId },
       );
       const plannedKm = Number(a.plannedKm);
-      const actualKm = await this.measuredKm(driver.id, s.id, plannedKm);
+      const actualKm = await this.measuredKm(driver.id, s.id, plannedKm, input.location);
       await this.outbox.emit(
         tx,
         "delivery.failed",
@@ -728,18 +729,31 @@ export class DispatchService {
     await this.bookingsSvc.rollUpBooking(tx, s.bookingId);
   }
 
-  /** Actual km: the driver's GPS trail since collection, else the plan. */
+  /**
+   * Actual km: the driver's GPS trail since collection, else the plan.
+   *
+   * A trail with a drive missing from it counts as no trail. The web driver app cannot report
+   * while the driver is in Maps, and paying fuel on the straight line across that gap would
+   * leave every driver using it short.
+   */
   private async measuredKm(
     driverId: string,
     shipmentId: string,
     plannedKm: number,
+    endedAt: { lat: number; lng: number } | null,
   ): Promise<number> {
     const collected = await this.dbs.db.query.shipmentEvents.findFirst({
       where: and(eq(shipmentEvents.shipmentId, shipmentId), eq(shipmentEvents.status, "collected")),
       orderBy: asc(shipmentEvents.occurredAt),
     });
     if (!collected) return plannedKm;
-    const km = await this.fleet.trailDistanceKm(driverId, collected.occurredAt, new Date());
+    const startedAt =
+      (collected.metadata as { location?: { lat: number; lng: number } | null } | null)?.location ??
+      null;
+    const km = await this.fleet.measuredTrailKm(driverId, collected.occurredAt, new Date(), {
+      startedAt,
+      endedAt,
+    });
     return km && km > 0 ? km : plannedKm;
   }
 }

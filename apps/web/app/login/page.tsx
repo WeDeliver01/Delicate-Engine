@@ -21,6 +21,7 @@ function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
+  const driver = next === "/driver" || next.startsWith("/driver?");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [devToken, setDev] = useState("");
@@ -75,13 +76,17 @@ function LoginForm() {
   return (
     <AuthShell
       title="Sign in"
-      lede="Your deliveries, wallet and invoices."
+      lede={
+        driver
+          ? "Driver sign-in. Use the email address the office has for you."
+          : "Your deliveries, wallet and invoices."
+      }
       footer={
         supabaseEnabled ? (
           <>
-            New to Delicate Courier?{" "}
+            {driver ? "First time signing in?" : "New to Delicate Courier?"}{" "}
             <Link href={`/signup?next=${encodeURIComponent(next)}`} className="link-accent">
-              Create an account
+              {driver ? "Create your login" : "Create an account"}
             </Link>
           </>
         ) : (

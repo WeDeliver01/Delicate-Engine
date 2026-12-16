@@ -73,15 +73,21 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
     it is simply not one of their own.
   */
   const needsOnboarding = Boolean(me.data) && me.data!.accounts.length === 0 && !me.data!.actingAs;
+  // A driver has no customer account and never will: asking one to name a business is the wrong
+  // page. One who also sends parcels of their own has an account, and stays here like anybody.
+  const isDriver = me.data?.user.platformRole === "driver";
   useEffect(() => {
-    if (needsOnboarding && pathname !== ONBOARDING) router.replace(ONBOARDING);
-  }, [needsOnboarding, pathname, router]);
+    if (!needsOnboarding) return;
+    if (isDriver) router.replace("/driver");
+    else if (pathname !== ONBOARDING) router.replace(ONBOARDING);
+  }, [needsOnboarding, isDriver, pathname, router]);
 
   if (me.isLoading) return <Centered>Loading your account…</Centered>;
   if (me.error) return <Centered>Could not load your profile: {me.error.message}</Centered>;
   if (!me.data) return null;
   // Hold the frame back for the one render between deciding to redirect and arriving, rather
   // than flashing an empty dashboard on the way past.
+  if (needsOnboarding && isDriver) return <Centered>Opening your deliveries…</Centered>;
   if (needsOnboarding && pathname !== ONBOARDING) return <Centered>Setting you up…</Centered>;
 
   const { user, accounts } = me.data;
@@ -94,7 +100,14 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       title="Delicate Courier"
       subtitle={active ? active.name : "Customer portal"}
       nav={NAV}
-      workspaces={user.platformRole ? WORKSPACES : undefined}
+      workspaces={user.platformRole && !isDriver ? WORKSPACES : undefined}
+      aside={
+        isDriver ? (
+          <a href="/driver" className="link-quiet block text-xs">
+            My deliveries →
+          </a>
+        ) : null
+      }
       topAction={
         // The dashboard and the booking page already lead with this action.
         pathname === "/portal" || pathname.startsWith("/portal/book") ? null : (

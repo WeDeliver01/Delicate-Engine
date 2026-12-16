@@ -16,6 +16,7 @@ import type {
   UpsertVehicleRequest,
   Vehicle,
 } from "@delicate/contracts";
+import { measuredTrailKm } from "@delicate/contracts";
 import {
   driverDevices,
   driverLocationHistory,
@@ -586,6 +587,36 @@ export class FleetService {
     for (let i = 1; i < rows.length; i++)
       km += haversineKm(rows[i - 1]!.location as LatLng, rows[i]!.location as LatLng);
     return Math.round(km * 100) / 100;
+  }
+
+  /**
+   * Distance to pay on: the same trail, but only when it was watched the whole way.
+   *
+   * Null when the phone went quiet while the van moved, which is what a browser does behind
+   * Maps. `trailDistanceKm` stays as it is for the live board, where a low figure is harmless.
+   */
+  async measuredTrailKm(
+    driverId: string,
+    from: Date,
+    to: Date,
+    ends: { startedAt: LatLng | null; endedAt: LatLng | null },
+  ): Promise<number | null> {
+    const rows = await this.dbs.db
+      .select({ location: driverLocationHistory.location, at: driverLocationHistory.recordedAt })
+      .from(driverLocationHistory)
+      .where(
+        and(
+          eq(driverLocationHistory.driverId, driverId),
+          gte(driverLocationHistory.recordedAt, from),
+          lte(driverLocationHistory.recordedAt, to),
+        ),
+      );
+    return measuredTrailKm({
+      points: rows.map((r) => ({ location: r.location as LatLng, at: r.at })),
+      from,
+      to,
+      ...ends,
+    });
   }
 
   // ── fuel & files ────────────────────────────────────────────────────────────

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { mailtoUrl, mapsPinUrl, mapsWebUrl, navigationUrl, smsUrl, telUrl } from "./handoff.js";
+import {
+  browserNavigationUrl,
+  mailtoUrl,
+  mapsPinUrl,
+  mapsWebUrl,
+  navigationUrl,
+  smsUrl,
+  telUrl,
+} from "./handoff.js";
 
 const MENLYN = { lat: -25.7826, lng: 28.2755, label: "Honey Bee, Menlyn" };
 
@@ -61,5 +69,18 @@ describe("mailtoUrl", () => {
     expect(url).toContain("mailto:jane@example.com");
     expect(url).toContain("subject=Your%20delivery%20%26%20you");
     expect(url).toContain("body=Line%20one%0ALine%20two");
+  });
+});
+
+describe("browserNavigationUrl", () => {
+  it("opens Apple Maps on an iPhone, without a page to come back from", () => {
+    expect(browserNavigationUrl(MENLYN, "ios")).toMatch(/^maps:\/\//);
+  });
+
+  it("uses a link that resolves with or without the app everywhere else", () => {
+    const url = browserNavigationUrl(MENLYN, "android");
+    expect(url).toMatch(/^https:\/\/www\.google\.com\/maps\/dir\//);
+    expect(url).toContain("destination=-25.7826,28.2755");
+    expect(url).toContain("dir_action=navigate");
   });
 });

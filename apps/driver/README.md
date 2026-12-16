@@ -3,6 +3,11 @@
 The app a driver carries: their day's stops, proof of delivery, fuel, and the position trail
 that the engine settles distance against and that customers see as a live ETA.
 
+**Drivers use the web app today**, at `/driver` on the site (`apps/web/components/driver`,
+`apps/web/lib/driver`). This native app is kept for when it can go to the App Store and Play Store.
+Both talk to the same `/v1/driver/*` endpoints and share their queue and navigation rules through
+`@delicate/contracts/driver`, so change those there. See §5 of `docs/DRIVER-WORKFLOW.md`.
+
 ## Signing in
 
 Email and password, the same Supabase identity the office uses. The engine links the signed-in

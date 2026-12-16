@@ -156,7 +156,7 @@ Follow the van: {{liveUrl}}
     channel: "sms",
     audience: "customer",
     subject: null,
-    body: `Hi, this is {{driverName}} from {{companyName}}. I {{eta}} to collect {{waybill}}.`,
+    body: `Hi from {{companyName}}. Your driver {{driverName}} {{eta}} to collect {{waybill}}.`,
   },
   {
     kind: "shipment.collection_arriving",

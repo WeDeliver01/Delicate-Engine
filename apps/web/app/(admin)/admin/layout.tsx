@@ -147,7 +147,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pending = useQuery({
     queryKey: ["admin", "changes", "pending-count"],
     queryFn: () => api<{ count: number }>("/v1/admin/changes/pending-count"),
-    enabled: !!me.data?.user.platformRole,
+    enabled: !!me.data?.user.platformRole && me.data.user.platformRole !== "driver",
     refetchInterval: 60_000,
   });
 
@@ -230,13 +230,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     if (me.error?.status === 401) router.replace("/login?next=/admin");
     if (me.data && !me.data.user.platformRole) router.replace("/portal");
+    // A driver holds a platform role too, but nothing in here is theirs to open.
+    if (me.data?.user.platformRole === "driver") router.replace("/driver");
   }, [me.error, me.data, router]);
 
   const user = me.data?.user;
   // Narrowed into a local so the role is non-null below; reading it off `me.data` again would
   // lose the check as far as the compiler is concerned.
   const platformRole = user?.platformRole;
-  if (!user || !platformRole) return null;
+  if (!user || !platformRole || platformRole === "driver") return null;
 
   return (
     <AppShell

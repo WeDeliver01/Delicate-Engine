@@ -1,5 +1,7 @@
 "use client";
 
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { DRIVER_SNAPSHOT_KEY } from "./driver/snapshot";
 import { getSupabase } from "./supabase";
 
 const DEV_TOKEN_KEY = "delicate.devToken";
@@ -20,6 +22,17 @@ export async function getAccessToken(): Promise<string | null> {
   return safeGet(DEV_TOKEN_KEY);
 }
 
+/**
+ * Signed in, but the hourly renewal could not be reached, so there is no token to send. Not the
+ * same as signed out: the session is kept and the next attempt may well succeed.
+ */
+export async function signInOutOfReach(): Promise<boolean> {
+  const supabase = getSupabase();
+  if (!supabase) return false;
+  const { data, error } = await supabase.auth.getSession();
+  return !data.session && isAuthRetryableFetchError(error);
+}
+
 export function setDevToken(token: string | null): void {
   safeSet(DEV_TOKEN_KEY, token);
 }
@@ -28,6 +41,8 @@ export async function signOut(): Promise<void> {
   const supabase = getSupabase();
   if (supabase) await supabase.auth.signOut();
   safeSet(DEV_TOKEN_KEY, null);
+  // A driver's saved day holds recipients' names and numbers. It leaves with them.
+  safeSet(DRIVER_SNAPSHOT_KEY, null);
   setActiveAccountId(null);
 }
 
