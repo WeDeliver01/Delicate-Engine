@@ -1,7 +1,11 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import {
+  auditLog,
   driverDevices as driverDevicesTable,
+  journals as journalsTable,
+  outboxMessages,
+  settlements as settlementsTable,
   shipmentEvents as shipmentEventsTable,
   users,
   walletEntries,
@@ -18,6 +22,7 @@ import type {
 import { createHarness, USERS, type Harness } from "./harness.js";
 import { WalletService } from "../src/modules/wallet/wallet.service.js";
 import { Clock } from "../src/infra/clock.js";
+import { OutboxService } from "../src/infra/outbox.service.js";
 import { LedgerService } from "../src/modules/ledger/ledger.service.js";
 
 const MENLYN = { lat: -25.7826, lng: 28.2755 };
@@ -958,6 +963,189 @@ describe("fleet, dispatch & settlement", () => {
       .send({ expoPushToken: token })
       .expect(204);
     expect(await h.db.db.$count(driverDevicesTable)).toBe(0);
+  });
+
+  describe("what a failed delivery costs the customer", () => {
+    type Reason = "recipient_unavailable" | "wrong_address" | "refused" | "damaged" | "other";
+
+    /** A booking in the driver's hands, its money moved at booking first or not. */
+    async function inTheVan(opts: { presettled: boolean; drops?: number }): Promise<Booking> {
+      const b = await book("on_demand", opts.drops ?? 1);
+      // The worker moves the money on `booking.confirmed`. Without a tick it has not run yet.
+      if (opts.presettled) expect(await h.dispatcher.tick()).toBeGreaterThan(0);
+      for (const s of b.shipments)
+        await h
+          .http()
+          .post(`/v1/admin/dispatch/shipments/${s.id}/assign`)
+          .set(asDispatcher())
+          .send({ driverId: driver.id })
+          .expect(201);
+      await h
+        .http()
+        .post("/v1/driver/collect")
+        .set(asDriver())
+        .send({ bookingId: b.id })
+        .expect(201);
+      return b;
+    }
+
+    const fail = (shipmentId: string, reason: Reason) =>
+      h.http().post("/v1/driver/fail").set(asDriver()).send({ shipmentId, reason });
+    const walletNow = async () =>
+      (await h.http().get("/v1/account/wallet").set(asOwner())).body as WalletSummary;
+    const settlementRow = async (shipmentId: string) =>
+      (await h.db.db.query.settlements.findFirst({
+        where: eq(settlementsTable.shipmentId, shipmentId),
+      }))!;
+    const journalCount = () => h.db.db.$count(journalsTable);
+
+    /** The books sum to zero, and what they say we owe the customer is what the wallet shows. */
+    async function expectBooksToAgree() {
+      expect((await ledger.trialBalance()).totalCents).toBe(0);
+      const owed = -(await ledger.balance("CUSTOMER_PREPAID_LIABILITY", "account", accountId));
+      expect(owed).toBe((await walletNow()).balanceCents);
+      expect((await wallet.verify(accountId)).ok).toBe(true);
+    }
+
+    const POLICY: [Reason, "charge" | "refund" | "review"][] = [
+      ["recipient_unavailable", "charge"],
+      ["wrong_address", "charge"],
+      ["refused", "charge"],
+      ["damaged", "refund"],
+      ["other", "review"],
+    ];
+
+    for (const presettled of [true, false]) {
+      describe(presettled ? "charged at booking" : "failed before the worker charged it", () => {
+        it.each(POLICY)("%s: %s, once, however often the phone asks", async (reason, verdict) => {
+          const b = await inTheVan({ presettled });
+          const id = b.shipments[0]!.id;
+          expect((await walletNow()).balanceCents).toBe(500_000 - (presettled ? b.totalCents : 0));
+
+          expect((await fail(id, reason)).body.status).toBe("failed");
+
+          const refunded = verdict === "refund";
+          const row = await settlementRow(id);
+          expect(row.rulesSnapshot).toMatchObject({ failureReason: reason, verdict });
+          expect(row.outcome).toBe("failed");
+          expect(row.revenueCents).toBe(refunded ? 0 : b.breakdown.subtotalCents);
+          expect(row.vatCents).toBe(refunded ? 0 : b.breakdown.vatCents);
+
+          const after = await walletNow();
+          expect(after.balanceCents).toBe(refunded ? 500_000 : 500_000 - b.totalCents);
+          expect(after.heldCents).toBe(0);
+          expect(await ledger.balance("REVENUE", "company", null)).toBeCloseTo(
+            refunded ? 0 : -b.breakdown.subtotalCents,
+          );
+          expect(await ledger.balance("ADJUSTMENTS", "company", null)).toBe(500_000);
+
+          // The trip was driven either way, so the driver is paid for it either way.
+          expect(row.driverEarningCents).toBe(
+            Math.round(((b.breakdown.subtotalCents - row.fuelCostCents) * 3_000) / 10_000),
+          );
+          expect(row.driverEarningCents).toBeGreaterThan(0);
+          expect(await ledger.balance("DRIVER_EARNINGS_PAYABLE", "driver", driver.id)).toBe(
+            -row.driverEarningCents,
+          );
+          expect(await ledger.balance("FUEL_PAYABLE", "driver", driver.id)).toBe(
+            -row.fuelCostCents,
+          );
+          await expectBooksToAgree();
+
+          const journalsBefore = await journalCount();
+          const entriesBefore = await h.db.db.$count(walletEntries);
+          const retry = await fail(id, reason);
+          expect(retry.status).toBe(201);
+          expect(retry.body.status).toBe("failed");
+          expect(await journalCount()).toBe(journalsBefore);
+          expect(await h.db.db.$count(walletEntries)).toBe(entriesBefore);
+
+          // Nor does the worker, catching up afterwards, charge or refund it again.
+          await h.dispatcher.tick();
+          const cashback = (
+            await h.db.db.select().from(walletEntries).where(eq(walletEntries.kind, "cashback"))
+          ).reduce((n, e) => n + e.amountCents, 0);
+          expect((await walletNow()).balanceCents).toBe(after.balanceCents + cashback);
+          await expectBooksToAgree();
+        });
+      });
+    }
+
+    it("refunds only the damaged drop of a two-drop booking", async () => {
+      for (const presettled of [true, false]) {
+        const before = (await walletNow()).balanceCents;
+        const b = await inTheVan({ presettled, drops: 2 });
+        await fail(b.shipments[0]!.id, "damaged").expect(201);
+        await fail(b.shipments[1]!.id, "refused").expect(201);
+        const kept = await settlementRow(b.shipments[1]!.id);
+        expect((await settlementRow(b.shipments[0]!.id)).revenueCents).toBe(0);
+        const w = await walletNow();
+        expect(w.balanceCents).toBe(before - kept.revenueCents - kept.vatCents);
+        expect(w.heldCents).toBe(0);
+        await expectBooksToAgree();
+      }
+    });
+
+    it("shows the refund as a refund, audits it, and tells the customer", async () => {
+      const b = await inTheVan({ presettled: true });
+      await fail(b.shipments[0]!.id, "damaged").expect(201);
+      const [entry] = await h.db.db
+        .select()
+        .from(walletEntries)
+        .where(eq(walletEntries.kind, "refund"));
+      expect(entry).toMatchObject({
+        amountCents: b.totalCents,
+        reference: b.shipments[0]!.waybill,
+      });
+      expect(await h.db.db.$count(auditLog, eq(auditLog.action, "wallet.refund"))).toBe(1);
+      expect(
+        await h.db.db.$count(
+          outboxMessages,
+          eq(outboxMessages.dedupeKey, `wallet:refund:${entry!.id}`),
+        ),
+      ).toBe(1);
+    });
+
+    it("takes the refund back with everything else when the failure cannot be saved", async () => {
+      const b = await inTheVan({ presettled: true });
+      const id = b.shipments[0]!.id;
+      const outbox = h.app.get(OutboxService);
+      const emit = outbox.emit.bind(outbox);
+      const spy = vi
+        .spyOn(outbox, "emit")
+        .mockImplementation(((...args: Parameters<typeof emit>) =>
+          args[1] === "settlement.trued_up"
+            ? Promise.reject(new Error("the database went away"))
+            : emit(...args)) as typeof outbox.emit);
+      try {
+        expect((await fail(id, "damaged")).status).toBe(500);
+      } finally {
+        spy.mockRestore();
+      }
+      expect((await walletNow()).balanceCents).toBe(500_000 - b.totalCents);
+      await expectBooksToAgree();
+
+      await fail(id, "damaged").expect(201);
+      expect((await walletNow()).balanceCents).toBe(500_000);
+      await expectBooksToAgree();
+    });
+
+    it("holds a failure the office records for review, whatever the note says", async () => {
+      const b = await inTheVan({ presettled: true });
+      const id = b.shipments[0]!.id;
+      await h
+        .http()
+        .post(`/v1/admin/dispatch/shipments/${id}/status`)
+        .set(asDispatcher())
+        .send({ status: "failed", note: "damaged" })
+        .expect(201);
+      expect((await settlementRow(id)).rulesSnapshot).toMatchObject({
+        failureReason: null,
+        verdict: "review",
+      });
+      expect((await walletNow()).balanceCents).toBe(500_000 - b.totalCents);
+      await expectBooksToAgree();
+    });
   });
 
   it("a failed attempt settles (chargeable by rule), the drop can be reassigned, and files are served to staff", async () => {

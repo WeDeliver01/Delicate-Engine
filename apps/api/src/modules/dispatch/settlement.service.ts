@@ -193,15 +193,19 @@ export class SettlementService {
     const rules = await this.settings.get("settlement.rules");
 
     const costModel = await this.settings.get("pricing.cost_model");
-    const chargeable =
-      input.outcome === "delivered" || chargeOnFailure(rules, input.failureReason) !== "refund";
+    const verdict =
+      input.outcome === "delivered" ? "charge" : chargeOnFailure(rules, input.failureReason);
+    const chargeable = verdict !== "refund";
     const share = await this.share(tx, booking, s);
     const revenueCents = chargeable ? share.revenueCents : 0;
     const vatCents = chargeable ? share.vatCents : 0;
     const actualKm = Math.round(input.actualKm * 100) / 100;
     const fuelCostCents = Math.round(actualKm * fuelCostCentsPerKm(costModel));
-    const driverEarningCents =
-      input.driverId && chargeable ? driverEarning(rules, revenueCents, fuelCostCents) : 0;
+    // On what the delivery would have been charged, as in `trueUp`: our mistake is refunded to
+    // the customer, not taken out of the pay of the driver who made the trip.
+    const driverEarningCents = input.driverId
+      ? driverEarning(rules, share.revenueCents, fuelCostCents)
+      : 0;
     const marginCents = revenueCents - fuelCostCents - driverEarningCents;
 
     const lines = [
@@ -267,7 +271,15 @@ export class SettlementService {
         outcome: input.outcome,
         presettledAt: settledAt,
         settledAt,
-        rulesSnapshot: { rules, costModel, share, outcome: input.outcome, stage: "settled" },
+        rulesSnapshot: {
+          rules,
+          costModel,
+          share,
+          outcome: input.outcome,
+          failureReason: input.failureReason ?? null,
+          verdict,
+          stage: "settled",
+        },
       })
       .returning();
 
@@ -456,11 +468,14 @@ export class SettlementService {
     });
 
     if (refunding) {
-      await this.wallet.adjust(
-        s.accountId,
-        existing.revenueCents + existing.vatCents,
-        `Refund ${s.waybill}`,
-      );
+      // Only the wallet side: the journal above already credited the customer's liability.
+      await this.wallet.refundCharge(tx, {
+        accountId: s.accountId,
+        amountCents: existing.revenueCents + existing.vatCents,
+        reference: s.waybill,
+        reason: `Refund ${s.waybill}`,
+        idempotencyKey: `settlement:${s.id}:refund`,
+      });
     }
 
     const revenueCents = refunding ? 0 : existing.revenueCents;
@@ -568,7 +583,7 @@ export class SettlementService {
     };
   }
 
-  /** All live shipments settled → capture the hold for the booking total (one wallet charge). */
+  /** All live shipments settled → capture the hold for what they came to (one wallet charge). */
   private async captureIfComplete(tx: DbExecutor, bookingId: string): Promise<void> {
     const [booking] = await tx
       .select()
@@ -590,6 +605,12 @@ export class SettlementService {
       .from(settlements)
       .where(eq(settlements.bookingId, bookingId));
     const amount = Number(sum?.total ?? 0);
+    if (amount === 0) {
+      // Every drop was refunded before anything was charged: give the reservation back. There
+      // is no charge to announce, so nothing is invoiced and no cashback is earned.
+      await this.wallet.releaseHold(tx, booking.holdId);
+      return;
+    }
     const entry = await this.wallet.captureHold(tx, booking.holdId, {
       amountCents: amount,
       description: `Delivery ${booking.reference}`,

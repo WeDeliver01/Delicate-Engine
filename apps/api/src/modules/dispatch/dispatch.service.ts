@@ -507,6 +507,7 @@ export class DispatchService {
         actualKm,
         plannedKm,
         outcome: "failed",
+        failureReason: input.reason,
       });
       const fresh = await tx.query.shipments.findFirst({ where: eq(shipments.id, s.id) });
       return toShipment(fresh!);
@@ -516,6 +517,10 @@ export class DispatchService {
   /**
    * Dispatcher-driven status change. Delivered and failed settle like the driver's own: the
    * assigned driver, if there is one, is credited with their share on the planned kilometres.
+   *
+   * A failure recorded here carries a free-text note, not one of the driver's reasons, so it
+   * settles as "review": the charge stands until somebody decides. Refunding from here would
+   * mean reading the policy out of prose.
    */
   async adminStatus(
     shipmentId: string,
