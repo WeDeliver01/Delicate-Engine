@@ -29,6 +29,7 @@ import {
 import { DbService } from "../../infra/db.module.js";
 import { escapeLike } from "../../common/like.js";
 import { AuditService } from "../../infra/audit.service.js";
+import { OutboxService } from "../../infra/outbox.service.js";
 import { SettingsService } from "../../infra/settings.service.js";
 import { Clock } from "../../infra/clock.js";
 import { AppError } from "../../common/errors.js";
@@ -61,6 +62,7 @@ export class InvoiceService {
     private readonly wallet: WalletService,
     private readonly settings: SettingsService,
     private readonly audit: AuditService,
+    private readonly outbox: OutboxService,
     private readonly clock: Clock,
   ) {}
 
@@ -427,6 +429,25 @@ export class InvoiceService {
         entityId: invoice.id,
         after: { amountCents: body.amountCents, reference: body.reference, outstanding },
       });
+      if (outstanding === 0) {
+        const covered = await tx
+          .selectDistinct({ bookingId: shipments.bookingId })
+          .from(invoiceLines)
+          .innerJoin(shipments, eq(shipments.id, invoiceLines.shipmentId))
+          .where(eq(invoiceLines.invoiceId, invoice.id));
+        await this.outbox.emit(
+          tx,
+          "invoice.paid",
+          {
+            invoiceId: invoice.id,
+            accountId: invoice.accountId,
+            number: invoice.number,
+            totalCents: invoice.totalCents,
+            bookingIds: covered.map((c) => c.bookingId),
+          },
+          { dedupeKey: `invoice:${invoice.id}:paid`, occurredAt: paidAt },
+        );
+      }
       return this.hydrate(tx, updated!);
     });
   }

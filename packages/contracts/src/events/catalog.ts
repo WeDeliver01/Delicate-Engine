@@ -308,6 +308,21 @@ export const BookingCharged = defineEvent(
   }),
 );
 
+/**
+ * A monthly invoice was paid in full. Carries the bookings it covered, because on a postpaid
+ * account this, and not `booking.charged`, is when the customer's money arrives for them.
+ */
+export const InvoicePaid = defineEvent(
+  "invoice.paid",
+  z.object({
+    invoiceId: z.string().uuid(),
+    accountId: z.string().uuid(),
+    number: z.string(),
+    totalCents: Cents,
+    bookingIds: z.array(z.string().uuid()),
+  }),
+);
+
 /** Treasury earmarked a settlement's contribution margin across the allocation wallets. */
 export const TreasuryAllocated = defineEvent(
   "treasury.allocated",
@@ -528,6 +543,7 @@ export const DomainEvent = z.discriminatedUnion("type", [
   SettlementPosted,
   SettlementTruedUp,
   BookingCharged,
+  InvoicePaid,
   TreasuryAllocated,
   PaymentProposed,
   PaymentApproved,

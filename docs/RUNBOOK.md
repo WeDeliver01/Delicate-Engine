@@ -38,6 +38,17 @@ waits for the API to be healthy. Roll back by pinning `IMAGE_API`/`IMAGE_WEB` to
   touches money tables, take a manual backup in the Supabase dashboard.
 - Secrets rotate in `/opt/delicate/.env`, then `docker compose up -d` (containers restart).
 
+### Bookings in MindMyBusiness
+
+The worker sends every booking to MindMyBusiness as an order, and sends it again when it is paid,
+refunded or cancelled. `infra/scripts/set-mindmybusiness.sh` asks for the orders address and push
+key and writes them to the production `.env`; restart that stack afterwards. Leave both unset
+anywhere people make test bookings, because those would land in the real books.
+
+If they refuse an order or are down, the event retries with backoff and then shows as dead in
+`/admin/outbox` with their reason. Fix the cause and **Requeue** it: what is sent is always the
+booking as it is now, so requeuing late or twice is safe.
+
 ## The dev environment (dev.delicatecourier.co.za)
 
 One Ubuntu 24 VPS running the whole stack: Caddy, the engine, the worker, the web app and

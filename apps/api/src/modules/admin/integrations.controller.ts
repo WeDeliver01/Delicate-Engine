@@ -178,6 +178,19 @@ export class AdminIntegrationsController {
         "Intentionally manual: the engine proposes a fuel load and a human executes it. An API integration would still require approval first.",
     });
 
+    const books = this.env.MMB_ORDERS_URL != null && this.env.MMB_PUSH_KEY != null;
+    out.push({
+      key: "mindmybusiness",
+      name: "MindMyBusiness",
+      purpose: "Sends every booking to your books as an order, and updates it when it is paid.",
+      configured: books,
+      using: books ? "Live" : "Off — bookings are not being sent",
+      changeIn: "environment",
+      action: books
+        ? null
+        : "Set MMB_ORDERS_URL and MMB_PUSH_KEY, on the live site only: a test booking would land in your real books.",
+    });
+
     out.push({
       key: "auth",
       name: "Sign-in",

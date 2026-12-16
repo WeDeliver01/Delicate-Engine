@@ -29,6 +29,7 @@ import { LoyaltyModule } from "./modules/loyalty/loyalty.module.js";
 import { MembershipModule } from "./modules/membership/membership.module.js";
 import { AnalyticsModule } from "./modules/analytics/analytics.module.js";
 import { SystemEventsModule } from "./modules/system-events/system-events.module.js";
+import { MindMyBusinessModule } from "./modules/mindmybusiness/mindmybusiness.module.js";
 import { TelemetryModule } from "./modules/telemetry/telemetry.module.js";
 import { WorkerModule } from "./worker/worker.module.js";
 
@@ -89,6 +90,8 @@ export class AppModule {
         MembershipModule,
         AnalyticsModule,
         TelemetryModule,
+        // Last, so its handlers run after everyone else's: see the module.
+        MindMyBusinessModule,
       ],
       controllers: [HealthController],
       providers: [{ provide: APP_FILTER, useClass: GlobalExceptionFilter }],
