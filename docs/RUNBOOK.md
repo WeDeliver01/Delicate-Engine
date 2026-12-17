@@ -228,9 +228,9 @@ and names the rows that disagree. It repairs nothing deliberately: fix the cause
 symptom. A wallet cache out of step with its entries is a bug in whatever wrote it; the entries
 are the truth.
 
-**Margin is not all earmarked.** Usually a `settlement.posted` event that has not been delivered
-yet — check Admin → Outbox. If events are dead, requeue them; the handlers are idempotent, so a
-replay is safe.
+**Margin is not all earmarked.** Usually a `settlement.posted`, `settlement.trued_up` or
+`settlement.reversed` event that has not been delivered yet — check Admin → Outbox. If events
+are dead, requeue them; the handlers are idempotent, so a replay is safe.
 
 **An event is dead.** Admin → Outbox, Requeue (audited). Dead means it exhausted its retries: the
 delivery happened, but something the event was supposed to cause — a treasury allocation, an

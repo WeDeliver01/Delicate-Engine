@@ -1,6 +1,14 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
-import { allocationWallets, drivers, users, wallets } from "@delicate/db";
+import {
+  allocationTransactions,
+  allocationWallets,
+  drivers,
+  outboxMessages,
+  settlements,
+  users,
+  wallets,
+} from "@delicate/db";
 import type { Booking, CatalogResponse, Driver, Quote } from "@delicate/contracts";
 import { createHarness, USERS, type Harness } from "./harness.js";
 import { WalletService } from "../src/modules/wallet/wallet.service.js";
@@ -105,7 +113,7 @@ describe("reconciliation", () => {
       .body as Report;
   const check = (r: Report, key: string) => r.checks.find((c) => c.key === key)!;
 
-  async function deliver(): Promise<Booking> {
+  async function book(): Promise<Booking> {
     const q = (
       await h
         .http()
@@ -134,6 +142,16 @@ describe("reconciliation", () => {
     const booking = (
       await h.http().post("/v1/account/bookings").set(asOwner()).send({ quoteId: q.id })
     ).body as Booking;
+    return booking;
+  }
+
+  /** Run the worker until it has nothing left, including what its own handlers emit. */
+  async function drain(): Promise<void> {
+    while ((await h.dispatcher.tick()) > 0);
+  }
+
+  async function deliver(): Promise<Booking> {
+    const booking = await book();
     await h
       .http()
       .post(`/v1/admin/dispatch/shipments/${booking.shipments[0]!.id}/auto-assign`)
@@ -191,6 +209,119 @@ describe("reconciliation", () => {
     const failing = r.checks.filter((c) => !c.ok);
     expect(failing.map((c) => `${c.key}: ${c.detail}`)).toEqual([]);
     expect(r.ok).toBe(true);
+  });
+
+  describe("when a delivery turns out differently from what was booked", () => {
+    const failing = async () =>
+      (await report()).checks.filter((c) => !c.ok).map((c) => `${c.key}: ${c.detail}`);
+    const earmarked = async (b: Booking) =>
+      (
+        await h.db.db
+          .select()
+          .from(allocationTransactions)
+          .where(eq(allocationTransactions.reference, `shipment:${b.shipments[0]!.id}`))
+      ).reduce((n, r) => n + r.amountCents, 0);
+    const marginOf = async (b: Booking) =>
+      (await h.db.db.query.settlements.findFirst({
+        where: eq(settlements.shipmentId, b.shipments[0]!.id),
+      }))!.marginCents;
+
+    /** Charged and earmarked at booking, then collected. */
+    async function inTheVan(): Promise<Booking> {
+      const b = await book();
+      await drain();
+      expect(await earmarked(b)).toBeGreaterThan(0);
+      await h
+        .http()
+        .post(`/v1/admin/dispatch/shipments/${b.shipments[0]!.id}/assign`)
+        .set(asStaff())
+        .send({ driverId: driver.id })
+        .expect(201);
+      await h
+        .http()
+        .post("/v1/driver/collect")
+        .set(asDriver())
+        .send({ bookingId: b.id })
+        .expect(201);
+      return b;
+    }
+
+    it.each([
+      ["further than planned", 60],
+      ["less than planned", 2],
+    ])("still passes when the driver went %s", async (_label, actualKm) => {
+      const b = await inTheVan();
+      const planned = await marginOf(b);
+      await h
+        .http()
+        .post("/v1/driver/deliver")
+        .set(asDriver())
+        .send({
+          shipmentId: b.shipments[0]!.id,
+          receivedBy: "Jane",
+          photoDataUrl: PNG,
+          actualKm,
+        })
+        .expect(201);
+      await drain();
+      expect(await marginOf(b)).not.toBe(planned);
+      expect(await earmarked(b)).toBe(await marginOf(b));
+      expect(await failing()).toEqual([]);
+    });
+
+    it("still passes when the parcel was damaged and refunded", async () => {
+      const b = await inTheVan();
+      await h
+        .http()
+        .post("/v1/driver/fail")
+        .set(asDriver())
+        .send({ shipmentId: b.shipments[0]!.id, reason: "damaged" })
+        .expect(201);
+      await drain();
+      expect(await marginOf(b)).toBeLessThan(0);
+      expect(await earmarked(b)).toBe(await marginOf(b));
+      expect(await failing()).toEqual([]);
+    });
+
+    const cancel = (b: Booking) =>
+      h
+        .http()
+        .post(`/v1/account/bookings/${b.id}/cancel`)
+        .set(asOwner())
+        .send({ reason: "customer changed their mind" })
+        .expect(201);
+
+    it("still passes when the booking was cancelled", async () => {
+      const b = await book();
+      await drain();
+      expect(await earmarked(b)).toBeGreaterThan(0);
+      await cancel(b);
+      await drain();
+      expect(await earmarked(b)).toBe(0);
+      expect(await failing()).toEqual([]);
+    });
+
+    it("earmarks nothing when the cancellation reaches treasury before the charge does", async () => {
+      const b = await book();
+      const posted = eq(outboxMessages.eventType, "settlement.posted");
+      // Charge the booking, then hold back the news of it.
+      while ((await h.db.db.$count(outboxMessages, posted)) === 0) await h.dispatcher.tick();
+      await h.db.db
+        .update(outboxMessages)
+        .set({ nextAttemptAt: new Date(Date.now() + 3_600_000) })
+        .where(posted);
+      await cancel(b);
+      await drain();
+      expect(await earmarked(b)).toBe(0);
+
+      await h.db.db
+        .update(outboxMessages)
+        .set({ nextAttemptAt: new Date(0) })
+        .where(posted);
+      await drain();
+      expect(await earmarked(b)).toBe(0);
+      expect(await failing()).toEqual([]);
+    });
   });
 
   it("catches a wallet balance that no longer matches its entries", async () => {

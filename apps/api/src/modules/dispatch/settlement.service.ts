@@ -381,6 +381,20 @@ export class SettlementService {
       .update(settlements)
       .set({ reversedAt: this.clock.now(), reversalJournalId: journal.id })
       .where(eq(settlements.shipmentId, s.id));
+    await this.outbox.emit(
+      tx,
+      "settlement.reversed",
+      {
+        shipmentId: s.id,
+        bookingId: s.bookingId,
+        accountId: s.accountId,
+        journalId: journal.id,
+        revenueCents: row.revenueCents,
+        vatCents: row.vatCents,
+        marginCents: row.marginCents,
+      },
+      { dedupeKey: `settlement:${s.id}:reversed` },
+    );
   }
 
   /**
@@ -646,6 +660,21 @@ export class SettlementService {
       },
       { dedupeKey: `booking:${bookingId}:charged` },
     );
+  }
+
+  /**
+   * What this shipment is worth to the business as things stand: its margin, or nothing once it
+   * has been cancelled. Locks the settlement, so whoever acts on the figure finishes before it
+   * can change again.
+   */
+  async currentMarginCents(tx: DbExecutor, shipmentId: string): Promise<number> {
+    const [row] = await tx
+      .select({ marginCents: settlements.marginCents, reversedAt: settlements.reversedAt })
+      .from(settlements)
+      .where(eq(settlements.shipmentId, shipmentId))
+      .for("update");
+    if (!row) throw AppError.notFound("settlement");
+    return row.reversedAt ? 0 : row.marginCents;
   }
 
   async forShipment(shipmentId: string): Promise<Settlement | null> {

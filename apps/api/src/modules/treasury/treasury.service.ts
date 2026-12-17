@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   allocate,
   urgencyBps,
@@ -42,8 +42,8 @@ export interface AllocateInput {
  * Guaranteed because retained earnings is an unbounded sink that absorbs the remainder, and
  * because a negative margin (a loss-making drop) is booked straight against that sink.
  *
- * Idempotent: every row carries `idempotencyKey`, and a replayed `settlement.posted` finds the
- * reference already allocated and returns the stored result rather than double-counting.
+ * The margin of a settlement can change after it is posted, so `syncMargin` moves the earmarks to
+ * match it. Idempotent: a replay finds them already matching and writes nothing.
  *
  * This service never moves money. A funded wallet becomes a *payment proposal* for a human to
  * execute (invariant #7).
@@ -146,53 +146,96 @@ export class TreasuryService {
   }
 
   /**
-   * Undo an allocation with mirror rows (append-only: nothing is deleted). Used when a
-   * settlement is reversed.
+   * Make what is earmarked for a settlement equal `marginCents`, whatever it was before.
+   *
+   * A margin moves after it is earmarked: the driver covered fewer kilometres than planned, a
+   * damaged parcel was refunded, the booking was cancelled (a margin of nothing). Append-only:
+   * the original lines stay and the difference is written beside them.
+   *
+   * Takes the total rather than a difference, so it is safe to repeat and does not care which
+   * of a settlement's events arrives first.
+   *
+   * The correction belongs to the period it happens in. A closed month stays as it was, and a
+   * bill left short by the correction shows as needing money in the month that can supply it.
    */
-  async reverse(tx: DbExecutor, reference: string, memo: string): Promise<AllocationResult> {
-    const rows = await tx
-      .select()
-      .from(allocationTransactions)
-      .where(eq(allocationTransactions.reference, reference));
-    const forward = rows.filter((r) => r.kind !== "reversal");
-    if (forward.length === 0) throw AppError.notFound("allocation");
-    if (rows.some((r) => r.kind === "reversal")) {
-      return this.resultFrom(tx, reference, rows);
-    }
+  async syncMargin(tx: DbExecutor, input: AllocateInput): Promise<AllocationResult> {
+    const { reference, marginCents } = input;
+    const at = input.at ?? this.clock.now();
+    const period = periodOf(at);
 
-    const ids = [...new Set(forward.map((r) => r.walletId))];
+    // Locked before reading what is there, so a concurrent sync sees the finished result.
     const wallets = await tx
       .select()
       .from(allocationWallets)
-      .where(inArray(allocationWallets.id, ids))
       .orderBy(allocationWallets.id)
       .for("update");
+    const before = await tx
+      .select()
+      .from(allocationTransactions)
+      .where(eq(allocationTransactions.reference, reference));
+    const held = before.reduce((s, r) => s + r.amountCents, 0);
+    if (held === marginCents) return this.resultFrom(tx, reference, before);
+    if (before.length === 0) return this.allocateMargin(tx, input);
 
-    const lines: AllocationLine[] = forward.map((r) => {
-      const w = wallets.find((x) => x.id === r.walletId)!;
-      return {
-        walletId: w.id,
-        walletSlug: w.slug,
-        name: w.name,
-        amountCents: -r.amountCents,
-        kind: "reversal" as const,
-      };
-    });
-    const period = forward[0]!.period;
-    await this.write(tx, lines, {
+    const net = new Map<string, number>();
+    for (const r of before) net.set(r.walletId, (net.get(r.walletId) ?? 0) + r.amountCents);
+
+    let lines: AllocationLine[];
+    if (marginCents < held) {
+      lines = releaseLines(wallets, net, held - marginCents);
+    } else {
+      // A loss this settlement booked is made good first; only what is left is new margin.
+      const loss = Math.max(0, -(net.get(sinkOf(wallets).id) ?? 0));
+      const madeGood = Math.min(loss, marginCents - held);
+      const funded = await this.fundedThisPeriod(tx, period);
+      lines = [
+        ...(madeGood > 0 ? lossLine(wallets, madeGood) : []),
+        ...allocate({
+          marginCents: marginCents - held - madeGood,
+          wallets: wallets
+            .filter((w) => w.active)
+            .map((w) => toAllocationInput(w, funded.get(w.id) ?? 0)),
+          policy: await this.settings.get("treasury.policy", tx),
+          dayOfMonth: at.getUTCDate(),
+          daysInMonth: daysInMonthOf(at.getUTCFullYear(), at.getUTCMonth() + 1),
+        }),
+      ];
+    }
+
+    const written = await this.write(tx, lines, {
       reference,
       period,
-      memo,
-      // One mirror per forward row: a wallet may hold both an allocation and an overflow line.
-      keyOf: (_l, i) => `allocation:${reference}:reversal:${forward[i]!.id}`,
+      memo: input.memo,
+      // Rows are only ever added, so the count before this correction names it uniquely.
+      keyOf: (l) =>
+        ["allocation", reference, "correction", before.length, l.walletId, l.kind].join(":"),
     });
-    await this.audit.record(tx, {
-      action: "treasury.reverse",
-      entityType: "allocation",
-      entityId: reference,
-      before: { lines: forward.map((r) => ({ walletId: r.walletId, amountCents: r.amountCents })) },
-      after: { reversed: true, memo },
-    });
+    const total = held + written.reduce((s, l) => s + l.amountCents, 0);
+    if (total !== marginCents) {
+      throw new AppError(
+        "allocation_unbalanced",
+        `allocation for ${reference} totals ${total}, expected ${marginCents}`,
+        500,
+      );
+    }
+
+    await this.outbox.emit(
+      tx,
+      "treasury.corrected",
+      {
+        settlementRef: reference,
+        shipmentId: input.shipmentId ?? null,
+        period,
+        previousMarginCents: held,
+        marginCents,
+        lines: written.map((l) => ({
+          walletId: l.walletId,
+          walletSlug: l.walletSlug,
+          amountCents: l.amountCents,
+        })),
+      },
+      { dedupeKey: `treasury:${reference}:corrected:${before.length}` },
+    );
 
     const after = await tx
       .select()
@@ -515,13 +558,64 @@ function daysUntil(dueDay: number, dayOfMonth: number, daysInMonth: number): num
   return dueDay >= dayOfMonth ? dueDay - dayOfMonth : daysInMonth - dayOfMonth + dueDay;
 }
 
+function sinkOf(wallets: (typeof allocationWallets.$inferSelect)[]) {
+  const sink = wallets.find((w) => w.isRetainedEarnings);
+  if (!sink) throw new AppError("treasury_unconfigured", "no retained-earnings wallet", 500);
+  return sink;
+}
+
+/** The order margin is released in: the reverse of the order `allocate()` hands it out. */
+const RELEASE_ORDER = { capital: 0, reserve: 1, operating_expense: 2 } as const;
+
+/**
+ * Take `amountCents` back from the wallets a settlement funded.
+ *
+ * Retained earnings gives first and the bills last, so a delivery that earned a little less
+ * than planned does not pull money out of the rent. A wallet gives back no more than it still
+ * holds: a bill that has been paid cannot be unpaid, so that part, and any outright loss on the
+ * delivery, falls on retained earnings.
+ */
+function releaseLines(
+  wallets: (typeof allocationWallets.$inferSelect)[],
+  net: Map<string, number>,
+  amountCents: number,
+): AllocationLine[] {
+  const sink = sinkOf(wallets);
+  const order = wallets
+    .filter((w) => (net.get(w.id) ?? 0) > 0)
+    .sort(
+      (a, b) =>
+        Number(b.isRetainedEarnings) - Number(a.isRetainedEarnings) ||
+        RELEASE_ORDER[a.category] - RELEASE_ORDER[b.category] ||
+        b.priority - a.priority,
+    );
+  const lines: AllocationLine[] = [];
+  let left = amountCents;
+  for (const w of order) {
+    const gave = net.get(w.id)!;
+    const take = Math.min(
+      left,
+      w.id === sink.id ? gave : Math.min(gave, Math.max(0, w.balanceCents)),
+    );
+    if (take <= 0) continue;
+    lines.push({
+      walletId: w.id,
+      walletSlug: w.slug,
+      name: w.name,
+      amountCents: -take,
+      kind: "reversal",
+    });
+    left -= take;
+  }
+  return left > 0 ? [...lines, ...lossLine(wallets, -left)] : lines;
+}
+
 /** A loss-making drop is booked straight against the sink, so the reconciliation rule holds. */
 function lossLine(
   wallets: (typeof allocationWallets.$inferSelect)[],
   marginCents: number,
 ): AllocationLine[] {
-  const sink = wallets.find((w) => w.isRetainedEarnings);
-  if (!sink) throw new AppError("treasury_unconfigured", "no retained-earnings wallet", 500);
+  const sink = sinkOf(wallets);
   return [
     {
       walletId: sink.id,
