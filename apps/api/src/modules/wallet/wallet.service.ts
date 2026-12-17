@@ -387,7 +387,7 @@ export class WalletService {
   }
 
   /**
-   * Give a charge back because a delivery failed through our own fault.
+   * Give a charge back: the booking was cancelled, or the delivery failed through our own fault.
    *
    * Runs in the caller's transaction and posts no journal, unlike `adjust`: the settlement
    * that decided on the refund has already reversed the revenue against this customer's

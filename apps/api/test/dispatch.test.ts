@@ -286,6 +286,60 @@ describe("fleet, dispatch & settlement", () => {
       expect(await ledger.balance("REVENUE", "company", null)).toBeCloseTo(0);
       expect(-(await ledger.balance("FUEL_PAYABLE", "company", null))).toBeCloseTo(0);
       expect((await ledger.trialBalance()).totalCents).toBe(0);
+
+      // Given back once in the books as well as in the wallet: what we owe them is what they see.
+      const owed = async () =>
+        -(await ledger.balance("CUSTOMER_PREPAID_LIABILITY", "account", accountId));
+      expect(await owed()).toBe(500_000);
+      expect(await ledger.balance("ADJUSTMENTS", "company", null)).toBe(500_000);
+      const refunds = await h.db.db
+        .select()
+        .from(walletEntries)
+        .where(eq(walletEntries.kind, "refund"));
+      expect(refunds.map((r) => r.reference).sort()).toEqual(
+        b.shipments.map((s) => s.waybill).sort(),
+      );
+
+      // The outbox delivers at least once. A second delivery gives nothing more back.
+      await h.db.db
+        .update(outboxMessages)
+        .set({ status: "pending", nextAttemptAt: new Date(0) })
+        .where(eq(outboxMessages.eventType, "shipment.status_changed"));
+      expect(await h.dispatcher.tick()).toBeGreaterThan(0);
+      expect((await wallet.summary(accountId)).balanceCents).toBe(500_000);
+      expect(await owed()).toBe(500_000);
+    });
+
+    it("charges nothing when the booking is cancelled before the worker reaches it", async () => {
+      // With a main driver every new booking is theirs, so the worker will try to assign this.
+      await h
+        .http()
+        .put("/v1/admin/fleet/drivers/main")
+        .set(asDispatcher())
+        .send({ driverId: driver.id })
+        .expect(200);
+      const b = await book("standard", 2);
+      await h
+        .http()
+        .post(`/v1/account/bookings/${b.id}/cancel`)
+        .set(asOwner())
+        .send({ reason: "booked twice by mistake" })
+        .expect(201);
+      expect(await h.dispatcher.tick()).toBeGreaterThan(0);
+
+      const w = await wallet.summary(accountId);
+      expect(w.balanceCents).toBe(500_000);
+      expect(w.heldCents).toBe(0);
+      expect(await h.db.db.$count(settlementsTable)).toBe(0);
+      expect(-(await ledger.balance("CUSTOMER_PREPAID_LIABILITY", "account", accountId))).toBe(
+        500_000,
+      );
+      // The booking's own event is dealt with, not left retrying a charge that cannot happen.
+      const [confirmed] = await h.db.db
+        .select()
+        .from(outboxMessages)
+        .where(eq(outboxMessages.eventType, "booking.confirmed"));
+      expect(confirmed).toMatchObject({ status: "delivered", lastError: null });
     });
   });
 

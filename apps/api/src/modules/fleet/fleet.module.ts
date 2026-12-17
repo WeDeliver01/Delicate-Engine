@@ -21,7 +21,6 @@ import { SettlementService } from "../dispatch/settlement.service.js";
 import { DispatchService } from "../dispatch/dispatch.service.js";
 import { EventHandlerRegistry } from "../../worker/event-handlers.js";
 import { DbService } from "../../infra/db.module.js";
-import { WalletService } from "../wallet/wallet.service.js";
 
 /** Fleet + dispatch + settlement live together: they share the driver/assignment model. */
 @Module({
@@ -49,7 +48,6 @@ export class FleetModule implements OnModuleInit {
     private readonly registry: EventHandlerRegistry,
     private readonly assignment: AssignmentService,
     private readonly settlement: SettlementService,
-    private readonly wallet: WalletService,
     private readonly push: DriverPushService,
     private readonly dbs: DbService,
     private readonly logger: PinoLogger,
@@ -89,13 +87,7 @@ export class FleetModule implements OnModuleInit {
     this.registry.register("shipment.status_changed", async (e) => {
       if (e.payload.to !== "cancelled") return;
       await this.dbs.transaction(async (tx) => {
-        const before = await this.settlement.forShipment(e.payload.shipmentId);
-        if (!before || before.settledAt || before.reversedAt) return;
         await this.settlement.reverse(tx, e.payload.shipmentId, e.payload.note ?? "cancelled");
-        const refund = before.revenueCents + before.vatCents;
-        if (refund > 0) {
-          await this.wallet.adjust(e.payload.accountId, refund, `Cancelled ${e.payload.waybill}`);
-        }
       });
     });
 

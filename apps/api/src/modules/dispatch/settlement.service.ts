@@ -74,8 +74,11 @@ export class SettlementService {
    * whoever happens to be free today. The true-up at delivery moves it to the real driver.
    *
    * Priced on planned kilometres, because that is all that is known. Delivery corrects it.
+   *
+   * Null when the shipment was cancelled before the worker got here: the cancellation released
+   * the hold, so there is nothing to charge and nothing to recognise.
    */
-  async presettle(tx: DbExecutor, input: PresettleInput): Promise<Settlement> {
+  async presettle(tx: DbExecutor, input: PresettleInput): Promise<Settlement | null> {
     const existing = await tx.query.settlements.findFirst({
       where: eq(settlements.shipmentId, input.shipmentId),
     });
@@ -83,6 +86,7 @@ export class SettlementService {
 
     const s = await tx.query.shipments.findFirst({ where: eq(shipments.id, input.shipmentId) });
     if (!s) throw AppError.notFound("shipment");
+    if (s.status === "cancelled") return null;
     const booking = await tx.query.bookings.findFirst({ where: eq(bookings.id, s.bookingId) });
     if (!booking) throw AppError.notFound("booking");
 
@@ -317,9 +321,12 @@ export class SettlementService {
    * a delivered shipment is not cancellable.
    */
   async reverse(tx: DbExecutor, shipmentId: string, reason: string): Promise<void> {
-    const row = await tx.query.settlements.findFirst({
-      where: eq(settlements.shipmentId, shipmentId),
-    });
+    // Locked, so two deliveries of the same cancellation cannot both find it unreversed.
+    const [row] = await tx
+      .select()
+      .from(settlements)
+      .where(eq(settlements.shipmentId, shipmentId))
+      .for("update");
     if (!row || row.reversedAt || row.settledAt) return;
 
     const s = await tx.query.shipments.findFirst({ where: eq(shipments.id, shipmentId) });
@@ -357,6 +364,18 @@ export class SettlementService {
         ),
       ],
     });
+
+    const refundCents = row.revenueCents + row.vatCents;
+    if (refundCents > 0) {
+      // Only the wallet side: the journal above already credited the customer's liability.
+      await this.wallet.refundCharge(tx, {
+        accountId: s.accountId,
+        amountCents: refundCents,
+        reference: s.waybill,
+        reason: `Cancelled ${s.waybill}`,
+        idempotencyKey: `presettlement:${s.id}:refund`,
+      });
+    }
 
     await tx
       .update(settlements)
