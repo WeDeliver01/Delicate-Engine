@@ -87,7 +87,9 @@ export class OutboxDispatcher {
         .where(
           and(
             inArray(outboxMessages.status, ["pending", "failed"]),
-            lte(outboxMessages.nextAttemptAt, new Date()),
+            // On the database's clock, which is the one that stamped the row. Read off this
+            // process instead, an event written a moment ago can look as if it is not due yet.
+            lte(outboxMessages.nextAttemptAt, sql`now()`),
           ),
         )
         .orderBy(asc(outboxMessages.nextAttemptAt))
