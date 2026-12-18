@@ -297,6 +297,20 @@ export const SettlementTruedUp = defineEvent(
   }),
 );
 
+/** A booking-time settlement undone because the booking was cancelled before it was driven. */
+export const SettlementReversed = defineEvent(
+  "settlement.reversed",
+  z.object({
+    shipmentId: z.string().uuid(),
+    bookingId: z.string().uuid(),
+    accountId: z.string().uuid(),
+    journalId: z.string().uuid(),
+    revenueCents: Cents,
+    vatCents: Cents,
+    marginCents: Cents,
+  }),
+);
+
 export const BookingCharged = defineEvent(
   "booking.charged",
   z.object({
@@ -305,6 +319,21 @@ export const BookingCharged = defineEvent(
     reference: z.string(),
     amountCents: Cents,
     walletEntryId: z.string().uuid(),
+  }),
+);
+
+/** A settlement's margin changed after it was earmarked, and the earmarks were moved to match. */
+export const TreasuryCorrected = defineEvent(
+  "treasury.corrected",
+  z.object({
+    settlementRef: z.string(),
+    shipmentId: z.string().uuid().nullable(),
+    period: z.string(),
+    previousMarginCents: Cents,
+    marginCents: Cents,
+    lines: z.array(
+      z.object({ walletId: z.string().uuid(), walletSlug: z.string(), amountCents: Cents }),
+    ),
   }),
 );
 
@@ -542,9 +571,11 @@ export const DomainEvent = z.discriminatedUnion("type", [
   FuelLogged,
   SettlementPosted,
   SettlementTruedUp,
+  SettlementReversed,
   BookingCharged,
   InvoicePaid,
   TreasuryAllocated,
+  TreasuryCorrected,
   PaymentProposed,
   PaymentApproved,
   PaymentExecuted,

@@ -74,8 +74,11 @@ export class SettlementService {
    * whoever happens to be free today. The true-up at delivery moves it to the real driver.
    *
    * Priced on planned kilometres, because that is all that is known. Delivery corrects it.
+   *
+   * Null when the shipment was cancelled before the worker got here: the cancellation released
+   * the hold, so there is nothing to charge and nothing to recognise.
    */
-  async presettle(tx: DbExecutor, input: PresettleInput): Promise<Settlement> {
+  async presettle(tx: DbExecutor, input: PresettleInput): Promise<Settlement | null> {
     const existing = await tx.query.settlements.findFirst({
       where: eq(settlements.shipmentId, input.shipmentId),
     });
@@ -83,6 +86,7 @@ export class SettlementService {
 
     const s = await tx.query.shipments.findFirst({ where: eq(shipments.id, input.shipmentId) });
     if (!s) throw AppError.notFound("shipment");
+    if (s.status === "cancelled") return null;
     const booking = await tx.query.bookings.findFirst({ where: eq(bookings.id, s.bookingId) });
     if (!booking) throw AppError.notFound("booking");
 
@@ -193,15 +197,19 @@ export class SettlementService {
     const rules = await this.settings.get("settlement.rules");
 
     const costModel = await this.settings.get("pricing.cost_model");
-    const chargeable =
-      input.outcome === "delivered" || chargeOnFailure(rules, input.failureReason) !== "refund";
+    const verdict =
+      input.outcome === "delivered" ? "charge" : chargeOnFailure(rules, input.failureReason);
+    const chargeable = verdict !== "refund";
     const share = await this.share(tx, booking, s);
     const revenueCents = chargeable ? share.revenueCents : 0;
     const vatCents = chargeable ? share.vatCents : 0;
     const actualKm = Math.round(input.actualKm * 100) / 100;
     const fuelCostCents = Math.round(actualKm * fuelCostCentsPerKm(costModel));
-    const driverEarningCents =
-      input.driverId && chargeable ? driverEarning(rules, revenueCents, fuelCostCents) : 0;
+    // On what the delivery would have been charged, as in `trueUp`: our mistake is refunded to
+    // the customer, not taken out of the pay of the driver who made the trip.
+    const driverEarningCents = input.driverId
+      ? driverEarning(rules, share.revenueCents, fuelCostCents)
+      : 0;
     const marginCents = revenueCents - fuelCostCents - driverEarningCents;
 
     const lines = [
@@ -267,7 +275,15 @@ export class SettlementService {
         outcome: input.outcome,
         presettledAt: settledAt,
         settledAt,
-        rulesSnapshot: { rules, costModel, share, outcome: input.outcome, stage: "settled" },
+        rulesSnapshot: {
+          rules,
+          costModel,
+          share,
+          outcome: input.outcome,
+          failureReason: input.failureReason ?? null,
+          verdict,
+          stage: "settled",
+        },
       })
       .returning();
 
@@ -305,9 +321,12 @@ export class SettlementService {
    * a delivered shipment is not cancellable.
    */
   async reverse(tx: DbExecutor, shipmentId: string, reason: string): Promise<void> {
-    const row = await tx.query.settlements.findFirst({
-      where: eq(settlements.shipmentId, shipmentId),
-    });
+    // Locked, so two deliveries of the same cancellation cannot both find it unreversed.
+    const [row] = await tx
+      .select()
+      .from(settlements)
+      .where(eq(settlements.shipmentId, shipmentId))
+      .for("update");
     if (!row || row.reversedAt || row.settledAt) return;
 
     const s = await tx.query.shipments.findFirst({ where: eq(shipments.id, shipmentId) });
@@ -346,10 +365,36 @@ export class SettlementService {
       ],
     });
 
+    const refundCents = row.revenueCents + row.vatCents;
+    if (refundCents > 0) {
+      // Only the wallet side: the journal above already credited the customer's liability.
+      await this.wallet.refundCharge(tx, {
+        accountId: s.accountId,
+        amountCents: refundCents,
+        reference: s.waybill,
+        reason: `Cancelled ${s.waybill}`,
+        idempotencyKey: `presettlement:${s.id}:refund`,
+      });
+    }
+
     await tx
       .update(settlements)
       .set({ reversedAt: this.clock.now(), reversalJournalId: journal.id })
       .where(eq(settlements.shipmentId, s.id));
+    await this.outbox.emit(
+      tx,
+      "settlement.reversed",
+      {
+        shipmentId: s.id,
+        bookingId: s.bookingId,
+        accountId: s.accountId,
+        journalId: journal.id,
+        revenueCents: row.revenueCents,
+        vatCents: row.vatCents,
+        marginCents: row.marginCents,
+      },
+      { dedupeKey: `settlement:${s.id}:reversed` },
+    );
   }
 
   /**
@@ -456,11 +501,14 @@ export class SettlementService {
     });
 
     if (refunding) {
-      await this.wallet.adjust(
-        s.accountId,
-        existing.revenueCents + existing.vatCents,
-        `Refund ${s.waybill}`,
-      );
+      // Only the wallet side: the journal above already credited the customer's liability.
+      await this.wallet.refundCharge(tx, {
+        accountId: s.accountId,
+        amountCents: existing.revenueCents + existing.vatCents,
+        reference: s.waybill,
+        reason: `Refund ${s.waybill}`,
+        idempotencyKey: `settlement:${s.id}:refund`,
+      });
     }
 
     const revenueCents = refunding ? 0 : existing.revenueCents;
@@ -568,7 +616,7 @@ export class SettlementService {
     };
   }
 
-  /** All live shipments settled → capture the hold for the booking total (one wallet charge). */
+  /** All live shipments settled → capture the hold for what they came to (one wallet charge). */
   private async captureIfComplete(tx: DbExecutor, bookingId: string): Promise<void> {
     const [booking] = await tx
       .select()
@@ -590,6 +638,12 @@ export class SettlementService {
       .from(settlements)
       .where(eq(settlements.bookingId, bookingId));
     const amount = Number(sum?.total ?? 0);
+    if (amount === 0) {
+      // Every drop was refunded before anything was charged: give the reservation back. There
+      // is no charge to announce, so nothing is invoiced and no cashback is earned.
+      await this.wallet.releaseHold(tx, booking.holdId);
+      return;
+    }
     const entry = await this.wallet.captureHold(tx, booking.holdId, {
       amountCents: amount,
       description: `Delivery ${booking.reference}`,
@@ -606,6 +660,21 @@ export class SettlementService {
       },
       { dedupeKey: `booking:${bookingId}:charged` },
     );
+  }
+
+  /**
+   * What this shipment is worth to the business as things stand: its margin, or nothing once it
+   * has been cancelled. Locks the settlement, so whoever acts on the figure finishes before it
+   * can change again.
+   */
+  async currentMarginCents(tx: DbExecutor, shipmentId: string): Promise<number> {
+    const [row] = await tx
+      .select({ marginCents: settlements.marginCents, reversedAt: settlements.reversedAt })
+      .from(settlements)
+      .where(eq(settlements.shipmentId, shipmentId))
+      .for("update");
+    if (!row) throw AppError.notFound("settlement");
+    return row.reversedAt ? 0 : row.marginCents;
   }
 
   async forShipment(shipmentId: string): Promise<Settlement | null> {

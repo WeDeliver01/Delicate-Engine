@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { outboxMessages, users } from "@delicate/db";
 import { createHarness, USERS, type Harness } from "./harness.js";
@@ -85,7 +85,7 @@ describe("transactional outbox", () => {
 
     await h.db.db
       .update(outboxMessages)
-      .set({ nextAttemptAt: new Date(Date.now() - 1) })
+      .set({ nextAttemptAt: new Date(0) })
       .where(eq(outboxMessages.dedupeKey, "test:revoke:1"));
     expect(await h.dispatcher.tick()).toBe(1);
     [row] = await ours();
@@ -100,6 +100,55 @@ describe("transactional outbox", () => {
     expect(requeue.status).toBe(201);
     expect(await h.dispatcher.tick()).toBe(1);
     expect(calls).toBe(3);
+  });
+
+  describe("when this process and the database disagree about the time", () => {
+    /** Move this process's clock; the database keeps its own. */
+    const shiftClock = (ms: number) =>
+      vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + ms, shouldAdvanceTime: false });
+    afterEach(() => vi.useRealTimers());
+
+    const emit = (dedupeKey: string) =>
+      h.db.transaction((tx) =>
+        outbox.emit(
+          tx,
+          "account.credit_terms_changed",
+          {
+            accountId: "20000000-0000-4000-8000-000000000004",
+            billingMode: "prepaid",
+            creditLimitCents: 0,
+          },
+          { dedupeKey },
+        ),
+      );
+    const claimed = async (dedupeKey: string) =>
+      (await h.db.db.query.outboxMessages.findFirst({
+        where: eq(outboxMessages.dedupeKey, dedupeKey),
+      }))!.attempts > 0;
+
+    it("delivers an event the moment it is written, with this clock running slow", async () => {
+      shiftClock(-60_000);
+      await emit("test:clock:slow");
+      expect(await h.dispatcher.tick()).toBe(1);
+      expect(await claimed("test:clock:slow")).toBe(true);
+    });
+
+    it("delivers a requeued event straight away, with this clock running fast", async () => {
+      await emit("test:clock:fast");
+      const [row] = await h.db.db
+        .update(outboxMessages)
+        .set({ status: "dead" })
+        .where(eq(outboxMessages.dedupeKey, "test:clock:fast"))
+        .returning();
+      shiftClock(60_000);
+      await h
+        .http()
+        .post(`/v1/admin/outbox/${row!.id}/requeue`)
+        .set("Authorization", `Bearer ${admin}`)
+        .expect(201);
+      expect(await h.dispatcher.tick()).toBe(1);
+      expect(await claimed("test:clock:fast")).toBe(true);
+    });
   });
 
   it("refuses a second emission of the same business fact", async () => {

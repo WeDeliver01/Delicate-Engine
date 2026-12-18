@@ -137,7 +137,7 @@ export class AdminController {
     return this.dbs.transaction(async (tx) => {
       const [row] = await tx
         .update(outboxMessages)
-        .set({ status: "pending", nextAttemptAt: new Date(), lockedBy: null, lockedAt: null })
+        .set({ status: "pending", nextAttemptAt: sql`now()`, lockedBy: null, lockedAt: null })
         .where(
           and(
             eq(outboxMessages.id, params.id),

@@ -187,22 +187,79 @@ describe("treasury allocation", () => {
     expect(oct["retained"]!.balanceCents).toBe(sep["retained"]!.balanceCents);
   });
 
-  it("reverses an allocation with mirror rows, leaving the forward rows intact", async () => {
-    await allocate("shipment:manual-4", 60_000);
-    const reversed = await h.db.transaction((tx) =>
-      treasury.reverse(tx, "shipment:manual-4", "settlement corrected"),
-    );
-    expect(reversed.marginCents).toBe(0); // forward + mirror
-    const rows = await txFor("shipment:manual-4");
-    expect(rows.filter((r) => r.kind === "reversal").length).toBeGreaterThan(0);
-    expect(rows.reduce((s, r) => s + r.amountCents, 0)).toBe(0);
-    const bySlug = await walletsBySlug();
-    expect(Object.values(bySlug).reduce((s, w) => s + w.balanceCents, 0)).toBe(0);
+  describe("when a margin changes after it was earmarked", () => {
+    const sync = (reference: string, marginCents: number, at?: string) =>
+      h.db.transaction((tx) =>
+        treasury.syncMargin(tx, { reference, marginCents, at: at ? new Date(at) : undefined }),
+      );
+    const sum = (rows: { amountCents: number }[]) => rows.reduce((n, r) => n + r.amountCents, 0);
+    const balances = async () =>
+      Object.fromEntries(
+        Object.entries(await walletsBySlug()).map(([slug, w]) => [slug, w.balanceCents]),
+      );
+    /** Enough to cover every bill and reserve, so retained earnings holds something too. */
+    const AMPLE = 20_000_000;
 
-    // reversing twice is a no-op, not a double credit
-    await h.db.transaction((tx) => treasury.reverse(tx, "shipment:manual-4", "again"));
-    const after = await txFor("shipment:manual-4");
-    expect(after.reduce((s, r) => s + r.amountCents, 0)).toBe(0);
+    it("gives everything back when it falls to nothing, beside the original lines", async () => {
+      await allocate("shipment:gone", 60_000);
+      const original = await txFor("shipment:gone");
+      expect((await sync("shipment:gone", 0)).marginCents).toBe(0);
+
+      const rows = await txFor("shipment:gone");
+      expect(rows).toEqual(expect.arrayContaining(original));
+      expect(sum(rows)).toBe(0);
+      expect(Object.values(await balances()).every((c) => c === 0)).toBe(true);
+
+      await sync("shipment:gone", 0);
+      expect(await txFor("shipment:gone")).toHaveLength(rows.length);
+    });
+
+    it("takes a small drop out of retained earnings, not out of the bills", async () => {
+      await allocate("shipment:shorter", AMPLE);
+      const before = await balances();
+      expect(before["retained"]).toBeGreaterThan(700);
+      await sync("shipment:shorter", AMPLE - 700);
+      expect(await balances()).toEqual({ ...before, retained: before["retained"]! - 700 });
+    });
+
+    it("books a refunded delivery's costs as a loss once its earmarks are back", async () => {
+      await allocate("shipment:damaged", 60_000);
+      await sync("shipment:damaged", -9_000);
+      const after = await balances();
+      expect(after["retained"]).toBe(-9_000);
+      expect(Object.values(after).reduce((a, b) => a + b, 0)).toBe(-9_000);
+
+      // Were it to recover, the loss is made good before anything new is earmarked.
+      await sync("shipment:damaged", 1_000);
+      expect((await balances())["retained"]).toBe(0);
+      expect(sum(await txFor("shipment:damaged"))).toBe(1_000);
+    });
+
+    it("does not unpay a bill: what has been spent falls on retained earnings", async () => {
+      await allocate("shipment:spent", 60_000);
+      const funded = Object.values(await walletsBySlug()).filter((w) => w.balanceCents > 0);
+      const paid = funded[0]!;
+      await h.db.transaction((tx) =>
+        treasury.recordPayment(tx, {
+          walletId: paid.id,
+          amountCents: -paid.balanceCents,
+          reference: "payment:test",
+        }),
+      );
+      await sync("shipment:spent", 0);
+      const after = await balances();
+      expect(after[paid.slug]).toBe(0);
+      expect(after["retained"]).toBe(-paid.balanceCents);
+      expect(sum(await txFor("shipment:spent"))).toBe(0);
+    });
+
+    it("corrects in the month it happens, leaving a closed month as it was", async () => {
+      await allocate("shipment:late", 60_000, "2026-09-23T07:00:00Z");
+      await sync("shipment:late", 0, "2026-10-05T07:00:00Z");
+      const rows = await txFor("shipment:late");
+      expect(sum(rows.filter((r) => r.period === "2026-09"))).toBe(60_000);
+      expect(sum(rows.filter((r) => r.period === "2026-10"))).toBe(-60_000);
+    });
   });
 
   it("reports funding progress, risk and the next debit orders on the dashboard", async () => {

@@ -80,6 +80,11 @@ describe("a booking as a MindMyBusiness order", () => {
     });
     expect(order({ netCents: 0 }).status).toBe("refunded");
     expect(order({ totalCents: 0, netCents: 0, charged: false }).status).toBe("paid");
+    // Refunded before it was ever charged: the hold was let go, so there is nothing to collect.
+    expect(order({ charged: false, netCents: 0 })).toMatchObject({
+      status: "cancelled",
+      refunded: "0.00",
+    });
   });
 
   it("does not call a monthly account paid until its invoice is", () => {
@@ -250,6 +255,52 @@ describe("sending bookings to MindMyBusiness", () => {
       status: "refunded",
       refunded: rand(b.totalCents),
     });
+  });
+
+  it("cancels the order when its only drop is damaged before the booking was charged", async () => {
+    const vehicle = await h.http().post("/v1/admin/fleet/vehicles").set(asStaff()).send({
+      registration: "DC 09 GP",
+      make: "Toyota",
+      model: "Quantum",
+      fuelType: "petrol",
+      litresPer100Km: 11,
+    });
+    const driverUser = { id: "10000000-0000-4000-8000-000000000031", email: "mmb@test.local" };
+    const driver = (
+      await h
+        .http()
+        .post("/v1/admin/fleet/drivers")
+        .set(asStaff())
+        .send({
+          email: driverUser.email,
+          fullName: "Zanele Khumalo",
+          phone: "0831112222",
+          vehicleId: vehicle.body.id,
+        })
+        .expect(201)
+    ).body as { id: string };
+    const asDriver = { Authorization: `Bearer ${await h.tokenFor(driverUser)}` };
+
+    // Before the worker has run: the booking is reserved, not yet charged.
+    const b = await book();
+    const shipmentId = b.shipments[0]!.id;
+    await h
+      .http()
+      .post(`/v1/admin/dispatch/shipments/${shipmentId}/assign`)
+      .set(asStaff())
+      .send({ driverId: driver.id })
+      .expect(201);
+    await h.http().post("/v1/driver/collect").set(asDriver).send({ bookingId: b.id }).expect(201);
+    await h
+      .http()
+      .post("/v1/driver/fail")
+      .set(asDriver)
+      .send({ shipmentId, reason: "damaged" })
+      .expect(201);
+    await drain();
+
+    expect(last()).toMatchObject({ id: b.id, status: "cancelled", refunded: "0.00" });
+    expect((await wallet.summary(accountId)).balanceCents).toBe(1_000_000);
   });
 
   it("marks a monthly account's order paid when its invoice is paid", async () => {

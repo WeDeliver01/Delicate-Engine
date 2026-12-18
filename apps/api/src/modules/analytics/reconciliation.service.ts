@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import {
   accounts,
@@ -185,7 +185,9 @@ export class ReconciliationService {
   private async marginAgainstAllocations(): Promise<CheckResult> {
     const [margin] = await this.dbs.db
       .select({ total: sql<string>`coalesce(sum(${settlements.marginCents}), 0)::bigint` })
-      .from(settlements);
+      .from(settlements)
+      // A cancelled booking keeps its settlement row as a record, but earned nothing.
+      .where(isNull(settlements.reversedAt));
     const [allocated] = await this.dbs.db
       .select({
         total: sql<string>`coalesce(sum(${allocationTransactions.amountCents}), 0)::bigint`,

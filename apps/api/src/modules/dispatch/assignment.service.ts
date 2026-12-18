@@ -135,6 +135,11 @@ export class AssignmentService {
       });
       if (existing) return toAssignment(existing);
 
+      // Cancelled before the worker got here. There is no work to give anyone, and refusing it
+      // as an error would leave the booking's event retrying until it gave up.
+      const s = await tx.query.shipments.findFirst({ where: eq(shipments.id, shipmentId) });
+      if (s?.status === "cancelled") return null;
+
       /*
         The main driver first, if there is one.
 

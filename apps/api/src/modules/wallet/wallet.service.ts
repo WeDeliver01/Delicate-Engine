@@ -387,6 +387,48 @@ export class WalletService {
   }
 
   /**
+   * Give a charge back: the booking was cancelled, or the delivery failed through our own fault.
+   *
+   * Runs in the caller's transaction and posts no journal, unlike `adjust`: the settlement
+   * that decided on the refund has already reversed the revenue against this customer's
+   * liability, and a second journal here would record the refund as owed twice. It credits the
+   * wallet only. Money leaving the bank is still a person's decision.
+   */
+  async refundCharge(
+    tx: DbExecutor,
+    input: {
+      accountId: string;
+      amountCents: number;
+      reference: string;
+      reason: string;
+      idempotencyKey: string;
+    },
+  ): Promise<WalletEntry> {
+    const { accountId, amountCents, reference, reason } = input;
+    const entry = await this.post(tx, {
+      accountId,
+      amountCents,
+      kind: "refund",
+      reference,
+      description: reason,
+      idempotencyKey: input.idempotencyKey,
+    });
+    await this.audit.record(tx, {
+      action: "wallet.refund",
+      entityType: "wallet",
+      entityId: accountId,
+      after: { amountCents, reason, entryId: entry.id },
+    });
+    await this.outbox.emit(
+      tx,
+      "wallet.adjusted",
+      { accountId, entryId: entry.id, amountCents, reason },
+      { dedupeKey: `wallet:refund:${entry.id}` },
+    );
+    return entry;
+  }
+
+  /**
    * A movement finance makes by hand: a payment that came by EFT, a refund paid out, a debt
    * written off.
    *
