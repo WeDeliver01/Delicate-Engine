@@ -10,6 +10,7 @@ import {
   CostModel,
   OperationsSettings,
   SettlementRules,
+  SiteMessage,
   SlotPolicy,
   VatSettings,
   type SettingsBundle,
@@ -54,6 +55,7 @@ export class AdminSettingsController {
       adminCopy,
       bookingLimits,
       bookingIntake,
+      siteMessage,
       costModel,
     ] = await Promise.all([
       this.settings.get("company.tax_profile"),
@@ -68,6 +70,7 @@ export class AdminSettingsController {
       this.settings.get("notifications.admin_copy"),
       this.settings.get("booking.limits"),
       this.settings.get("booking.intake"),
+      this.settings.get("site.message"),
       this.settings.get("pricing.cost_model"),
     ]);
     return {
@@ -80,6 +83,7 @@ export class AdminSettingsController {
       slots,
       bookingLimits,
       bookingIntake,
+      siteMessage,
       costModel,
       readiness: await this.readiness(company, registered),
     };
@@ -151,6 +155,14 @@ export class AdminSettingsController {
   @PlatformRoles("super_admin")
   async bookingIntake(@Body(BookingIntake) body: BookingIntake) {
     await this.settings.set("booking.intake", body);
+    return body;
+  }
+
+  /** The announcement on every page. Super-admin only: it speaks for the business in public. */
+  @Put("site-message")
+  @PlatformRoles("super_admin")
+  async siteMessage(@Body(SiteMessage) body: SiteMessage) {
+    await this.settings.set("site.message", body);
     return body;
   }
 

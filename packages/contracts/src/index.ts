@@ -26,6 +26,7 @@ export * from "./dto/address-book.js";
 export * from "./dto/loyalty.js";
 export * from "./dto/membership.js";
 export * from "./routing.js";
+export * from "./trail.js";
 export * from "./allocation.js";
 export * from "./period.js";
 export * from "./dto/shipment-filter.js";

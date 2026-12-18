@@ -39,7 +39,7 @@ Decisions taken with Ashley (2026-09-19):
 | Assignment     | **Auto-assign on confirmation, dispatcher can override.**                                                                                                        |
 | Driver pay     | **Per-delivery earning**; **fuel loaded to the driver's fuel card via PayCentral** (paycentral.co.za). Treasury computes delivery cost + earning per assignment. |
 | Money controls | **Always propose, human executes.** The engine never moves real money on its own.                                                                                |
-| Driver app     | **Native iOS/Android** (Expo / React Native).                                                                                                                    |
+| Driver app     | **Web app at `/driver`** (since 2026-12-16), on any phone's browser. The native Expo app is kept for when it can go to the stores.                               |
 | Identity & DB  | **Supabase Auth + Supabase Postgres.**                                                                                                                           |
 | Hosting        | **Own VPS, Docker Compose.** No Replit anywhere.                                                                                                                 |
 | Portal apps    | Tracking + POD · Statements/invoices/wallet history · Address book + bulk CSV · Loyalty/cashback.                                                                |
@@ -49,22 +49,22 @@ Decisions taken with Ashley (2026-09-19):
 
 ## 2. Stack
 
-| Layer                  | Choice                                                                                                               | Why                                                                                                       |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Monorepo               | pnpm workspaces + Turborepo                                                                                          | One repo, shared packages, cached builds.                                                                 |
-| API (the engine)       | **NestJS** (TypeScript) on Node 24                                                                                   | Modules + DI + validation + OpenAPI out of the box; the domain is large enough to need structure.         |
-| Data                   | **Drizzle ORM** + SQL migrations on Supabase Postgres                                                                | Explicit schema and migrations — non-negotiable for a ledger.                                             |
-| Validation / contracts | **Zod** schemas shared between API, web and mobile via `packages/contracts`                                          | One definition of every event and DTO.                                                                    |
-| Jobs & outbox          | Postgres transactional outbox drained by the worker (`FOR UPDATE SKIP LOCKED`, backoff, dead-letter)                 | Durable retries without Redis/Kafka; ADR 0002. A job queue (pg-boss) is added when scheduled jobs arrive. |
-| Web                    | **Next.js 15** (App Router) — route groups `(marketing)`, `(portal)`, `(admin)`                                      | One deployable; marketing, customer portal and ops/finance console share auth and UI kit.                 |
-| Driver app             | **Expo (React Native)**, EAS builds                                                                                  | Native iOS/Android in TypeScript; background location, push, camera for POD.                              |
-| Auth                   | Supabase Auth (email/password, OAuth, magic link). API verifies Supabase JWTs; roles/memberships live in our tables. | Already chosen; works for web and native.                                                                 |
-| Maps                   | Google Routes/Places for distance & autocomplete, OSRM fallback (cost control)                                       | Same pattern the old optimizer proved.                                                                    |
-| Payments               | Adapter interface → PayFast, Yoco, BobPay, ManualEFT                                                                 | Wallet is credited only on a verified server-to-server webhook.                                           |
-| Fuel cards             | PayCentral adapter (load proposals → execute on approval)                                                            | Real money; proposal-only by design.                                                                      |
-| Notifications          | Email (Resend/SMTP), SMS/WhatsApp (provider TBD)                                                                     | Tracking + status comms.                                                                                  |
-| Infra                  | Docker Compose on VPS: `api`, `worker`, `web`, `caddy` (TLS). Supabase external.                                     | Same compose for dev and prod. GitHub Actions → build images → deploy.                                    |
-| Observability          | pino structured logs, OpenTelemetry traces, health endpoints, Sentry                                                 | Enterprise-grade means we can see what happened.                                                          |
+| Layer                  | Choice                                                                                                               | Why                                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Monorepo               | pnpm workspaces + Turborepo                                                                                          | One repo, shared packages, cached builds.                                                                  |
+| API (the engine)       | **NestJS** (TypeScript) on Node 24                                                                                   | Modules + DI + validation + OpenAPI out of the box; the domain is large enough to need structure.          |
+| Data                   | **Drizzle ORM** + SQL migrations on Supabase Postgres                                                                | Explicit schema and migrations — non-negotiable for a ledger.                                              |
+| Validation / contracts | **Zod** schemas shared between API, web and mobile via `packages/contracts`                                          | One definition of every event and DTO.                                                                     |
+| Jobs & outbox          | Postgres transactional outbox drained by the worker (`FOR UPDATE SKIP LOCKED`, backoff, dead-letter)                 | Durable retries without Redis/Kafka; ADR 0002. A job queue (pg-boss) is added when scheduled jobs arrive.  |
+| Web                    | **Next.js 15** (App Router) — route groups `(marketing)`, `(portal)`, `(admin)`                                      | One deployable; marketing, customer portal and ops/finance console share auth and UI kit.                  |
+| Driver app             | **Next.js** page at `/driver`; **Expo (React Native)** later                                                         | No store release to wait for. The native app adds background location and push, which a browser cannot do. |
+| Auth                   | Supabase Auth (email/password, OAuth, magic link). API verifies Supabase JWTs; roles/memberships live in our tables. | Already chosen; works for web and native.                                                                  |
+| Maps                   | Google Routes/Places for distance & autocomplete, OSRM fallback (cost control)                                       | Same pattern the old optimizer proved.                                                                     |
+| Payments               | Adapter interface → PayFast, Yoco, BobPay, ManualEFT                                                                 | Wallet is credited only on a verified server-to-server webhook.                                            |
+| Fuel cards             | PayCentral adapter (load proposals → execute on approval)                                                            | Real money; proposal-only by design.                                                                       |
+| Notifications          | Email (Resend/SMTP), SMS/WhatsApp (provider TBD)                                                                     | Tracking + status comms.                                                                                   |
+| Infra                  | Docker Compose on VPS: `api`, `worker`, `web`, `caddy` (TLS). Supabase external.                                     | Same compose for dev and prod. GitHub Actions → build images → deploy.                                     |
+| Observability          | pino structured logs, OpenTelemetry traces, health endpoints, Sentry                                                 | Enterprise-grade means we can see what happened.                                                           |
 
 Repo layout:
 
@@ -72,8 +72,8 @@ Repo layout:
 apps/
   api/        NestJS engine: HTTP API (dist/main.js) and worker entrypoint (dist/worker.js)
               running the outbox dispatcher and, later, scheduled jobs
-  web/        Next.js: marketing + portal + admin
-  driver/     Expo native app (Phase 2)
+  web/        Next.js: marketing + portal + admin + driver web app (/driver)
+  driver/     Expo native app (Phase 2), not yet in the stores
 packages/
   db/         Drizzle schema, migrations, seed
   contracts/  Zod schemas: DTOs, domain events, enums (shared by all apps)
@@ -204,7 +204,8 @@ rejected | failed`). The engine only ever creates proposals; a `finance` user ap
 6. Every external effect goes through the **outbox**; every inbound webhook through an
    **inbox** with dedupe.
 7. The engine **proposes** money movements; a human **executes**.
-8. Settlement uses **actual** distance from the driver app; forecasts are separate.
+8. Settlement uses **actual** distance from the driver app; forecasts are separate. A position trail
+   with a drive missing from it is not a measurement: settlement uses the planned distance instead.
 9. Every write that can be retried carries an **idempotency key**.
 10. Everything an admin does is in the **audit log**.
 

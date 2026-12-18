@@ -227,14 +227,38 @@ export type BookingLimits = z.infer<typeof BookingLimits>;
  * Whether we are taking new bookings at all.
  *
  * A switch the operator throws, not a capacity rule: when it is off every new booking is
- * refused -- portal, console and service API alike -- and `message` is what the whole site
- * says about it. Bookings already made are untouched and carry on through dispatch.
+ * refused -- portal, console and service API alike. Bookings already made are untouched and
+ * carry on through dispatch.
+ *
+ * It carries no wording. It used to, and the same box then had to serve two states: somebody
+ * going back online typed "Online" into it, which is what customers would have been told the
+ * next time bookings closed. Anything the operator wants to say goes in `SiteMessage`.
  */
-export const BookingIntake = z.object({
-  open: z.boolean(),
-  message: z.string().trim().min(1).max(500),
-});
+export const BookingIntake = z.object({ open: z.boolean() });
 export type BookingIntake = z.infer<typeof BookingIntake>;
+
+/** The one sentence for "we are offline": the site bar, the booking form and the API refusal. */
+export const BOOKINGS_CLOSED_MESSAGE = "We are not accepting new bookings at the moment.";
+
+/**
+ * An announcement on every page, in the operator's words, whether or not we are taking bookings.
+ * The text outlives being taken down, so the same notice can go back up without retyping it.
+ */
+export const SiteMessage = z
+  .object({ visible: z.boolean(), message: z.string().trim().max(300) })
+  .refine((m) => !m.visible || m.message.length > 0, {
+    path: ["message"],
+    message: "write a message before showing it",
+  });
+export type SiteMessage = z.infer<typeof SiteMessage>;
+
+/** What the bar at the top of every page needs, and nothing a stranger should not see. */
+export const SiteStatus = z.object({
+  bookingsOpen: z.boolean(),
+  /** Null when there is nothing up. An unpublished draft is never sent. */
+  message: z.string().nullable(),
+});
+export type SiteStatus = z.infer<typeof SiteStatus>;
 
 export const CatalogResponse = z.object({
   serviceLevels: z.array(ServiceLevel),
@@ -259,6 +283,7 @@ export const SettingKey = z.enum([
   "booking.same_day_cutoff_minutes",
   "booking.limits",
   "booking.intake",
+  "site.message",
   "pricing.cost_model",
   "scheduling.policy",
   "settlement.rules",

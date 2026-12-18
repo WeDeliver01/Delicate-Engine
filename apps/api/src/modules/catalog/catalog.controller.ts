@@ -10,6 +10,7 @@ import {
   UpsertPackageTypeRequest,
   UpsertServiceLevelRequest,
   Uuid,
+  type SiteStatus,
 } from "@delicate/contracts";
 import { ActiveAccountId, PlatformRoles, Public, RequireAccount } from "../../auth/decorators.js";
 import { Body, Params, Query } from "../../common/zod.js";
@@ -54,13 +55,18 @@ export class PublicCatalogController {
   }
 
   /**
-   * Whether we are taking bookings, for the banner every page carries. Its own endpoint
-   * because the site frame asks on every page and should not pull the whole catalog to do it.
+   * Whether we are taking bookings and what is being announced, for the bar every page carries.
+   * Its own endpoint because the site frame asks on every page and should not pull the whole
+   * catalog to do it.
    */
   @Public()
-  @Get("booking-intake")
-  bookingIntake() {
-    return this.settings.get("booking.intake");
+  @Get("site-status")
+  async siteStatus(): Promise<SiteStatus> {
+    const [intake, site] = await Promise.all([
+      this.settings.get("booking.intake"),
+      this.settings.get("site.message"),
+    ]);
+    return { bookingsOpen: intake.open, message: site.visible ? site.message : null };
   }
 
   @Public()

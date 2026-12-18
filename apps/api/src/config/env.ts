@@ -107,6 +107,14 @@ const EnvSchema = z
      */
     TWILIO_MESSAGING_SERVICE_SID: z.string().startsWith("MG").optional(),
 
+    /**
+     * MindMyBusiness: bookings sent to the books as orders. Both required; unset = nothing is
+     * sent. Set them on the stack real customers book on and nowhere else, because a test booking
+     * sent there is a false entry in real accounts.
+     */
+    MMB_ORDERS_URL: z.string().url().startsWith("https://").optional(),
+    MMB_PUSH_KEY: z.string().startsWith("mmb_").optional(),
+
     /** Worker tuning */
     OUTBOX_POLL_INTERVAL_MS: z.coerce.number().int().positive().default(1000),
     OUTBOX_BATCH_SIZE: z.coerce.number().int().positive().default(25),

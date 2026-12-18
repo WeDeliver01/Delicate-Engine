@@ -128,12 +128,42 @@ nothing in them a dispatcher has not already decided.
 
 ---
 
-## 5. Still open
+## 5. The driver web app (2026-12-16)
+
+The native app cannot go to the stores soon, so drivers work from a browser at `/driver`. It uses the
+same login and the same endpoints, and covers the same work: the day, collect, deliver with
+photographs, failed attempts, statuses, arrival, messages to recipients, fuel, odometer, earnings.
+
+**Setting a driver up.** Add them at `/admin/drivers` with their email. They open `/driver`, create a
+login with that same email, and allow location. On an iPhone: Share, then Add to Home Screen.
+Location, the camera and offline opening all need HTTPS.
+
+**What a browser cannot do.** It reads the position only while the page is on the screen. Opening
+Maps or locking the phone pauses tracking, most strictly on an iPhone. The page keeps the screen
+on, takes a fresh position when the driver returns, and keeps positions it could not send. It does
+not buzz for new work: a banner shows while the page is open, and nothing arrives while it is shut.
+
+**Fuel is not paid on a broken trail.** Summing positions across a gap draws a straight line over
+the road actually driven, and always pays the driver short. `measuredTrailKm`
+(`packages/contracts/src/trail.ts`) treats a silence of more than five minutes in which the van moved
+more than one kilometre as no trail at all, and settlement falls back to the planned distance.
+This applies to both apps.
+
+**No signal, and bad signal.** Work is written to the phone before it is sent, and sent when the
+signal returns. A service worker (`/driver-sw.js`) opens the page with no connection, showing the day
+as last seen. A request nobody answers is given up on after twelve seconds (`lib/driver/engine.ts`).
+Fuel is the exception: the engine cannot recognise a repeated fill-up, so the driver is told to
+check the list before saving again.
+
+---
+
+## 6. Still open
 
 | Item                                                                                                      | Why                                                                                                                      |
 | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `extra.eas.projectId` in `apps/driver/app.json`, and a rebuild of the app (`eas build --profile preview`) | Push cannot register without it. `eas init` writes it; it is not a secret.                                               |
 | FCM credentials on the Expo project for Android pushes                                                    | Expo's push service needs a Firebase service account uploaded once (`eas credentials`). iOS uses APNs the same way.      |
+| Push for the web app                                                                                      | Needs web push (VAPID keys, a new device type). On an iPhone it works only from the home screen, iOS 16.4 and later.     |
 | The POD photo gallery on the shipment detail page                                                         | The page was in flight in another session; the component exists and takes `fileIds`.                                     |
 | A device-reachability column on the fleet desk                                                            | `FleetService.deviceCounts()` exists; nothing renders it yet.                                                            |
 | Signature capture                                                                                         | The engine accepts one; the app does not draw one. Photographs were asked for; a signature pad is a day's work.          |

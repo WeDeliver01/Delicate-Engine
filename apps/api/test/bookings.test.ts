@@ -1,14 +1,15 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { bookings, deliverySlots, outboxMessages, users } from "@delicate/db";
-import type {
-  AccountAddresses,
-  Booking,
-  CatalogResponse,
-  Quote,
-  SavedAddress,
-  TrackingView,
-  WalletSummary,
+import {
+  BOOKINGS_CLOSED_MESSAGE,
+  type AccountAddresses,
+  type Booking,
+  type CatalogResponse,
+  type Quote,
+  type SavedAddress,
+  type TrackingView,
+  type WalletSummary,
 } from "@delicate/contracts";
 import { createHarness, USERS, type Harness } from "./harness.js";
 import { WalletService } from "../src/modules/wallet/wallet.service.js";
@@ -135,11 +136,10 @@ describe("bookings & shipments", () => {
       .send({ quoteId: (await quote()).id, slot: SLOT, idempotencyKey: "made-while-open" });
     expect(before.status).toBe(201);
 
-    const message = "Closed until further notice.";
-    await h.app.get(SettingsService).set("booking.intake", { open: false, message });
-    expect((await h.http().get("/v1/public/booking-intake")).body).toEqual({
-      open: false,
-      message,
+    await h.app.get(SettingsService).set("booking.intake", { open: false });
+    expect((await h.http().get("/v1/public/site-status")).body).toEqual({
+      bookingsOpen: false,
+      message: null,
     });
     expect((await h.http().get("/v1/public/catalog")).body.bookingIntake.open).toBe(false);
 
@@ -151,7 +151,7 @@ describe("bookings & shipments", () => {
       .send({ quoteId: q.id, slot: SLOT });
     expect(res.status).toBe(409);
     expect(res.body.code).toBe("bookings_closed");
-    expect(res.body.message).toBe(message);
+    expect(res.body.message).toBe(BOOKINGS_CLOSED_MESSAGE);
     // Refused outright: no rejection row, no hold, and the quote is still there for later.
     const rows = await h.db.db.select().from(bookings).where(eq(bookings.accountId, accountId));
     expect(rows).toHaveLength(1);

@@ -574,6 +574,58 @@ describe("fleet, dispatch & settlement", () => {
     expect(fuel.body.hasReceipt).toBe(true);
   });
 
+  it("pays fuel on the plan when the trail has a drive missing from it", async () => {
+    // What the web driver app does by its nature: it reports at the collection, goes silent
+    // while the driver is in Maps, and reports again at the door.
+    const b = await book("on_demand");
+    const id = b.shipments[0]!.id;
+    const assigned = await h
+      .http()
+      .post(`/v1/admin/dispatch/shipments/${id}/assign`)
+      .set(asDispatcher())
+      .send({ driverId: driver.id });
+    expect(assigned.status).toBe(201);
+    await h
+      .http()
+      .post("/v1/driver/collect")
+      .set(asDriver())
+      .send({ bookingId: b.id, location: MENLYN })
+      .expect(201);
+
+    const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000);
+    await h.db.db
+      .update(shipmentEventsTable)
+      .set({ occurredAt: ago(40) })
+      .where(eq(shipmentEventsTable.status, "collected"));
+    const near = { lat: MENLYN.lat + 0.001, lng: MENLYN.lng };
+    await h
+      .http()
+      .post("/v1/driver/location")
+      .set(asDriver())
+      .send({
+        pings: [
+          { location: MENLYN, recordedAt: ago(39).toISOString() },
+          { location: near, recordedAt: ago(38).toISOString() },
+          { location: CENTURION, recordedAt: ago(1).toISOString() },
+        ],
+      })
+      .expect(202);
+    await h
+      .http()
+      .post("/v1/driver/deliver")
+      .set(asDriver())
+      .send({ shipmentId: id, receivedBy: "Jane", photoDataUrl: PNG, location: CENTURION })
+      .expect(201);
+
+    const settled = (
+      await h.http().get(`/v1/admin/dispatch/shipments/${id}/settlement`).set(asDispatcher())
+    ).body.settlement as Settlement;
+    // The straight line is about twelve kilometres; the road, which the plan knows, is more.
+    expect(settled.actualKm).toBe(settled.plannedKm);
+    expect(settled.fuelCostCents).toBe(Math.round(settled.plannedKm * FUEL_CENTS_PER_KM));
+    expect((await ledger.trialBalance()).totalCents).toBe(0);
+  });
+
   it("lets a driver move a shipment along their own statuses, and refuses the rest", async () => {
     const b = await book("on_demand");
     await h

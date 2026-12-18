@@ -24,7 +24,7 @@ import { DispatchService } from "../dispatch/dispatch.service.js";
 import { DriverNotifyService } from "./driver-notify.service.js";
 import { LedgerService } from "../ledger/ledger.service.js";
 
-/** What the native driver app talks to. */
+/** What the driver app talks to, on the web (`/driver`) and native. */
 @ApiTags("driver")
 @ApiBearerAuth()
 @Controller("v1/driver")

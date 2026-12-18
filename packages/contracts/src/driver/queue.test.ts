@@ -11,6 +11,7 @@ import {
   pendingFor,
   recordFailure,
   remove,
+  statusOnPhone,
   unstick,
   type NewAction,
 } from "./queue.js";
@@ -100,6 +101,33 @@ describe("pendingFor", () => {
     expect(pendingFor(q, { shipmentId: "s1" })?.id).toBe("d");
     expect(pendingFor(q, { bookingId: "b1" })?.id).toBe("c");
     expect(pendingFor(q, { shipmentId: "other" })).toBeNull();
+  });
+});
+
+describe("statusOnPhone", () => {
+  const drop = { shipmentId: "s1", bookingId: "b1", status: "assigned" as const };
+  const collect = { ...deliver("c"), kind: "collect" as const, shipmentId: null };
+  const move = (id: string, status: string) => ({
+    ...deliver(id),
+    kind: "status" as const,
+    body: { status },
+  });
+
+  it("opens a drop whose collection has not been sent yet", () => {
+    expect(statusOnPhone(enqueue([], collect, NOW), drop)).toBe("collected");
+  });
+  it("follows collection and status in the order they happened", () => {
+    const q = enqueue(enqueue([], move("m", "out_for_delivery"), NOW + 1), collect, NOW);
+    expect(statusOnPhone(q, drop)).toBe("out_for_delivery");
+  });
+  it("leaves another booking, a refused action and nonsense alone", () => {
+    expect(statusOnPhone(enqueue([], collect, NOW), { ...drop, bookingId: "b2" })).toBe("assigned");
+    expect(statusOnPhone(markStuck(enqueue([], collect, NOW), "c", "no"), drop)).toBe("assigned");
+    expect(statusOnPhone(enqueue([], move("m", "teleported"), NOW), drop)).toBe("assigned");
+  });
+  it("does not put a delivered parcel back in the van", () => {
+    const q = enqueue([], collect, NOW);
+    expect(statusOnPhone(q, { ...drop, status: "delivered" })).toBe("delivered");
   });
 });
 

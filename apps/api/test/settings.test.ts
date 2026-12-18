@@ -273,6 +273,38 @@ describe("operator settings", () => {
     settings endpoint 500'd on a missing notifications.admin_copy, which hid the very panel
     for setting it.
   */
+  it("announces a message on every page without touching bookings, and hides it when taken down", async () => {
+    const put = (body: object, headers = asAdmin()) =>
+      h.http().put("/v1/admin/settings/site-message").set(headers).send(body);
+    const status = async () => (await h.http().get("/v1/public/site-status").expect(200)).body;
+    expect(await status()).toEqual({ bookingsOpen: true, message: null });
+
+    await put({ visible: true, message: "  Closed on 25 December. " }).expect(200);
+    expect(await status()).toEqual({ bookingsOpen: true, message: "Closed on 25 December." });
+
+    // Taken down: gone from the public answer, kept for the operator to put back up.
+    await put({ visible: false, message: "Closed on 25 December." }).expect(200);
+    expect(await status()).toEqual({ bookingsOpen: true, message: null });
+    expect((await bundle()).siteMessage.message).toBe("Closed on 25 December.");
+
+    await put({ visible: true, message: "   " }).expect(422);
+    await put({ visible: true, message: "hello" }, asFinance()).expect(403);
+  });
+
+  it("reads a booking switch saved back when it carried its own wording", async () => {
+    // Production holds exactly this row, so deploying must not need anyone to re-save it.
+    await h.db.db
+      .update(settingsTable)
+      .set({ value: { open: true, message: "Online" } })
+      .where(eq(settingsTable.key, "booking.intake"));
+    settings.invalidate();
+    expect((await h.http().get("/v1/public/site-status").expect(200)).body).toEqual({
+      bookingsOpen: true,
+      message: null,
+    });
+    expect((await bundle()).bookingIntake).toEqual({ open: true });
+  });
+
   it("puts a setting back at its default when its row is missing", async () => {
     await h.db.db.delete(settingsTable).where(eq(settingsTable.key, "notifications.admin_copy"));
     settings.invalidate();
