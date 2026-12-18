@@ -24,11 +24,17 @@ export class MindMyBusinessModule implements OnModuleInit {
         this.mmb.push([e.payload.bookingId], new Date(e.occurredAt)),
       );
     }
-    // A failed drop that was our fault is given back. Ordinary true-ups only move our costs.
-    this.registry.register("settlement.trued_up", async (e) => {
-      if (e.payload.revenueCents > 0) return;
-      await this.mmb.push([e.payload.bookingId], new Date(e.occurredAt));
-    });
+    /*
+      A failed drop that was our fault is given back. Ordinary true-ups only move our costs.
+      One that failed before the booking was charged settles straight away (`settlement.posted`),
+      and if that was the last drop there is no `booking.charged` to follow.
+    */
+    for (const type of ["settlement.trued_up", "settlement.posted"] as const) {
+      this.registry.register(type, async (e) => {
+        if (e.payload.revenueCents > 0) return;
+        await this.mmb.push([e.payload.bookingId], new Date(e.occurredAt));
+      });
+    }
     this.registry.register("invoice.paid", (e) =>
       this.mmb.push(e.payload.bookingIds, new Date(e.occurredAt)),
     );

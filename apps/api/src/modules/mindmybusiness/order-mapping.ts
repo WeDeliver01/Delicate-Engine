@@ -121,7 +121,11 @@ function money(b: BookingFacts): {
   }
   // A job priced at R0 has no hold to capture, and nothing left to pay.
   if (b.totalCents === 0) return { status: "paid", ...full };
-  if (!b.charged) return { status: "pending", ...full };
+  if (!b.charged) {
+    // Every drop given back before the booking was charged: the hold was released, nothing
+    // was ever taken, and nothing ever will be.
+    return { status: b.netCents === 0 ? "cancelled" : "pending", ...full };
+  }
   const refundedCents = Math.max(0, b.totalCents - (b.netCents ?? b.totalCents));
   if (refundedCents === 0) return { status: "paid", ...full };
   return {
